@@ -81,3 +81,11 @@ article {
 .markdown-content img {
   @apply mt-8 mb-8;
 }
+
+.bio p + p {
+  margin-top: 1em;
+}
+
+.bio a {
+  @apply text-neutral-900 dark:text-neutral-100 underline underline-offset-4;
+}

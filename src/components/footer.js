@@ -1,7 +1,16 @@
 import Link from 'next/link';
-import Socials from './socials';
+import Links from './links';
 
 export default function Footer({ apps, app }) {
+  if (!app) {
+    return (
+      <footer className="w-full max-w-5xl mx-auto px-5 md:px-8 py-8 flex flex-col md:flex-row md:justify-between gap-4 font-literata text-sm text-neutral-900 dark:text-neutral-100">
+        <Links />
+        <p>© 2026 Joseph Rupertus</p>
+      </footer>
+    );
+  }
+
   return (
     <div className="relative">
       <footer className="relative flex flex-col lg:flex-row items-center px-4 py-4">
@@ -13,15 +22,10 @@ export default function Footer({ apps, app }) {
                 <Link href={'/'}>
                   <img
                     className={`h-12 w-12 rounded-full border-4 border-gray-600`}
-                    src="/images/Profile.png"
+                    src="/images/home/profile.jpg"
                     alt="Profile Image"
                   />
                 </Link>
-              </div>
-              <div className="hidden md:block lg:pl-4">
-                {!app && (
-                  <Socials size="small" />
-                )}
               </div>
             </div>
 
@@ -47,7 +51,7 @@ export default function Footer({ apps, app }) {
                 <Link key={app.string} href={`/${app.string}/`}>
                   <img
                     className="h-10 w-10 rounded-lg"
-                    src={`/images/${app.string}/icon.png`}
+                    src={`/images/home/icon-${app.string}.png`}
                     alt={`${app.name} Icon`}
                   />
                 </Link>

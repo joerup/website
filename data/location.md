@@ -1,1 +1,1 @@
-Located in San Francisco starting July 2026.
+Based in San Francisco.

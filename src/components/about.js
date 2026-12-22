@@ -8,7 +8,7 @@ export default function About() {
       <div className="max-w-4xl mx-auto px-4 py-4 md:py-6">
         <div className="grid md:grid-cols-2 gap-8 items-center">
           <div className="w-[90%] md:w-[80%] mx-auto">
-            <div className="relative aspect-square rounded-2xl overflow-hidden shadow-xl transform transition-transform duration-300 hover:scale-105">
+            <div className="relative aspect-square rounded-2xl overflow-hidden shadow-xl transform transition-transform duration-300">
               <Image
                 src="/images/about/aboutpic.JPG"
                 alt="A portrait of me"

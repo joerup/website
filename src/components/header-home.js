@@ -3,7 +3,6 @@ import ThemeToggle from './theme-toggle';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { useActiveSection } from '../context/ActiveSectionContext';
-import Head from 'next/head';
 
 export default function HeaderHome() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -15,12 +14,12 @@ export default function HeaderHome() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > (isHomePage ? 100 : 20));
     };
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [isHomePage]);
 
   // Handle hash navigation with offset
   useEffect(() => {
@@ -86,11 +85,11 @@ export default function HeaderHome() {
   };
 
   const getButtonClasses = (sectionId) => {
-    return "font-literata font-bold text-emerald-600 hover:scale-105 transition-all duration-300 relative";
+    return "font-literata font-bold text-neutral-900 dark:text-neutral-100 relative";
   };
 
   const getUnderlineClasses = (sectionId) => {
-    const baseClasses = "absolute -bottom-1 left-0 w-full h-0.5 rounded-full transform scale-x-0 transition-transform duration-300 bg-emerald-600";
+    const baseClasses = "absolute -bottom-1 left-0 w-full h-0.5 rounded-full transform scale-x-0 transition-transform duration-300 bg-current";
     const shouldShowUnderline = (isHomePage && activeSection === sectionId) ||
                                  (isResearchPage && sectionId === 'research') ||
                                  (isExperiencePage && sectionId === 'experience');
@@ -99,19 +98,13 @@ export default function HeaderHome() {
 
   return (
     <>
-      <Head>
-        <link rel="preconnect" href="https://fonts.googleapis.com"/>
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&display=swap" rel="stylesheet"/>
-        <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&display=swap" rel="stylesheet"/>
-      </Head>
-      <header className={`relative md:fixed top-0 left-0 right-0 z-50 md:transition-all md:duration-300 ${
-        isScrolled ? 'md:bg-white/80 md:dark:bg-gray-900/80 md:backdrop-blur-md md:shadow-sm' : ''
+      <header className={`relative md:fixed top-0 left-0 right-0 z-50 ${
+        isScrolled ? 'md:bg-[#ebebeb] md:dark:bg-neutral-950' : ''
       }`}>
-        <div className="container mx-auto px-4">
+        <div className="max-w-5xl mx-auto px-3 md:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo/Name */}
-            <div className="hidden md:block w-40">
+            <div className={`hidden md:block w-40 ${isHomePage && !isScrolled ? 'invisible' : ''}`}>
               <Link href="/">
                 <button
                   onClick={(e) => {
@@ -125,10 +118,10 @@ export default function HeaderHome() {
                       router.push('/');
                     }
                   }}
-                  className="text-xl font-literata font-bold text-gray-900 dark:text-white hover:text-gray-700 dark:hover:text-gray-300 transition-all duration-200 hover:scale-105 transform whitespace-nowrap relative"
+                  className="text-xl font-literata font-bold text-gray-900 dark:text-white hover:text-gray-700 dark:hover:text-gray-300 transition-all duration-200 transform whitespace-nowrap relative"
                 >
                   Joe Rupertus
-                  <div className={`absolute -bottom-1 left-0 w-full h-0.5 bg-emerald-600 rounded-full transform transition-transform duration-300 ${isHomePage && !activeSection ? 'scale-x-100' : 'scale-x-0'}`}></div>
+                  <div className={`absolute -bottom-1 left-0 w-full h-0.5 bg-current rounded-full transform transition-transform duration-300 ${isHomePage && !activeSection ? 'scale-x-100' : 'scale-x-0'}`}></div>
                 </button>
               </Link>
             </div>
@@ -137,13 +130,6 @@ export default function HeaderHome() {
             <nav className="hidden lg:flex items-center justify-center flex-1">
               <div className="flex space-x-8">
                 <button
-                  onClick={() => scrollToSection('apps')}
-                  className={getButtonClasses('apps')}
-                >
-                  Apps
-                  <div className={getUnderlineClasses('apps')} />
-                </button>
-                <button
                   onClick={() => scrollToSection('research')}
                   className={getButtonClasses('research')}
                 >
@@ -151,11 +137,25 @@ export default function HeaderHome() {
                   <div className={getUnderlineClasses('research')} />
                 </button>
                 <button
+                  onClick={() => scrollToSection('videos')}
+                  className={getButtonClasses('videos')}
+                >
+                  Videos
+                  <div className={getUnderlineClasses('videos')} />
+                </button>
+                <button
                   onClick={() => scrollToSection('about')}
                   className={getButtonClasses('about')}
                 >
                   About
                   <div className={getUnderlineClasses('about')} />
+                </button>
+                <button
+                  onClick={() => scrollToSection('apps')}
+                  className={getButtonClasses('apps')}
+                >
+                  Apps
+                  <div className={getUnderlineClasses('apps')} />
                 </button>
               </div>
             </nav>

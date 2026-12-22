@@ -10,12 +10,9 @@ export const siteTitle = 'Joe Rupertus'
 
 export default function Layout({ children, apps }) {
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-gray-900 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[#ebebeb] dark:bg-neutral-950">
       <Head>
         <link rel="icon" href="/favicon.ico" />
-        <link rel="preconnect" href="https://fonts.googleapis.com"/>
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&display=swap" rel="stylesheet"/>
         <meta
           name="description"
           content="Joe Rupertus"
