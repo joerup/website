@@ -1,0 +1,168 @@
+// Cobblestone paths around a town square. The stones are laid the way a mason would: in lanes that bend
+// along each path, and in rings around the fountain with a border course following the square's wavy edge.
+// Seen at an angle, so everything is wider across the page than it is deep.
+const ink = '#352a45';
+const grout = '#8f8880';
+const shades = ['#cfc8bd', '#c2bbb1', '#d9d2c5', '#b8b2aa', '#cbc0b0'];
+const wave = (s, seed) => Math.sin(s / 17 + seed) * 2.6 + Math.sin(s / 9.5 + seed * 2.3) * 1.3;
+const random = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const between = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const outline = (shape) => `M${shape.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`;
+
+// a smooth line through the given points, sampled every few units
+const smooth = (points) => {
+  const at = (i) => points[Math.max(0, Math.min(points.length - 1, i))];
+  const line = [];
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const steps = Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / 5);
+    for (let n = 0; n < steps; n += 1) {
+      const t = n / steps;
+      line.push([0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t)));
+    }
+  }
+  return [...line, points[points.length - 1]];
+};
+
+
+// Lays one row of stones between two edges (lists of matching points), bending with them.
+// Each stone is drawn smaller than its place, then rounded and filled out by a thick line of its own color.
+const inset = 4.4;
+const lay = (stones, one, two, seed) => {
+  // a stone seen end-on looks shorter than one seen from the side
+  const along = [0];
+  for (let i = 1; i < one.length; i += 1) {
+    const [a, b] = [mix(one[i - 1], two[i - 1], 0.5), mix(one[i], two[i], 0.5)];
+    along.push(along[i - 1] + Math.hypot((b[0] - a[0]) / 18, (b[1] - a[1]) / 13));
+  }
+  const total = along[along.length - 1];
+  const count = Math.max(1, Math.round(total));
+  const joint = (n) => (n === 0 || n === count ? n : n + (random(n, seed) - 0.5) * 0.42) * (total / count);
+  let i = 0;
+  const at = (place) => {
+    while (i > 0 && along[i] > place) i -= 1;
+    while (i < along.length - 2 && along[i + 1] < place) i += 1;
+    const t = (place - along[i]) / (along[i + 1] - along[i] || 1);
+    return [mix(one[i], one[i + 1], t), mix(two[i], two[i + 1], t)];
+  };
+  for (let n = 0; n < count; n += 1) {
+    const [from, to] = [joint(n), joint(n + 1)];
+    const [a, b] = [at(from), at(to)];
+    const long = between(mix(...a, 0.5), mix(...b, 0.5));
+    const trim = Math.min(0.42, inset / long) * (to - from);
+    const cut = [from + trim, (from + to) / 2, to - trim].map((place) => {
+      const [p, q] = at(place);
+      const t = Math.min(0.42, inset / between(p, q));
+      return [mix(p, q, t), mix(q, p, t)];
+    });
+    stones.push({ shade: Math.floor(random(n + 3, seed + 9) * shades.length), points: [...cut.map(([p]) => p), ...cut.map(([, q]) => q).reverse()] });
+  }
+};
+
+// For each point on one ring, the nearest point on the next, so that the joints between stones run straight across
+const facing = (one, two) => one.map((p) => two.reduce((best, q) => (between(p, q) < between(p, best) ? q : best)));
+
+const path = (points, wide, deep, lanes, seed) => {
+  const line = smooth(points);
+  const sides = [[], []];
+  const lengths = [];
+  let s = 0;
+  line.forEach(([x, y], i) => {
+    const before = line[Math.max(0, i - 1)];
+    const after = line[Math.min(line.length - 1, i + 1)];
+    const length = between(before, after) || 1;
+    const across = [-(after[1] - before[1]) / length, (after[0] - before[0]) / length];
+    s += between(before, [x, y]);
+    lengths.push(s);
+    [1, -1].forEach((side, k) => {
+      const w = wave(s, seed + k * 2);
+      sides[k].push([x + side * across[0] * (wide + w), y + side * across[1] * (deep + w)]);
+    });
+  });
+  const lane = (n) => sides[0].map((p, i) => mix(p, sides[1][i], n / lanes + (n > 0 && n < lanes ? Math.sin(lengths[i] / 21 + n * 2 + seed) * 0.035 : 0)));
+  const stones = [];
+  for (let n = 0; n < lanes; n += 1) lay(stones, lane(n), lane(n + 1), seed * 10 + n);
+  return { shape: [...sides[0], ...[...sides[1]].reverse()], stones };
+};
+
+// The town square: a big rounded opening with some extra room at the front.
+// `garden` is the patch of grass in the middle that the rings of stones go around.
+const plaza = ([cx, cy], [rx, ry], front, garden) => {
+  const turn = Array.from({ length: 481 }, (_, i) => (i / 480) * Math.PI * 2);
+  const edge = (less) => turn.map((a) => {
+    const w = Math.sin(a * 5 + 0.6) * 2.4 + Math.sin(a * 13) * 2.2 + Math.sin(a * 22) * 1.2;
+    return [cx + Math.cos(a) * (rx + w * 2.2 - less * 18), cy + Math.sin(a) * (ry + w + (a < Math.PI ? front : 0) - less * 12)];
+  });
+  const ring = (n) => turn.map((a) => [garden[0] + Math.cos(a) * (garden[2] - 4 + n * 18), garden[1] + Math.sin(a) * (garden[3] - 3 + n * 11.5)]);
+  const inner = edge(1);
+  const [stones, border] = [[], []];
+  for (let n = 0; garden[2] + n * 18 < rx + 20; n += 1) lay(stones, ring(n), facing(ring(n), ring(n + 1)), 70 + n);
+  lay(border, facing(edge(0), inner), edge(0), 99);
+  return { shape: edge(0), inner, stones: stones.filter(({ points }) => points.filter((p) => inside(inner, p)).length > 1), border };
+};
+
+const inside = (shape, [x, y]) => {
+  let hit = false;
+  for (let i = 0, j = shape.length - 1; i < shape.length; j = i, i += 1) {
+    const [[ax, ay], [bx, by]] = [shape[i], shape[j]];
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) hit = !hit;
+  }
+  return hit;
+};
+
+const byShade = (stones) => shades.map((_, n) => stones.filter(({ shade }) => shade === n).map(({ points }) => outline(points)).join(''));
+// later paths are laid over earlier ones, and the square over them all
+const build = (paths, square) => ({
+  paths: paths.map(({ shape, stones }) => ({ shape: outline(shape), stones: byShade(stones.filter(({ points }) => !points.every((p) => inside(square.shape, p)))) })),
+  square: { shape: outline(square.shape), inner: outline(square.inner), stones: byShade(square.stones), border: byShade(square.border) },
+});
+
+// Each path carries on behind its building, so it meets the front edge without a visible end.
+const desktop = build([
+  path([[380, 614], [304, 604], [252, 580], [232, 546], [242, 508], [240, 460]], 27, 16, 4, 4), // app store
+  path([[830, 616], [898, 606], [948, 582], [968, 547], [957, 508], [957, 460]], 27, 16, 4, 6), // theater
+  path([[500, 622], [420, 640], [310, 612], [170, 606], [40, 636], [-110, 616], [-280, 640], [-450, 614], [-610, 634], [-780, 610], [-960, 636], [-1150, 616]], 26, 18, 3, 3), // off to the left
+  path([[730, 622], [850, 640], [980, 614], [1110, 604], [1220, 634], [1370, 612], [1530, 638], [1700, 614], [1860, 634], [2030, 610], [2200, 636], [2380, 616]], 26, 18, 3, 5), // off to the right
+], plaza([600, 602], [306, 72], 19, [600, 616.7, 123, 36.5]));
+
+// On phones the buildings are stacked, so one path winds down around them to each front.
+const phone = build([
+  path([[204, 290], [200, 346], [164, 388], [80, 398], [22, 450], [14, 580], [20, 720], [50, 812], [200, 826]], 21, 16, 3, 1),
+  path([[190, 750], [200, 806], [236, 830], [340, 836], [388, 900], [384, 1040], [386, 1140], [330, 1198], [200, 1206]], 21, 16, 3, 2),
+  path([[110, 1290], [40, 1304], [-40, 1286]], 21, 17, 3, 4),
+  path([[290, 1290], [360, 1276], [440, 1296]], 21, 17, 3, 5),
+  path([[200, 1110], [192, 1200], [200, 1270]], 34, 16, 5, 3),
+], plaza([200, 1286], [184, 74], 12, [200, 1284, 121, 36]));
+
+const Stones = ({ stones }) => <g strokeWidth="7">{stones.map((d, i) => <path key={shades[i]} d={d} fill={shades[i]} stroke={shades[i]} />)}</g>;
+const Paths = ({ id, size, className, paths, square }) => (
+  <svg viewBox={`0 0 ${size}`} className={`w-full overflow-visible ${className}`} strokeLinejoin="round" aria-hidden="true">
+    <clipPath id={id}><path d={square.inner} /></clipPath>
+    <g fill="none" stroke={ink} strokeWidth="8">{[...paths, square].map(({ shape }) => <path key={shape} d={shape} />)}</g>
+    {[...paths, square].map(({ shape, stones }, i) => (
+      <g key={shape}>
+        <path d={shape} fill={grout} />
+        {/* a line of grout where this meets the paths already laid */}
+        {i > 0 && (
+          <>
+            <clipPath id={`${id}-${i}`}>{paths.slice(0, i).map((path) => <path key={path.shape} d={path.shape} />)}</clipPath>
+            <path d={shape} clipPath={`url(#${id}-${i})`} fill="none" stroke={grout} strokeWidth="4" />
+          </>
+        )}
+        <g clipPath={shape === square.shape ? `url(#${id})` : undefined}><Stones stones={stones} /></g>
+      </g>
+    ))}
+    <path d={square.inner} fill="none" stroke={grout} strokeWidth="3.500" />
+    <Stones stones={square.border} />
+  </svg>
+);
+
+export default function Cobbles() {
+  return (
+    <>
+      <Paths id="cobbles" size="1200 675" className="hidden md:block" {...desktop} />
+      <Paths id="cobbles-phone" size="400 1408" className="block md:hidden" {...phone} />
+    </>
+  );
+}
