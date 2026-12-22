@@ -2,13 +2,19 @@ import { Bebas_Neue, Nunito } from 'next/font/google';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import Links from '../links';
-import ClockTower from './clock-tower';
+import Clock from './clock';
+import StringLights from './string-lights';
 import CloudName from './cloud-name';
 import Balloons from './balloons';
 import Bush from './bush';
 import Cobbles from './cobbles';
+import Sky, { useDay } from './day';
 import Fountain from './fountain';
+import SoftLight from './glow';
 import Grove from './grove';
+import StreetLamps from './lamps';
+import Planes from './planes';
+import SkyLife from './sky-life';
 import Switcher from './switcher';
 import { Calculator, Calendar, CookieTin, Corner, SolarSystem, useCurl } from './town-objects';
 
@@ -32,9 +38,17 @@ const Spot = ({ of: [W, H], at: [x, y, w, h], className = '', children }) => (
   </div>
 );
 
+// One layer of a building, darkened at night unless it's lit. Layers after the first go over it.
+const Drawing = ({ size: [W, H], left = 0, lit = false, light = lit ? '' : 'dims', over = false, children }) => (
+  <svg viewBox={`${left} 0 ${W} ${H}`} className={`block w-full overflow-visible ${light} ${over ? 'absolute inset-0' : ''}`} strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{children}</svg>
+);
 
-const Drawing = ({ size: [W, H], left = 0, children }) => (
-  <svg viewBox={`${left} 0 ${W} ${H}`} className="block w-full overflow-visible" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{children}</svg>
+// warm light around something at night: its center and how far the light reaches
+const Glow = ({ id, at: [cx, cy, rx, ry = rx], strength }) => (
+  <>
+    <SoftLight id={id} strength={strength} />
+    <ellipse className="glow" cx={cx} cy={cy} rx={rx} ry={ry} fill={`url(#${id})`} />
+  </>
 );
 
 // --- a few low, hazy mountains along the horizon: [center, height, width], repeated to either side for wide screens
@@ -48,8 +62,8 @@ const Mountain = ({ at: [x, h, w] }) => {
   return (
     <>
       <clipPath id={id}><path d={shape} /></clipPath>
-      <path d={shape} fill="#b3cbe0" />
-      <path clipPath={`url(#${id})`} fill="#e6f1f8" d={`M${x - 220} ${top - 5} H${x + 220} V${snow} C${x + 130} ${snow - 8} ${x + 105} ${snow + 26} ${x + 66} ${snow + 14} S${x + 18} ${snow - 14} ${x - 14} ${snow + 12} S${x - 70} ${snow + 20} ${x - 100} ${snow} S${x - 180} ${snow} ${x - 220} ${snow}Z`} />
+      <path d={shape} className="hill" />
+      <path clipPath={`url(#${id})`} className="snow" d={`M${x - 220} ${top - 5} H${x + 220} V${snow} C${x + 130} ${snow - 8} ${x + 105} ${snow + 26} ${x + 66} ${snow + 14} S${x + 18} ${snow - 14} ${x - 14} ${snow + 12} S${x - 70} ${snow + 20} ${x - 100} ${snow} S${x - 180} ${snow} ${x - 220} ${snow}Z`} />
     </>
   );
 };
@@ -85,21 +99,27 @@ function Theater({ videos }) {
   return (
     <>
       <Drawing size={T} left={26}>
-        <ellipse cx="270" cy="404" rx="258" ry="20" fill="#2f5a35" opacity="0.28" />
+        <ellipse className="shadow-day" cx="270" cy="404" rx="258" ry="20" fill="#2f5a35" opacity="0.28" />
         <g stroke={ink} strokeWidth="5">
           {/* art deco front: low wings stepping up to a tall lit tower */}
           <path d="M80 170 V58 H460 V170Z" fill="#cf5640" />
           <path d="M138 170 V30 H402 V170Z" fill="#e8674c" />
           <path d="M101 76 H115 V130 H101Z M425 76 H439 V130 H425Z" fill="#7e1b26" strokeWidth="4" />
           <path d="M72 50 H138 V62 H72Z M402 50 H468 V62 H402Z M130 22 H210 V34 H130Z M330 22 H410 V34 H330Z" fill="#ffd25e" />
+          <path d="M62 160 H478 L488 398 H52Z" fill="#c43f3a" />
           <path d="M200 124 V-14 H220 V-38 H240 V-53 C246 -72 294 -72 300 -53 V-38 H320 V-14 H340 V124Z" fill="#a8323a" />
+        </g>
+      </Drawing>
+      <Drawing size={T} left={26} lit over>
+        <Glow id="theater-glow" at={[270, 408, 350, 52]} strength={0.24} />
+        <Glow id="tower-light" at={[270, 10, 130, 140]} strength={0.3} />
+        <g stroke={ink} strokeWidth="5">
           <path d="M214 68 V2 M228 68 V-20 M326 68 V2 M312 68 V-20" stroke="#ffd25e" strokeWidth="5" />
           <path d="M252 72 V-43 C254 -59 286 -59 288 -43 V72Z" fill="#ffd25e" />
           <path d="M263 72 V-39 C264 -47 276 -47 277 -39 V72Z" fill="#5a1626" strokeWidth="4" />
-          <path d="M62 160 H478 L488 398 H52Z" fill="#c43f3a" />
         </g>
         {/* freestanding neon letters: a glow, a dark backing, the tube, then its bright core.
-            Unlit by day; the `night` class on .town switches them on (see the styles below) */}
+            Unlit by day; useDay puts the `night` class on .town after sunset, which switches them on */}
         <filter id="neon-glow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="6" /></filter>
         {['glow', 'backing', 'tube', 'core'].map((part) => (
           <g key={part} className={`neon-${part}`} fill="none" stroke={ink} filter={part === 'glow' ? 'url(#neon-glow)' : undefined}>
@@ -109,6 +129,8 @@ function Theater({ videos }) {
             })}
           </g>
         ))}
+      </Drawing>
+      <Drawing size={T} left={26} over>
         {/* inside */}
         <path d="M92 190 H448 V382 H92Z" fill="#2a0d18" stroke={ink} strokeWidth="5" />
         <path d="M126 374 L160 364 H380 L414 374 V382 H126Z" fill="#4b1724" />
@@ -116,6 +138,10 @@ function Theater({ videos }) {
         <g stroke={ink} strokeWidth="5">
           <path d="M66 186 H94 V388 H60Z M446 186 H474 L480 388 H446Z" fill="#f2b84b" />
           <path d="M46 382 H494 L502 406 H38Z" fill="#f0d9a8" />
+        </g>
+      </Drawing>
+      <Drawing size={T} left={26} lit over>
+        <g stroke={ink} strokeWidth="5">
           <path d="M40 124 Q270 112 500 124 V190 Q270 202 40 190Z" fill="#ffd25e" />
           <path d="M52 134 Q270 123 488 134 V180 Q270 191 52 180Z" fill="#fff8e3" strokeWidth="3" />
           {/* rails and panel seams, like a real letter board */}
@@ -196,6 +222,7 @@ const flag = [
 ];
 // centers of the three windows, exactly halfway between the columns
 const bays = [92.67, 200, 307.33];
+const columns = [30, 137.33, 244.67, 352];
 // Each paper is a page pinned to the wall: a picture from the project, its title, some text.
 // The last two are the picture's size and the part of it to show (x, y, width, height).
 const papers = [
@@ -226,26 +253,30 @@ function Paper({ id, title, note, lines, size, crop }) {
     </a>
   );
 }
-function Library() {
+function Library({ time }) {
   const ink = '#352a45';
   return (
     <>
       <Drawing size={L}>
-        <ellipse cx="200" cy="404" rx="215" ry="17" fill="#2f5a35" opacity="0.28" />
+        <ellipse className="shadow-day" cx="200" cy="404" rx="215" ry="17" fill="#2f5a35" opacity="0.28" />
         <g stroke={ink} strokeWidth="5">
-          {/* flag, dome and the round base it sits on */}
-          <g transform="translate(0 -17)">
+          {/* the flag, on top of the clock's arch */}
+          <g transform="translate(200 -24) scale(0.75) translate(-200 0)">
             <path d={flag[0]} fill="#e77500" className="flag-still" />
             <path d={flag[0]} fill="#e77500" className="flag-waving">
               <animate attributeName="d" values={[...flag, flag[0]].join(';')} dur="1.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.67;1" keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1" />
             </path>
-            <path d="M200 4 V-38" />
+            <path d="M200 6 V-38" />
           </g>
-          <path d="M142 34 C142 2 166 -13 200 -13 C234 -13 258 2 258 34Z" fill="#5fb0a5" />
-          <path d="M191 -13 Q200 -24 209 -13Z" fill="#fff4da" strokeWidth="4" />
-          <path d="M138 38 H262 V100 H138Z" fill="#f3dfb4" />
-          {[158, 242].map((x) => <path key={x} d={`M${x - 7} 64 V54 Q${x} 44 ${x + 7} 54 V64Z`} fill="#ffd97a" strokeWidth="3.500" />)}
-          <path d="M131 30 H269 V41 H131Z" fill="#fff4da" />
+          {/* a wide copper roof, curved at both ends */}
+          <path d="M20 112 A76 70 0 0 1 96 42 H304 A76 70 0 0 1 380 112Z" fill="#5fb0a5" />
+          <path d="M46 108 A50 66 0 0 1 96 42 M73 108 A23 66 0 0 1 96 42 M354 108 A50 66 0 0 0 304 42 M327 108 A23 66 0 0 0 304 42" fill="none" stroke="#468f86" strokeWidth="3.500" />
+          <path d="M84 33 H316 V44 H84Z" fill="#7cc4b8" />
+        </g>
+      </Drawing>
+      <Drawing size={L} lit over>
+        <Glow id="library-glow" at={[200, 412, 310, 54]} strength={0.24} />
+        <g stroke={ink} strokeWidth="5">
           <path d="M34 160 H366 V372 H34Z" fill="#cdb68c" />
           {bays.map((x) => <path key={x} d={`M${x - 48} 358 V194 Q${x - 48} 172 ${x} 172 Q${x + 48} 172 ${x + 48} 194 V358Z`} fill="#ffdf8f" />)}
         </g>
@@ -253,8 +284,11 @@ function Library() {
         {bays.map((x) => ['#c8503f', '#3f7fb0', '#5a9a5c', '#8a5aa8', '#d99a3a', '#c8503f', '#3f7fb0'].map((c, i) => (
           <rect key={`${x}${i}`} x={x - 36.4 + i * 10.6} y={184 + ((i * 5) % 9)} width="9" height={22 - ((i * 5) % 9)} fill={c} stroke={ink} strokeWidth="1.500" />
         )))}
+      </Drawing>
+      {/* the front, floodlit at night (the copper roof behind it isn't) */}
+      <Drawing size={L} light="floodlit" over>
         <g stroke={ink} strokeWidth="5">
-          {[30, 137.33, 244.67, 352].map((x) => (
+          {columns.map((x) => (
             <g key={x} fill="#fff4da">
               <path d={`M${x - 1} 166 H${x + 19} L${x + 17} 360 H${x + 1}Z`} />
               <path d={`M${x + 6} 180 V350 M${x + 12} 180 V350`} stroke="#d8c49b" strokeWidth="3" />
@@ -262,14 +296,19 @@ function Library() {
             </g>
           ))}
           <path d="M14 122 H386 V162 H14Z" fill="#fff4da" />
-          {/* temple front with an open book carved in it */}
-          <path d="M4 122 L200 57 L396 122Z" fill="#fff4da" />
-          <path d="M56 113 L200 68 L344 113Z" fill="#dcc08a" strokeWidth="4" />
-          <path d="M200 86 Q186 78 171 83 V104 Q186 99 200 106 Q214 99 229 104 V83 Q214 78 200 86Z M200 86 V105" fill="#fff8e6" strokeWidth="4" />
+          {/* the round-topped stone arch that holds the clock, then the ledge the whole roof sits on */}
+          <path d="M112 112 Q136 104 136 78 V48 A64 64 0 0 1 264 48 V78 Q264 104 288 112Z" fill="#fff4da" />
+          <path d="M149 108 V48 A51 51 0 0 1 251 48 V108" fill="#dcc08a" strokeWidth="4" />
+          <path d="M191 -21 H209 L206 -2 H194Z" fill="#fff4da" strokeWidth="4" />
+          <path d="M4 108 H396 V122 H4Z" fill="#fff4da" />
           <path d="M18 368 H382 V382 H18Z M8 382 H392 V396 H8Z M-4 396 H404 V410 H-4Z" fill="#f3e3bf" />
         </g>
         <text x="200.500" y="151.700" textAnchor="middle" fontSize="27" letterSpacing="1" fill={ink} style={chunky}>RESEARCH LIBRARY</text>
+        {/* lit from below, brightest at the foot of each column */}
+        <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#ffe08a" stopOpacity="0.5" /><stop offset="0.45" stopColor="#ffe08a" stopOpacity="0.17" /><stop offset="1" stopColor="#ffe08a" stopOpacity="0" /></linearGradient>
+        {columns.map((x) => <path key={x} className="glow" d={`M${x + 1.5} 173 H${x + 16.5} L${x + 15} 355 H${x + 3}Z`} fill="url(#beam)" />)}
       </Drawing>
+      <Spot of={L} at={[159, 10, 82]}><Clock {...time} /></Spot>
       {papers.map(([id, title, note, lines, size, crop], i) => (
         <Spot key={id} of={L} at={[bays[i] - 38, 218, 76]}>
           <Paper id={id} title={title} note={note} lines={lines} size={size} crop={crop} />
@@ -293,10 +332,10 @@ function Shop() {
   return (
     <>
       <Drawing size={P}>
-        <ellipse cx="240" cy="402" rx="255" ry="19" fill="#2f5a35" opacity="0.28" />
+        <ellipse className="shadow-day" cx="240" cy="402" rx="255" ry="19" fill="#2f5a35" opacity="0.28" />
         <g stroke={ink} strokeWidth="5">
-          {[0, 1, 2, 3].map((i) => <circle key={i} className="smoke" cx="88" cy="-8" r="13" fill="#ffffff" stroke="none" style={{ animationDelay: `${i * -1.5}s` }} />)}
-          <path d="M72 90 V6 H104 V70" fill="#b5654a" /><path d="M66 -4 H110 V11 H66Z" fill="#cf7d5d" />
+          {[0, 1, 2, 3].map((i) => <circle key={i} className="smoke" cx="392" cy="-8" r="13" fill="#ffffff" stroke="none" style={{ animationDelay: `${i * -1.5}s` }} />)}
+          <path d="M408 90 V6 H376 V70" fill="#b5654a" /><path d="M370 -4 H414 V11 H370Z" fill="#cf7d5d" />
           {/* log walls */}
           {Array.from({ length: 11 }, (_, i) => (
             <g key={i}>
@@ -318,11 +357,26 @@ function Shop() {
           <path d="M240 -48 V-15 L478 137 L496 115Z" fill="#cf9354" />
           <path d="M214 -15 L24 106 M266 -15 L456 106" stroke="#a86b3a" strokeWidth="3" />
           <circle cx="240" cy="51" r="23" fill="#fff4da" />
+        </g>
+      </Drawing>
+      <Drawing size={P} lit over>
+        <Glow id="shop-glow" at={[240, 406, 340, 52]} strength={0.24} />
+        <Glow id="attic-glow" at={[240, 51, 72]} strength={0.4} />
+        <g stroke={ink} strokeWidth="5">
           <circle cx="240" cy="51" r="15" fill="#ffd97a" strokeWidth="4" />
           <path d="M240 36 V66 M225 51 H255" strokeWidth="4" />
           <path d="M40 172 H440 V372 H40Z" fill="#f6d79c" />
           <path d="M90 172 V344 M140 172 V344 M190 172 V344 M240 172 V344 M290 172 V344 M340 172 V344 M390 172 V344" stroke="#dfb673" strokeWidth="3" />
           <path d="M40 344 H440 V372 H40Z" fill="#a86b3a" />
+        </g>
+      </Drawing>
+      {/* string lights on both roof beams, clear of the sign below */}
+      <Drawing size={P} lit over>
+        <StringLights id="fairy-left" from={[240, -40]} to={[-9, 119]} />
+        <StringLights id="fairy-right" from={[240, -40]} to={[489, 119]} />
+      </Drawing>
+      <Drawing size={P} over>
+        <g stroke={ink} strokeWidth="5">
           <path d="M29 372 H451 V389 H29Z" fill="#d79a5a" />
           <path d="M62 381 H152 M196 380 H276 M320 381 H410" stroke="#a86b3a" strokeWidth="3" />
         </g>
@@ -356,10 +410,17 @@ function Shop() {
             const b = 12 + i * 50.7;
             return <path key={i} d={`M${a} 142 H${a + 47.1} L${b + 50.7} 178 Q${b + 50.7} 196 ${b + 25.3} 196 Q${b} 196 ${b} 178Z`} fill={i % 2 ? '#fff4da' : '#e8674c'} />;
           })}
+        </g>
+      </Drawing>
+      {/* the sign, with a faint light on it at night */}
+      <Drawing size={P} light="signlit" over>
+        <g stroke={ink} strokeWidth="4">
           <path d="M62 95 Q150 86 240 87 Q330 85 418 94 Q413 117 418 141 Q330 147 240 146 Q150 148 62 140 Q67 117 62 95Z" fill="#a4683a" strokeWidth="5" />
           <path d="M72 106 Q160 97 250 99 T408 105 M72 130 Q150 136 240 134 T408 130" fill="none" stroke="#845027" strokeWidth="2.500" />
         </g>
         <text x="242" y="130" textAnchor="middle" fontSize="38" letterSpacing="4" fill="#fff3cf" stroke={ink} strokeWidth="6" paintOrder="stroke" style={chunky}>APP STORE</text>
+        <radialGradient id="sign-light"><stop offset="0" stopColor="#ffd98a" stopOpacity="0.26" /><stop offset="0.5" stopColor="#ffd98a" stopOpacity="0.13" /><stop offset="1" stopColor="#ffd98a" stopOpacity="0" /></radialGradient>
+        <ellipse className="glow" cx="240" cy="112" rx="235" ry="62" fill="url(#sign-light)" />
       </Drawing></div>
       <Spot of={P} at={[40, 202, 400, 160]} className="goods grid grid-cols-4">
         {goods.map(([id, name, Item, width]) => (
@@ -402,33 +463,40 @@ function CableCar() {
 }
 
 // The page opens on the sky, and scrolling brings the town up in front of it. On a wide screen the sky, mountains
-// and name are fixed in place and rise more slowly than the town: the name least, as if printed on the sky, then
-// the mountains, which start low to leave plenty of sky.
+// and name are fixed in place and rise more slowly than the town: the name from the middle of the open sky, and
+// the mountains, which start low to leave plenty of sky. On a phone it's all one picture that scrolls together.
 // `scroll` is the extra page height in the styles below, as a share of the screen's height.
-const scroll = 0.38;
+const scroll = 0.54;
 const useParallax = () => {
   const town = useRef(null);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const [name, far] = ['.intro', '.far'].map((part) => town.current.querySelector(part));
+    const [name, far, planes, birds] = ['.intro h1', '.far', '.planes', '.flock'].map((part) => town.current.querySelector(part));
     const places = [...town.current.querySelectorAll('[data-near]')];
     const balloons = [...town.current.querySelectorAll('.balloon')];
+    const orbs = [...town.current.querySelectorAll('.orb')];
     let frame;
     const move = (element, y) => { element.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`; };
     const update = () => {
       frame = null;
       const screen = window.innerHeight;
-      const wide = window.innerWidth >= 768;
+      if (window.innerWidth < 768) {
+        [name, far, planes, birds, ...balloons, ...places].forEach((element) => { element.style.transform = ''; });
+        orbs.forEach((orb) => orb.style.removeProperty('--low'));
+        return;
+      }
       const y = Math.max(0, window.scrollY);
       const seen = Math.min(1, y / (screen * scroll));
-      const still = window.innerWidth * 0.34; // on a phone, how far the mountains can trail before the App Store no longer hides the horizon
-      move(name, wide ? (1 - seen) * 0.015 * screen : Math.min(y, screen) * 0.92);
-      move(far, wide ? (1 - seen) * 0.19 * screen : 1.1 * still * (1 - Math.exp((-0.6 * y) / still)));
+      move(name, (1 - seen) * 0.19 * screen); // from the middle of the open sky
+      move(far, (1 - seen) * 0.3 * screen);
+      orbs.forEach((orb) => orb.style.setProperty('--low', (1 - seen).toFixed(4))); // see the sky's styles
+      // the planes and birds go up with the view too, the planes just slowly enough to stay above the name all the way
+      [[planes, 0.13], [birds, 0.15]].forEach(([flyer, by]) => move(flyer, -seen * by * screen));
       // the balloons float up as the town comes into view
       // (in tall windows the name reaches almost to the sides, so there they stay above it)
       const float = window.innerWidth / screen < 1.25 ? 0.1 : 1;
-      balloons.forEach((balloon) => move(balloon, wide ? ((1 - seen) * float * balloon.dataset.rise * screen) / 100 : Math.min(y, screen) * 0.45));
-      places.forEach((place) => move(place, wide ? ((1 - seen) * place.dataset.near * screen) / 100 : 0));
+      balloons.forEach((balloon) => move(balloon, ((1 - seen) * float * balloon.dataset.rise * screen) / 100));
+      places.forEach((place) => move(place, ((1 - seen) * place.dataset.near * screen) / 100));
     };
     const queue = () => { frame = frame || requestAnimationFrame(update); };
     update();
@@ -443,48 +511,64 @@ const useParallax = () => {
   return town;
 };
 
-// night is off for now; pass it to light the theater's neon sign
-export default function Town({ videos, night = false }) {
+export default function Town({ videos }) {
   const town = useParallax();
+  const time = useDay(town);
   return (
-    <main ref={town} className={`town font-literata ${night ? 'night' : ''}`}>
+    <main ref={town} className="town font-literata">
       <Switcher current="town" />
-      <div className="sky" />
+      <Sky />
       {/* printed on the sky, so everything else passes in front of it */}
-      <header className="intro text-center text-[#2c5a86] px-6">
+      <header className="intro text-center px-6">
         <h1><CloudName /></h1>
-        <Link href="/" className="inline-block mt-4 md:mt-0 md:absolute md:top-[3vh] md:right-8 text-sm underline underline-offset-4">Just want the plain version?</Link>
+        <Link href="/" className="inline-block mt-1 md:mt-0 md:absolute md:top-[3vh] md:right-8 text-sm underline underline-offset-4">Just want the plain version?</Link>
       </header>
+      <SkyLife />
+      <Planes />
       <div className="far"><Mountains /></div>
       <Balloons />
       <div className="scene">
         <div className="grass" />
-        <Place x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={0} near={-2}><Grove /></Place>
-        <Place x={30.9} bottom={65.4} w={9.4} mx={65} my={96} mw={22} z={0} near={-4}><ClockTower /></Place>
-        <Place x={2.3} bottom={77} w={35} mx={3} my={11} mw={94} z={1}><Shop /></Place>
-        <Place x={32.45} bottom={81} w={35.1} mx={8} my={114} mw={84} z={3} near={3}><Library /></Place>
-        <Place x={61} bottom={77} w={37.5} mx={7.5} my={223} mw={85} z={2}><Theater videos={videos} /></Place>
-        <Place x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={0}><Cobbles /></Place>
-        <Place x={43.25} bottom={94} w={13.5} mx={30} my={291} mw={40} z={4} near={7}><Fountain /></Place>
+        {/* keys keep each one's scroll position its own when others are added or removed */}
+        <Place key="grove" x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={0} near={-2}><Grove /></Place>
+        <Place key="shop" x={2.3} bottom={77} w={35} mx={3} my={11} mw={94} z={1}><Shop /></Place>
+        <Place key="library" x={32.45} bottom={81} w={35.1} mx={8} my={114} mw={84} z={3} near={3}><Library time={time} /></Place>
+        <Place key="theater" x={61} bottom={77} w={37.5} mx={7.5} my={223} mw={85} z={2}><Theater videos={videos} /></Place>
+        <Place key="cobbles" x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={0}><Cobbles /></Place>
+        <Place key="fountain" x={43.25} bottom={94} w={13.5} mx={30} my={297} mw={40} z={4} near={7}><Fountain /></Place>
+        <Place key="streetlamps" x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={4} near={5}><StreetLamps /></Place>
         {/* the cable car is away for now (the balloons carry the contact links):
         <Place x={46.5} bottom={97} w={16} mx={22} my={295} mw={56} z={4}><CableCar /></Place> */}
       </div>
       <style jsx global>{`
-        .town { position: relative; overflow: hidden; --sky: 30vh; --sky: 30svh; background: linear-gradient(#a9dcf3, #dff2f5 calc(190px + var(--sky))) #dff2f5; user-select: none; }
-        .intro { position: relative; padding-top: calc(26px + var(--sky) * 0.5); }
-        .scene { position: relative; width: 100%; margin-top: calc(6px + var(--sky) * 0.5); container-type: inline-size; pointer-events: none; }
+        .town { position: relative; overflow: hidden; user-select: none; }
+        /* on a phone, from the top: the name, the balloons (from --cluster), open sky, then the town (from --start) */
+        .town { --cluster: calc(28vw + 72px); --start: max(28vw + 330px, 68vh); --start: max(28vw + 330px, 68svh); --sky-height: max(100vh, var(--start) + 68vw); }
+        .intro { position: relative; color: #2c5a86; transition: color 0.4s; padding-top: 22px; height: var(--start); }
+        .scene { position: relative; width: 100%; container-type: inline-size; pointer-events: none; }
         .scene::before { content: ''; display: block; height: 352cqw; }
         .place { position: absolute; left: var(--mx); top: var(--my); width: var(--mw); z-index: var(--mz); container-type: inline-size; pointer-events: none; }
         .place a, .place button, .place iframe, .place .thing { pointer-events: auto; }
         .far, .grass { pointer-events: none; }
-        .cloud-name { display: block; width: 88vw; margin: -14px auto -12px; }
+        .cloud-name { width: 88vw; margin: 0 auto; }
         /* starts at the horizon, with the mountains standing on it */
-        .far { position: absolute; left: 0; right: 0; top: calc(170px + var(--sky) + 13vw); }
-        .far { height: 20vh; background: #b3cbe0; }
+        .far { position: absolute; left: 0; right: 0; top: calc(var(--start) + 91px + 13vw); }
+        .far { height: 60vw; background: var(--hill, #b3cbe0); }
         /* the grass is part of the town, starting just beyond the furthest tree and running past every edge of the screen */
-        .grass { position: absolute; left: -200vw; right: -200vw; top: 67cqw; height: 320cqw; background: linear-gradient(#a5d687, #8cc872); }
+        .grass { position: absolute; left: -200vw; right: -200vw; top: 67cqw; height: 320cqw; background: linear-gradient(var(--grass-far, #a5d687), var(--grass-near, #8cc872)); }
         .mountains { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% - 2px); max-width: none; height: 150px; overflow: visible; }
-        .intro, .far, .place[data-near] { will-change: transform; }
+        .intro h1, .far, .place[data-near] { will-change: transform; }
+        .night .intro { color: #eef3ff; }
+        /* gray enough to be read in front of the moon */
+        .puffs { transition: fill 0.4s, opacity 0.4s; }
+        .night .puffs { fill: #aeb7da; opacity: 0.92; }
+        .dims { filter: var(--dim, none); }
+        /* shadows on the ground go with the daylight, since at night the light comes from the buildings and lamps */
+        .shadow-day { fill-opacity: calc(1 - var(--dark, 0)); }
+        .signlit { filter: var(--dim-sign, none); }
+        .floodlit { filter: var(--dim-least, none); }
+        .hill { fill: var(--hill, #b3cbe0); }
+        .snow { fill: var(--snow, #e6f1f8); }
         .car-links svg { width: 6.4cqw; height: 6.4cqw; }
         .sign { transform-origin: 0 -58px; }
         .sign:hover, .sign:focus-visible { animation: wiggle 0.9s ease-in-out; }
@@ -497,7 +581,7 @@ export default function Town({ videos, night = false }) {
         .neon-backing { stroke-width: 15px; }
         .neon-tube { stroke: #fff3cf; stroke-width: 8.5px; }
         .neon-core { stroke: #e2fff0; stroke-width: 2.6px; opacity: 0; }
-        .night .neon-glow { opacity: 0.75; }
+        .night .neon-glow { opacity: 0.5; }
         .night .neon-tube { stroke: #2fe08c; }
         .night .neon-core { opacity: 1; }
         .neon-glow, .neon-tube, .neon-core { transition: opacity 0.4s, stroke 0.4s; }
@@ -505,7 +589,7 @@ export default function Town({ videos, night = false }) {
         @keyframes smoke {
           0% { transform: translate(0, 10px) scale(0.5); opacity: 0; }
           15% { opacity: 0.85; }
-          100% { transform: translate(var(--drift, -34px), -110px) scale(1.9); opacity: 0; }
+          100% { transform: translate(36px, -110px) scale(1.9); opacity: 0; }
         }
         .curtain { transform-origin: 74px 196px; animation: curtain 5s ease-in-out infinite alternate; }
         @keyframes curtain { to { transform: scaleX(1.04); } }
@@ -515,25 +599,24 @@ export default function Town({ videos, night = false }) {
           .flag-waving { display: none; }
         }
         @media (min-width: 768px) {
-          .smoke { --drift: 38px; }
-          .town { height: 138vh; min-height: 420px; background: #a9dcf3; display: flex; align-items: flex-start; justify-content: center; }
-          /* the first two parts are where the clock tower's tip ends up, so its spire finishes in front of the name */
-          .intro { position: fixed; left: 0; right: 0; top: 0; padding-top: calc(max(7.75vh, (100vh - 51.75vw) / 2) + min(1.5vw, 2.56vh) - 4.2vmin); }
+          .town { height: 154vh; min-height: 420px; display: flex; align-items: flex-start; justify-content: center; }
+          /* low enough that the library's flag finishes just below the name */
+          .intro { position: fixed; left: 0; right: 0; top: 0; height: auto; padding-top: calc(max(7.75vh, (100vh - 51.75vw) / 2) + min(1.5vw, 2.56vh) - 5.4vmin); }
           .cloud-name { width: 74vmin; margin: 0 auto; }
-          .far { position: fixed; top: 57vh; }
+          .far { position: fixed; top: 57vh; height: 20vh; }
           .grass { top: 59%; height: 110vh; }
-          .sky { position: fixed; inset: 0; background: linear-gradient(#a9dcf3, #dff2f5 80vh); }
           /* centered, but in short windows never so high that the flag reaches the name,
              nor so tall that the front of the square is cut off */
-          .scene { flex: none; margin-top: calc(38vh + max(7.75vh, (100vh - 51.75vw) / 2)); width: min(92vw, 157vh); height: auto; aspect-ratio: 16 / 9; }
+          .scene { flex: none; margin-top: calc(54vh + max(7.75vh, (100vh - 51.75vw) / 2)); width: min(92vw, 157vh); height: auto; aspect-ratio: 16 / 9; }
           .mountains { height: 38vh; }
           .scene::before { content: none; }
           .place { left: var(--x); top: auto; bottom: var(--b); width: var(--w); z-index: var(--z); }
         }
         @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
           .place { transform: translateY(var(--near)); }
-          .intro { transform: translateY(1.5vh); }
-          .far { transform: translateY(19vh); }
+          .intro h1 { transform: translateY(19vh); }
+          .far { transform: translateY(30vh); }
+          .sky .orb { --low: 1; }
         }
       `}</style>
     </main>

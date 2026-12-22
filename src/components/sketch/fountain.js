@@ -1,4 +1,5 @@
 import Bush from './bush';
+import SoftLight from './glow';
 
 const ink = '#352a45';
 
@@ -19,14 +20,21 @@ const Water = ({ paths }) => [null, 'translate(200 0) scale(-1 1)'].map((flip) =
   </g>
 ));
 
+const Layer = ({ className, children }) => (
+  <svg viewBox="0 0 200 172" className={`block w-full overflow-visible ${className}`} stroke={ink} strokeWidth="4.500" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{children}</svg>
+);
+
 export default function Fountain() {
   return (
     <div className="thing fountain" role="img" aria-label="Fountain">
-      <svg viewBox="0 0 200 172" className="block w-full overflow-visible" stroke={ink} strokeWidth="4.500" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+      <Layer className="dims">
         <path d={lawn} fill="#93cc78" />
         <Bush x={4} y={133} size={0.8} />
         <Bush x={196} y={133} size={0.8} />
-        <ellipse cx="100" cy="159" rx="104" ry="11" fill={ink} opacity="0.2" stroke="none" />
+        <ellipse className="shadow-day" cx="100" cy="159" rx="104" ry="11" fill={ink} opacity="0.2" stroke="none" />
+      </Layer>
+      {/* a little lit at night, by lamps under the water */}
+      <Layer className="fountain-lit absolute inset-0">
         {/* basin */}
         <path d="M14 122 V142 Q18 165 100 165 Q182 165 186 142 V122Z" fill="#ddd3bd" />
         <path d="M48 140 V157 M100 144 V163 M152 140 V157" stroke="#b9ad94" strokeWidth="3" />
@@ -44,10 +52,15 @@ export default function Fountain() {
         <circle cx="100" cy="42" r="6" fill="#ffd25e" strokeWidth="4" />
         <g className="jets"><Water paths={jets} /></g>
         <Water paths={spills} />
+        <SoftLight id="basin-light" strength={0.42} color="#c9f1ff" />
+        <g className="glow" fill="url(#basin-light)" stroke="none"><ellipse cx="100" cy="118" rx="105" ry="42" /><ellipse cx="100" cy="58" rx="62" ry="46" /></g>
+      </Layer>
+      <Layer className="dims absolute inset-0">
         {/* in front */}
         {[[-14, 161, 0.95], [214, 161, 0.95], [36, 183, 0.78], [164, 183, 0.78], [100, 189, 0.62]].map(([x, y, size]) => <Bush key={x} x={x} y={y} size={size} />)}
-      </svg>
+      </Layer>
       <style jsx global>{`
+        .fountain-lit { filter: var(--dim-sign, none); }
         .flow { stroke-dasharray: 5 11; animation: flow 0.7s linear infinite; }
         @keyframes flow { to { stroke-dashoffset: -16; } }
         .ripple { transform-box: fill-box; transform-origin: center; animation: ripple 2s ease-out infinite; }

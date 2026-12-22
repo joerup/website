@@ -48,13 +48,22 @@ const write = (name) => {
   });
   return { d: puffs.join(''), width: x - 64 };
 };
-const { d, width } = write('JOE RUPERTUS');
+const full = write('JOE RUPERTUS');
+// on a phone it's two lines, each centered
+const [first, last] = [write('JOE'), write('RUPERTUS')];
+const lines = 168; // from one line to the next
 
 export default function CloudName() {
   return (
-    <svg viewBox={`-24 -24 ${width + 48} 152`} className="cloud-name" role="img" aria-label="Joe Rupertus">
+    <>
       {/* a little see-through, so the sky shows */}
-      <path d={d} fill="#fff" opacity="0.75" />
-    </svg>
+      <svg viewBox={`-24 -24 ${full.width + 48} 152`} className="cloud-name hidden md:block" role="img" aria-label="Joe Rupertus">
+        <path className="puffs" d={full.d} fill="#fff" opacity="0.75" />
+      </svg>
+      <svg viewBox={`-24 -24 ${last.width + 48} ${152 + lines}`} className="cloud-name md:hidden" role="img" aria-label="Joe Rupertus">
+        <path className="puffs" d={first.d} transform={`translate(${(last.width - first.width) / 2} 0)`} fill="#fff" opacity="0.75" />
+        <path className="puffs" d={last.d} transform={`translate(0 ${lines})`} fill="#fff" opacity="0.75" />
+      </svg>
+    </>
   );
 }

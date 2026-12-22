@@ -137,7 +137,7 @@ const phone = build([
 
 const Stones = ({ stones }) => <g strokeWidth="7">{stones.map((d, i) => <path key={shades[i]} d={d} fill={shades[i]} stroke={shades[i]} />)}</g>;
 const Paths = ({ id, size, className, paths, square }) => (
-  <svg viewBox={`0 0 ${size}`} className={`w-full overflow-visible ${className}`} strokeLinejoin="round" aria-hidden="true">
+  <svg viewBox={`0 0 ${size}`} className={`dims w-full overflow-visible ${className}`} strokeLinejoin="round" aria-hidden="true">
     <clipPath id={id}><path d={square.inner} /></clipPath>
     <g fill="none" stroke={ink} strokeWidth="8">{[...paths, square].map(({ shape }) => <path key={shape} d={shape} />)}</g>
     {[...paths, square].map(({ shape, stones }, i) => (
