@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useSeason } from './seasons';
 
-// Fireworks over the town, only after dark, for the holidays that have them
+// Fireworks over the town, only after dark, for the holidays that have them. Pressing the sky sends one up to that spot.
 const between = (low, high) => low + Math.random() * (high - low);
 
 function Show({ colors }) {
@@ -17,7 +17,8 @@ function Show({ colors }) {
     let last;
     let clear = true;
     const measure = () => { el.width = el.offsetWidth; el.height = el.offsetHeight; };
-    const launch = (now, at) => {
+    // `at`: where it bursts, if not just anywhere
+    const launch = (now, at = {}) => {
       const { width, height } = el;
       const wide = window.innerWidth >= 768;
       // on a phone the open sky is taller than the screen, and the name is at the top of it
@@ -27,7 +28,7 @@ function Show({ colors }) {
       const color = colors[Math.floor(Math.random() * colors.length)];
       const other = Math.random() < 0.5 ? colors[Math.floor(Math.random() * colors.length)] : color;
       shells.push({
-        x: at ?? width * between(0.06, 0.94), y, start: now, rise: still ? 0 : between(0.7, 1), life: between(1.5, 2.1), drift: between(-0.05, 0.05), color,
+        x: at.x ?? width * between(0.06, 0.94), y: at.y ?? y, start: now, rise: still ? 0 : at.y === undefined ? between(0.7, 1) : 0.45, life: between(1.5, 2.1), drift: between(-0.05, 0.05), color,
         sparks: Array.from({ length: count }, (_, i) => ({ angle: (i / count) * Math.PI * 2 + between(-0.06, 0.06), far: reach * (i % 3 ? between(0.86, 1) : between(0.4, 0.62)), color: i % 3 ? color : other })),
       });
     };
@@ -78,14 +79,25 @@ function Show({ colors }) {
       shells = night ? shells.filter((shell) => now - shell.start < shell.rise + shell.life) : [];
       if (shells.length || !clear) draw(now);
     };
+    const press = (e) => {
+      if (still || !town.classList.contains('night') || shells.length > 11 || e.target.closest('a, button, dialog, iframe, .thing')) return;
+      const box = el.getBoundingClientRect();
+      const grass = town.querySelector('.grass').getBoundingClientRect().top;
+      const [x, y] = [e.clientX - box.left, e.clientY - box.top];
+      if (y > box.height || e.clientY > grass) return;
+      const now = performance.now() / 1000;
+      launch(now, { x, y });
+      next = Math.max(next, now + 3); // the others wait their turn
+    };
+    town.addEventListener('click', press);
     measure();
     // without motion, a few hang in the sky
-    const pose = () => { shells = []; if (town.classList.contains('night')) [0.12, 0.34, 0.68, 0.88].forEach((part) => launch(-0.75, el.width * part)); draw(0); };
+    const pose = () => { shells = []; if (town.classList.contains('night')) [0.12, 0.34, 0.68, 0.88].forEach((part) => launch(-0.75, { x: el.width * part })); draw(0); };
     let timer;
     if (still) { pose(); timer = setInterval(pose, 30000); } else frame = requestAnimationFrame(step);
     const resized = new ResizeObserver(() => { measure(); if (still) pose(); });
     resized.observe(el);
-    return () => { cancelAnimationFrame(frame); clearInterval(timer); resized.disconnect(); };
+    return () => { town.removeEventListener('click', press); cancelAnimationFrame(frame); clearInterval(timer); resized.disconnect(); };
   }, [colors]);
   return (
     <>

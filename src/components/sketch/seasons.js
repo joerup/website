@@ -18,7 +18,7 @@ const wintry = { snow: 'deep', peaks: 0.66, ground: snow, trees: { kind: 'snowy'
 const summery = { peaks: 0.17, ground: grass, trees: { ...green, blossoms: ['#fff4da', '#ffc4d2'], few: true }, bush: { leaf: '#5a9a5c', flowers: true }, fountain: 'full' };
 
 export const seasons = {
-  Christmas: { ...wintry, fountain: 'tree', festive: true },
+  Christmas: { ...wintry, fountain: 'tree', festive: true, flyer: 'sleigh' },
   "New Year's Day": { ...wintry, fountain: 'tree', festive: true, fireworks: ['#ffd25e', '#ff8fb0', '#8fd8ff', '#fff4da', '#b79bff'] },
   "Valentine's Day": { ...wintry, fountain: 'frozen' },
   "St. Patrick's Day": { snow: 'patches', peaks: 0.45, ground: thaw, trees: { kind: 'budding', buds: ['#a8d86e', '#f3a9bd'] }, bush: { leaf: '#6aa060' }, fountain: 'empty', clovers: true },
@@ -26,7 +26,7 @@ export const seasons = {
   summer: summery,
   'the Fourth of July': { ...summery, fireworks: ['#ff5d55', '#ffffff', '#5f9bff'], flag: 'american' },
   'Labor Day': { peaks: 0.08, ground: late, trees: { kind: 'full', leaves: ['#86ad55', '#7ca858', '#94b255'] }, bush: { leaf: '#71a052' }, fountain: 'full' },
-  Halloween: { peaks: 0.13, ground: fall, trees: { kind: 'full', leaves: ['#e58a35', '#cf5a3a', '#eab043'] }, bush: { leaf: '#8f9a45' }, fountain: 'cobwebs', pumpkins: 'carved' },
+  Halloween: { flyer: 'witch', peaks: 0.13, ground: fall, trees: { kind: 'full', leaves: ['#e58a35', '#cf5a3a', '#eab043'] }, bush: { leaf: '#8f9a45' }, fountain: 'cobwebs', pumpkins: 'carved' },
   Thanksgiving: { peaks: 0.27, ground: bare, trees: { kind: 'sparse', leaves: ['#b5713a', '#96583a', '#bf8d47'] }, bush: { leaf: '#947f48' }, fountain: 'off', pumpkins: 'plain' },
 };
 
