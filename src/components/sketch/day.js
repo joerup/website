@@ -7,6 +7,7 @@ import Stars from './stars';
 
 const hour = 3600000;
 const speed = (2 * hour) / 1000; // while the clock is held down: two hours a second
+const jump = hour / 6; // it only ever lands a multiple of this from the true time: as often as the train comes (train.js), so it can't be hurried
 const radians = Math.PI / 180;
 
 // The visitor's own time, as their device tells it; San Francisco's if it doesn't know its time zone.
@@ -132,6 +133,7 @@ export const useDay = (town) => {
       const seconds = wall(ms) - midnight;
       [seconds / 120, seconds / 10, Math.floor(seconds) * 6].forEach((angle, i) => { hands[i].style.transform = `rotate(${angle}deg)`; });
       turnStars(root, ms);
+      root.querySelector('.train').keepTime?.(((wall(ms) % 86400) + 86400) % 86400, root.classList.contains('flying'));
       if (Math.floor(ms / 60000) === minute) return;
       minute = Math.floor(ms / 60000);
       light(root, ms);
@@ -141,9 +143,8 @@ export const useDay = (town) => {
       show(Date.now() + away);
       timer = setTimeout(tick, 1000 - (Date.now() % 1000));
     };
-    const say = (note = '') => {
-      const now = note ? Date.now() : Date.now() + away;
-      root.querySelector('.clock-says').textContent = local(now).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + note;
+    const say = (ahead, note = '') => {
+      root.querySelector('.clock-says').textContent = local(Date.now() + ahead).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + note;
     };
     // moves the time with every frame, until `next` says it's done
     const fly = (next) => {
@@ -166,7 +167,12 @@ export const useDay = (town) => {
         const from = away;
         fly((passed) => { away = from + passed * speed; return false; });
       },
-      stop: () => { fly(() => true); say(); },
+      stop: () => {
+        const from = away;
+        const to = Math.ceil(from / jump) * jump;
+        fly((passed) => { away = Math.min(to, from + passed * speed); return away === to; });
+        say(to);
+      },
       // the short way around, without going back through every day that was passed
       reset: () => {
         const from = away - Math.round(away / (24 * hour)) * 24 * hour;
@@ -176,7 +182,7 @@ export const useDay = (town) => {
           away = from * (t < 0.5 ? 1 - 2 * t * t : 2 * (1 - t) ** 2);
           return t === 1;
         });
-        say(from ? ', back to the current time' : ', the current time');
+        say(0, from ? ', back to the current time' : ', the current time');
       },
     };
     tick();
@@ -216,6 +222,11 @@ export default function Sky() {
         .sun { background: var(--sun, #ffd84f); }
         .sun { box-shadow: 0 0 9vmin 3vmin rgba(255, 238, 170, 0.75); }
         .moon { width: 11vmin; height: 11vmin; box-shadow: 0 0 10vmin 2vmin rgba(200, 215, 255, 0.35); }
+        /* on a phone the sun and moon cross above the name instead, in a shallow arc of their own: past the link in the corner, and away from the balloons */
+        @media (max-width: 767.98px) {
+          .orb { --zenith: 64px; --tall: 34px; --earth: calc(var(--zenith) + var(--tall)); width: 12vmin; height: 12vmin; }
+          .moon { width: 10.5vmin; height: 10.5vmin; }
+        }
         @media (min-width: 768px) {
           .sky { position: fixed; inset: 0; height: auto; --zenith: -11vh; --tall: max(92vh, var(--wide)); --drop: 19vh; }
           .orb { width: 10vmin; height: 10vmin; }

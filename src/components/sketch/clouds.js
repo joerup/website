@@ -27,7 +27,7 @@ const weather = () => {
       shape,
       size,
       y: high ? between(1, 20 - (size * h) / w) : between(49, 55),
-      my: high ? between(4, 16) : between(-45, 135),
+      my: high ? between(8, 54) : between(-45, 135),
       seconds: between(200, 300),
       at: (shift + (i + between(0, 0.8)) / count) % 1, // spread across the sky
     };
@@ -71,7 +71,7 @@ export default function Clouds() {
       <style jsx global>{`
         .clouds { --low: 0; position: absolute; inset: 0; transform: translateY(calc((var(--low) - 1) * var(--drop))); will-change: transform; }
         .cloud { position: absolute; left: 0; top: calc(var(--cluster) + var(--my)); width: calc(var(--size) * 1.5vmin); opacity: calc(0.9 - 0.55 * var(--dark, 0)); animation: drift var(--seconds) linear var(--at) infinite, appear 1.5s; }
-        /* there's only a sliver of sky above the name on a phone */
+        /* there's only a strip of sky above the name on a phone */
         .cloud.high { top: var(--my); width: calc(var(--size) * 1vmin); }
         @keyframes drift { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
         @media (min-width: 768px) {

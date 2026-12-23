@@ -1,9 +1,9 @@
 import SoftLight from './glow';
 
 // Street lamps: one at each front corner of the library, and one on each side where the paths lead off.
-// [x, y, size] of each foot, in the scene's own units: 1200 x 675, or 400 x 1500 on a phone
-const desktop = [[423, 567, 1], [777, 567, 1], [2, 610, 1.12], [1198, 610, 1.12]];
-const phone = [[17, 876, 0.9], [383, 876, 0.9], [17, 1350, 0.95], [383, 1350, 0.95]];
+// All of them stand on the grass, clear of the paths (cobbles.js). [x, y, size] of each foot, in the scene's own units: 1200 x 675, or 400 x 1500 on a phone
+const desktop = [[423, 567, 1], [777, 567, 1], [2, 597, 1.12], [1198, 597, 1.12]];
+const phone = [[17, 876, 0.9], [383, 876, 0.9], [17, 1331, 0.95], [383, 1331, 0.95]];
 const ink = '#352a45';
 
 const Lamps = ({ id, size, at, className }) => {

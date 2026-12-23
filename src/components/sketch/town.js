@@ -1,4 +1,5 @@
 import { Bebas_Neue, Fraunces, Nunito } from 'next/font/google';
+import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import Links from '../links';
@@ -16,9 +17,10 @@ import SoftLight from './glow';
 import Grove from './grove';
 import StreetLamps from './lamps';
 import Planes from './planes';
+import Marquee from './marquee';
 import Popup, { opens } from './popup';
 import SkyLife from './sky-life';
-import Switcher from './switcher';
+import Train from './train';
 import { Calculator, Calendar, CookieTin, Corner, SolarSystem, useCurl } from './town-objects';
 
 // for visitors whose device doesn't have Arial Rounded
@@ -92,8 +94,16 @@ const neon = [t, h, e, a, t, e, r];
 function Theater({ videos }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [turned, setTurned] = useState(false);
   const video = videos[index];
-  const turn = (by) => setIndex((i) => (i + by + videos.length) % videos.length);
+  const turn = (by) => {
+    setTurned(true);
+    setIndex((i) => (i + by + videos.length) % videos.length);
+  };
+  // the next pictures either way, so that they're ready in time
+  useEffect(() => {
+    [1, videos.length - 1].forEach((by) => { new Image().src = `https://i.ytimg.com/vi/${videos[(index + by) % videos.length].id}/mqdefault.jpg`; });
+  }, [index, videos]);
   const arrow = (label, by, d) => (
     <button onClick={() => turn(by)} aria-label={label} className="w-[8.2cqw] h-[8.2cqw] rounded-full border-[0.8cqw] border-[#3d1420] bg-[#ffd25e] text-[#3d1420] flex items-center justify-center active:translate-y-px">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" className="w-[60%]" aria-hidden="true"><path d={d} /></svg>
@@ -159,12 +169,7 @@ function Theater({ videos }) {
         })}
       </Drawing>
       <Spot of={T} at={[28, 132, 432, 50]} className="marquee-text flex items-center px-[5.7cqw] text-[#3d1420]">
-        <p
-          className={`${marquee.className} flex-1 min-w-0 text-center uppercase relative top-[0.057em] text-[3.54cqw] leading-[1.08] tracking-[0.04em] line-clamp-2 [text-wrap:balance]`}
-          aria-live="polite"
-        >
-          {video.title}
-        </p>
+        <Marquee title={video.title} className={`${marquee.className} flex-1 min-w-0 text-center uppercase relative top-[0.057em] text-[3.54cqw] leading-[1.08] tracking-[0.04em] line-clamp-2 [text-wrap:balance]`} />
       </Spot>
       <Spot of={T} at={[106, 207, 276]} className="aspect-video bg-black overflow-hidden rounded-[0.8cqw] shadow-[0_0_5cqw_rgba(190,220,255,0.55)]">
         {playing ? (
@@ -178,7 +183,7 @@ function Theater({ videos }) {
           />
         ) : (
           <button onClick={() => setPlaying(true)} aria-label={`Play ${video.title}`} className="group absolute inset-0 w-full h-full">
-            <img src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`} alt="" className="w-full h-full object-cover" />
+            <img src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`} key={video.id} alt="" className={`w-full h-full object-cover ${turned ? 'picture' : ''}`} />
             <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[8cqw] h-[8cqw] rounded-full bg-black/35 group-hover:bg-black/55 transition-colors text-white/90 flex items-center justify-center">
               <svg viewBox="0 0 24 24" fill="currentColor" className="w-[60%]" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
             </span>
@@ -201,17 +206,17 @@ function Theater({ videos }) {
               <path d="M88 200 C90 280 84 320 80 366 M104 200 C105 280 98 326 89 362 M120 200 C120 270 114 316 99 352" fill="none" /></g></g>
             </g>
           ))}
-          {/* the library hides the left corner except on phones */}
-          <Bush x={62} y={410} className="md:hidden" />
-          <Bush x={109} y={412} className="hidden md:inline" />
-          <Bush x={478} y={410} />
         </Drawing>
       </div>
-      {/* arrows on either side of the seats */}
-      <Spot of={T} at={[72, 338, 344, 42]} className="flex items-center justify-between">
-        {arrow('Previous video', -1, 'M15 5l-7 7 7 7')}
-        {arrow('Next video', 1, 'M9 5l7 7-7 7')}
-      </Spot>
+      {/* the arrows peek out from behind the bushes, far enough in to clear the library and the street lamps */}
+      <Spot of={T} at={[63, 337, 40]}>{arrow('Previous video', -1, 'M15 5l-7 7 7 7')}</Spot>
+      <Spot of={T} at={[385, 337, 40]}>{arrow('Next video', 1, 'M9 5l7 7-7 7')}</Spot>
+      <div className="absolute inset-0 pointer-events-none">
+        <Drawing size={T} left={26}>
+          <Bush x={109} y={412} />
+          <Bush x={431} y={412} />
+        </Drawing>
+      </div>
     </>
   );
 }
@@ -546,13 +551,31 @@ const explore = () => {
   frame = requestAnimationFrame(step);
 };
 
+// The opening only plays on a fresh visit. `seen` covers coming back from another page of the site; the script covers
+// the browser's back button loading the whole page again, and runs before anything is drawn.
+let seen = false;
+const cameBack = "if ((performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward') document.documentElement.classList.add('returned')";
+
 export default function Town({ videos }) {
+  const [returned] = useState(seen);
+  useEffect(() => { seen = true; }, []);
+  // it's day or night here by the clock, so dark mode is off until you leave
+  useEffect(() => {
+    const root = document.documentElement;
+    const wasDark = root.classList.contains('dark');
+    root.classList.remove('dark');
+    return () => root.classList.toggle('dark', wasDark);
+  }, []);
   const town = useParallax();
   const time = useDay(town);
   const [popup, setPopup] = useState(null);
   return (
-    <main ref={town} className="town font-literata">
-      <Switcher current="town" />
+    <main ref={town} className={`town font-literata ${returned ? 'returned' : ''}`}>
+      <script dangerouslySetInnerHTML={{ __html: cameBack }} />
+      <Head>
+        <title>Joe Rupertus</title>
+        <meta name="robots" content="noindex" />
+      </Head>
       <Sky />
       <Link href="/" className={`plain-link ${soft.className}`}>
         plain version
@@ -585,16 +608,19 @@ export default function Town({ videos }) {
         <Place key="cobbles" x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={0}><Cobbles /></Place>
         <Place key="fountain" x={43.25} bottom={94} w={13.5} mx={30} my={320} mw={40} z={4} near={7}><Fountain /></Place>
         <Place key="streetlamps" x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={4} near={5}><StreetLamps /></Place>
-        <Place key="board" x={5.6} bottom={99.5} w={12.5} mx={24} my={376} mw={52} z={5} near={5}><Board show={setPopup} lettering={chunky} /></Place>
+        {/* on the same line as the station, just behind the track, and as tall as it is */}
+        <Place key="board" x={3.01} bottom={105.1} w={17.28} mx={19} my={374} mw={62} z={5} near={13}><Board show={setPopup} lettering={chunky} /></Place>
+        <Place key="train" x={56.3} bottom={109.5} w={22} mx={0.5} my={452.2} mw={51} z={6} near={13}><Train lettering={chunky} /></Place>
         {/* the cable car is away for now (the balloons carry the contact links):
         <Place x={46.5} bottom={97} w={16} mx={22} my={295} mw={56} z={4}><CableCar /></Place> */}
       </div>
       <Popup item={popup} onClose={() => setPopup(null)} lettering={chunky} />
       <style jsx global>{`
-        .town { position: relative; overflow: hidden; user-select: none; }
-        /* on a phone, from the top: the name, the balloons (from --cluster, midway down the open sky), then the town (from --start) */
-        .town { --start: max(28vw + 370px, 68vh); --start: max(28vw + 370px, 68svh); --cluster: calc(28vw + 188px + (var(--start) - 28vw - 333px) * 0.5); --sky-height: max(100vh, var(--start) + 68vw); }
-        .intro { position: relative; color: #2c5a86; transition: color 0.4s; padding-top: 64px; height: var(--start); }
+        main a, main a:hover { color: inherit; }
+        .town { position: relative; overflow: hidden; overflow: clip; user-select: none; }
+        /* on a phone, from the top: a strip of sky for the sun, moon and planes (--above), the name, the balloons (from --cluster, midway down the open sky), then the town (from --start) */
+        .town { --above: 44px; --start: max(28vw + 414px, 68vh); --start: max(28vw + 414px, 68svh); --cluster: calc(28vw + 188px + var(--above) + (var(--start) - var(--above) - 28vw - 333px) * 0.5); --sky-height: max(100vh, var(--start) + 68vw); }
+        .intro { position: relative; color: #2c5a86; transition: color 0.4s; padding-top: calc(64px + var(--above)); height: var(--start); }
         /* the color of the clouds */
         .under-name { margin-top: 32px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.3; font-variation-settings: 'SOFT' 100, 'WONK' 1; color: rgba(255, 255, 255, 0.92); transition: color 0.4s; }
         .night .under-name { color: rgba(174, 183, 218, 0.74); }
@@ -610,7 +636,7 @@ export default function Town({ videos }) {
         .tagline { font-size: 19px; max-width: 17em; margin: 0 auto; text-wrap: balance; }
         .plain-link:hover, .plain-link:focus-visible { text-decoration: underline; }
         .scene { position: relative; width: 100%; container-type: inline-size; pointer-events: none; }
-        .scene::before { content: ''; display: block; height: 446cqw; }
+        .scene::before { content: ''; display: block; height: 489cqw; }
         .place { position: absolute; left: var(--mx); top: var(--my); width: var(--mw); z-index: var(--mz); container-type: inline-size; pointer-events: none; }
         .place a, .place button, .place iframe, .place .thing { pointer-events: auto; }
         .far, .grass { pointer-events: none; }
@@ -643,6 +669,8 @@ export default function Town({ videos }) {
           .under-name > .explore { animation-delay: 2.1s; }
           .plain-link { animation: appear 1.4s ease-out 2.1s backwards; }
         }
+        .returned :is(.puffs, .under-name > *, .plain-link, .launch) { animation: none; }
+        .returned .cloud { animation-name: drift, none; }
         @keyframes puff { from { opacity: 0; transform: scale(0.55); } }
         @keyframes appear { from { opacity: 0; } }
         @keyframes wiggle { 15% { transform: rotate(4deg); } 35% { transform: rotate(-3deg); } 55% { transform: rotate(2deg); } 75% { transform: rotate(-1deg); } }
@@ -684,7 +712,7 @@ export default function Town({ videos }) {
           .grass { top: 59%; height: 400vh; }
           /* centered, but in short windows never so high that the flag reaches the name,
              nor so tall that the front of the square is cut off */
-          .scene { flex: none; margin-top: calc(54vh + max(7.75vh, (100vh - 51.75vw) / 2)); width: min(92vw, 157vh); height: auto; aspect-ratio: 16 / 9; }
+          .scene { flex: none; margin-top: calc(54vh + max(7.75vh, (100vh - 51.75vw) / 2)); width: min(92vw, 150vh); height: auto; aspect-ratio: 16 / 9; }
           .mountains { height: 38vh; }
           .scene::before { content: none; }
           .place { left: var(--x); top: auto; bottom: var(--b); width: var(--w); z-index: var(--z); }

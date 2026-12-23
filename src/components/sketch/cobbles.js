@@ -88,11 +88,16 @@ const path = (points, wide, deep, lanes, seed) => {
 
 // The town square: a big rounded opening with some extra room at the front.
 // `garden` is the patch of grass in the middle that the rings of stones go around.
-const plaza = ([cx, cy], [rx, ry], front, garden) => {
+// `neck`, if any, is [how far either side of the middle, how far down]: beyond that the back edge stays low, which leaves
+// grass for the lamps on both sides of the library's steps.
+const plaza = ([cx, cy], [rx, ry], front, garden, neck) => {
   const turn = Array.from({ length: 481 }, (_, i) => (i / 480) * Math.PI * 2);
   const edge = (less) => turn.map((a) => {
     const w = Math.sin(a * 5 + 0.6) * 2.4 + Math.sin(a * 13) * 2.2 + Math.sin(a * 22) * 1.2;
-    return [cx + Math.cos(a) * (rx + w * 2.2 - less * 18), cy + Math.sin(a) * (ry + w + (a < Math.PI ? front : 0) - less * 12)];
+    const [x, y] = [cx + Math.cos(a) * (rx + w * 2.2 - less * 18), cy + Math.sin(a) * (ry + w + (a < Math.PI ? front : 0) - less * 12)];
+    if (!neck || a < Math.PI) return [x, y];
+    const t = Math.min(1, Math.max(0, (Math.abs(x - cx) - neck[0] + 30 + less * 14) / 30));
+    return [x, y + t * t * (3 - 2 * t) * Math.max(0, neck[1] + w * 0.8 + less * 12 - y)];
   });
   const ring = (n) => turn.map((a) => [garden[0] + Math.cos(a) * (garden[2] - 4 + n * 18), garden[1] + Math.sin(a) * (garden[3] - 3 + n * 11.5)]);
   const inner = edge(1);
@@ -111,9 +116,51 @@ const inside = (shape, [x, y]) => {
   return hit;
 };
 
+// Tufts of grass along the outer edge of the paths, here and there. Each one: [x, y, which kind, size, facing left or right].
+const tufts = [
+  { blades: [[-5, -8, 9], [-1.5, -2, 14], [2, 3, 11], [5, 9, 7]] },
+  { blades: [[-3, -7, 8], [0, 1, 12], [3, 8, 9]] },
+  { blades: [[-2, -5, 7], [1.5, 4, 9]] },
+  { blades: [[-4, -8, 8], [0, -1, 10], [3.5, 8, 7]], flower: [2, -17] }, // a dandelion
+].map(({ blades, flower }) => ({
+  // [where it grows, where its tip leans to, how tall]
+  grass: blades.map(([from, to, tall]) => `M${from - 2.4} 0 Q${from - 2} ${-tall * 0.6} ${to} ${-tall} Q${from + 3} ${-tall * 0.5} ${from + 2.4} 0Z`).join(''),
+  flower,
+}));
+const grow = (shapes, seed) => {
+  const grown = [];
+  shapes.forEach((shape, k) => {
+    let next = 30;
+    let far = 0;
+    let n = 0;
+    shape.forEach((point, i) => {
+      if (!i) return;
+      const before = shape[i - 1];
+      const length = between(before, point);
+      far += length;
+      if (far < next || !length) return;
+      n += 1;
+      const pick = (of) => random(n * 7 + of, seed + k * 13);
+      // now and then two side by side, otherwise well apart
+      next = far + (pick(1) < 0.25 ? 13 + pick(2) * 6 : 55 + pick(2) * 130);
+      // just outside the edge, on whichever side that is
+      const out = [(point[1] - before[1]) / length, -(point[0] - before[0]) / length];
+      const spots = [1, -1].map((side) => [point[0] + side * out[0] * 5, point[1] + side * out[1] * 4 + 1]);
+      const spot = spots.find((at) => !shapes.some((other) => inside(other, at)));
+      if (!spot) return;
+      // no flowers behind the station, where they'd look like part of its display
+      const station = spot[0] > 960 && spot[0] < 1160;
+      const kind = pick(3) < 0.14 && !station ? 3 : Math.floor(pick(4) * 3);
+      grown.push([+spot[0].toFixed(1), +spot[1].toFixed(1), kind, +(1 + pick(5) * 0.45).toFixed(2), pick(6) < 0.5 ? -1 : 1]);
+    });
+  });
+  return grown.sort((a, b) => a[1] - b[1]);
+};
+
 const byShade = (stones) => shades.map((_, n) => stones.filter(({ shade }) => shade === n).map(({ points }) => outline(points)).join(''));
 // later paths are laid over earlier ones, and the square over them all
-const build = (paths, square) => ({
+const build = (paths, square, seed) => ({
+  weeds: grow([...paths, square].map(({ shape }) => shape), seed),
   paths: paths.map(({ shape, stones }) => ({ shape: outline(shape), stones: byShade(stones.filter(({ points }) => !points.every((p) => inside(square.shape, p)))) })),
   square: { shape: outline(square.shape), inner: outline(square.inner), stones: byShade(square.stones), border: byShade(square.border) },
 });
@@ -124,13 +171,25 @@ const desktop = build([
   path([[830, 616], [898, 606], [948, 582], [968, 547], [957, 508], [957, 460]], 27, 16, 4, 6), // theater
   path([[500, 622], [420, 640], [310, 612], [170, 606], [40, 636], [-110, 616], [-280, 640], [-450, 614], [-610, 634], [-780, 610], [-960, 636], [-1150, 616]], 26, 18, 3, 3), // off to the left
   path([[730, 622], [850, 640], [980, 614], [1110, 604], [1220, 634], [1370, 612], [1530, 638], [1700, 614], [1860, 634], [2030, 610], [2200, 636], [2380, 616]], 26, 18, 3, 5), // off to the right
-], plaza([600, 602], [306, 72], 19, [600, 616.7, 123, 36.5]));
+], plaza([600, 602], [306, 72], 19, [600, 616.7, 123, 36.5], [156, 580]), 21);
 
 // On phones the buildings are stacked and fill the screen, so there's only the square, at the end.
-const phone = build([], plaza([200, 1378], [184, 74], 12, [200, 1376, 121, 36]));
+const phone = build([], plaza([200, 1378], [184, 74], 12, [200, 1376, 121, 36]), 22);
 
 const Stones = ({ stones }) => <g strokeWidth="7">{stones.map((d, i) => <path key={shades[i]} d={d} fill={shades[i]} stroke={shades[i]} />)}</g>;
-const Paths = ({ id, size, className, paths, square }) => (
+// Edged in green, since the usual dark outline would swallow anything this thin
+const Weeds = ({ weeds }) => (
+  <g stroke="#2f6b3c" strokeWidth="1.500">
+    {weeds.map(([x, y, kind, size, way]) => (
+      <g key={`${x} ${y}`} transform={`translate(${x} ${y}) scale(${way * size} ${size})`}>
+        {tufts[kind].flower && <path d={`M0 0 Q0 -9 ${tufts[kind].flower.join(' ')}`} fill="none" />}
+        <path d={tufts[kind].grass} fill="#62ad5f" />
+        {tufts[kind].flower && <circle cx={tufts[kind].flower[0]} cy={tufts[kind].flower[1]} r="3.400" fill="#ffd25e" stroke={ink} strokeWidth="1.800" />}
+      </g>
+    ))}
+  </g>
+);
+const Paths = ({ id, size, className, paths, square, weeds }) => (
   <svg viewBox={`0 0 ${size}`} className={`dims w-full overflow-visible ${className}`} strokeLinejoin="round" aria-hidden="true">
     <clipPath id={id}><path d={square.inner} /></clipPath>
     <g fill="none" stroke={ink} strokeWidth="8">{[...paths, square].map(({ shape }) => <path key={shape} d={shape} />)}</g>
@@ -149,6 +208,7 @@ const Paths = ({ id, size, className, paths, square }) => (
     ))}
     <path d={square.inner} fill="none" stroke={grout} strokeWidth="3.500" />
     <Stones stones={square.border} />
+    <Weeds weeds={weeds} />
   </svg>
 );
 

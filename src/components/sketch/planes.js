@@ -1,23 +1,28 @@
 import { useEffect, useRef } from 'react';
 
-// About once a minute, a little propeller plane crosses the open sky, always above the name (on a phone, below the balloons). Each flight has a shade, height,
+// About once a minute, a little propeller plane crosses the open sky, always above the name. Each flight has a shade, height,
 // speed and direction of its own, and now and then a loop. Once in a while it tows a banner instead.
 const rarely = 1 / 6; // of flights
-const phrases = ['WELCOME', 'HOLD THE CLOCK']; // what the banners say, one picked at random; add more here
+const phrases = ['WELCOME', 'HOLD THE CLOCK', 'TRAIN ON THE NINES']; // what the banners say, one picked at random; add more here
 const paints = [['#ffffff', '#c3c8d1'], ['#e9ebef', '#a3aab6'], ['#c9ced6', '#f4f5f7']]; // whites and grays: body, wings
 const ink = '#352a45';
 const between = (low, high) => low + Math.random() * (high - low);
 
 // The way across, as keyframes. Worked out from left to right, then mirrored for flights the other way.
-const plot = (width, height, size, towed, level) => {
+const plot = (width, height, size, towed) => {
   const wide = width >= 768;
-  const base = level ?? height * (wide ? between(0.07, 0.15) : between(0.44, 0.6));
-  const sway = level ? 4 : height * between(0.008, 0.025);
+  const back = Math.random() < 0.5;
+  // on a phone there's just a strip of sky up there, in pixels (--above in town.js)
+  const base = wide ? height * between(0.07, 0.15) : between(62, 84);
+  const sway = wide ? height * between(0.008, 0.025) : between(2, 5);
   const waves = between(1, 2.2) * Math.PI;
   const start = between(0, Math.PI * 2);
-  const climb = level ? 0 : height * between(-0.05, 0.05);
-  const loop = !towed && base > height * (wide ? 0.125 : 0.4) && Math.random() < (wide ? 0.55 : 0.4) ? between(0.3, 0.7) : null;
-  const radius = Math.min(height * (wide ? 0.055 : 0.065), width * 0.09);
+  const climb = wide ? height * between(-0.05, 0.05) : between(-8, 8);
+  const loops = !towed && base > (wide ? height * 0.125 : 74) && Math.random() < 0.55;
+  // on a phone, in the left half, clear of the link in the corner
+  const spot = wide ? between(0.3, 0.7) : between(0.28, 0.45);
+  const loop = loops ? (back && !wide ? 1 - spot : spot) : null;
+  const radius = wide ? Math.min(height * 0.055, width * 0.09) : 27;
   const room = size + towed; // off either side, for the banner to clear the screen
   const at = (t) => [-room + t * (width + room * 2), base + Math.sin(start + t * waves) * sway + (0.5 - t) * climb];
   const points = [];
@@ -42,7 +47,6 @@ const plot = (width, height, size, towed, level) => {
     turn += ((((heading - turn) % 360) + 540) % 360) - 180;
     return { x, y, turn, far };
   });
-  const back = Math.random() < 0.5;
   return {
     far,
     back,
@@ -51,13 +55,6 @@ const plot = (width, height, size, towed, level) => {
       transform: `translate(${(back ? width - p.x : p.x).toFixed(1)}px, ${p.y.toFixed(1)}px) rotate(${(back ? -p.turn : p.turn).toFixed(1)}deg) scaleX(${back ? -1 : 1})`,
     })),
   };
-};
-
-// On a phone: halfway between the lowest balloon and the town, where nothing covers a banner
-const clearing = () => {
-  const balloons = [...document.querySelectorAll('.balloon')].map((balloon) => balloon.offsetTop + balloon.offsetHeight);
-  const town = document.querySelector('.intro').offsetHeight;
-  return (Math.max(town * 0.7, ...balloons) + town) / 2;
 };
 
 // Writes on the banner and cuts the cloth to fit, with a notch in the far end. Gives its length, in the plane's own units.
@@ -123,7 +120,7 @@ export default function Planes({ lettering }) {
       plane.style.setProperty('--wing', wing);
       plane.classList.toggle('towing', towing);
       const towed = towing ? (letter(plane, phrases[Math.floor(Math.random() * phrases.length)]) * size) / 120 : 0;
-      const { far, back, frames } = plot(width, height, size, towed, towing && width < 768 ? clearing() : null);
+      const { far, back, frames } = plot(width, height, size, towed);
       plane.classList.toggle('back', back);
       plane.style.visibility = 'visible';
       flight = plane.animate(frames, { duration: Math.min(45000, (far / (width * near)) * between(17000, 24000)) });
