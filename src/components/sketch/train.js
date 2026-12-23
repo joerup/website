@@ -3,18 +3,18 @@ import Bunting from './bunting';
 import Cargo from './cargo';
 import Flag from './flag';
 import SoftLight from './glow';
-import Platform, { StationSign } from './platform';
+import Platform, { Departures, StationSigns } from './platform';
 import { Pumpkin, smile } from './pumpkins';
 import { festive } from './christmas-tree';
 import { useSeason } from './seasons';
 import { SignalLamps, SignalLight, SignalPost } from './signal';
 import SnowCap from './snow-cap';
 import StringLights from './string-lights';
-import StationClock, { showTime } from './station-clock';
 import whistle from './whistle';
 
 // A steam train on the line that runs along the front of the town. It keeps to a timetable: every ten minutes on the town's own
 // clock it pulls in just after :09, :19, :29... and leaves at :10, :20, :30 on the dot. Press it and it whistles.
+// The station beside it opens up its departure board: where I've worked (timetable.js).
 const ink = '#3b2416';
 const every = 10; // minutes
 const due = 9; // minutes into each ten
@@ -170,7 +170,7 @@ export const Cars = ({ lettering, wide = 300 }) => {
   );
 };
 
-export default function Train({ lettering }) {
+export default function Train({ lettering, show }) {
   const train = useRef(null);
   const whistled = useRef(0);
   const press = () => {
@@ -181,7 +181,6 @@ export default function Train({ lettering }) {
   useEffect(() => {
     const root = train.current;
     const engine = root.querySelector('.engine');
-    const display = root.querySelector('.station-clock');
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let moving = [];
     let width;
@@ -224,16 +223,15 @@ export default function Train({ lettering }) {
         ...[...root.querySelectorAll('.rod')].map((rod) => go(rod, (x) => `rotate(${turn(rod, x)}deg) translateX(9px) rotate(${-turn(rod, x)}deg)`)),
       ];
     };
-    // The town's clock calls this every second, and with every frame while it's held down (see day.js), with the time it shows and the true time,
-    // in seconds since midnight. They're a multiple of ten minutes apart except while it's flying, so the train can always go by the true one.
-    root.keepTime = (shown, seconds) => {
+    // The town's clock calls this every second, and with every frame while it's held down (see day.js), with the true time
+    // in seconds since midnight. What the clock shows is a multiple of ten minutes from that except while it's flying, so the train still fits it.
+    root.keepTime = (seconds) => {
       if (!root.offsetWidth) return; // it isn't there on a phone
       if (!still && width !== window.innerWidth) plan();
       const since = (seconds + (every - due) * 60) % (every * 60); // the last time it was due
       const until = every * 60 - since; // the next one
       const waiting = since < departs; // due, or already here
       const minutes = waiting ? 0 : Math.ceil(until / 60);
-      showTime(display, shown);
       const label = waiting ? 'Steam train' : `Steam train, in ${minutes} min`;
       if (root.getAttribute('aria-label') !== label) root.setAttribute('aria-label', label);
       const along = (since > departs + leaving ? -until : since) - arrives + coming; // seconds since it came into view
@@ -257,30 +255,44 @@ export default function Train({ lettering }) {
     };
   }, []);
   return (
+    <>
+    {/* measured on the train's own drawing, which is in front of it */}
+    <button type="button" className="station absolute inset-0" aria-label="Experience" aria-haspopup="dialog" onClick={() => show({ kind: 'departure-board', name: 'Experience' })}>
+      <Layer className="dims"><g transform="translate(220 0)"><Platform /></g></Layer>
+      <Layer over className="board-lit"><g transform="translate(220 0)"><StationSigns lettering={lettering} /></g></Layer>
+      <Layer over>
+        <g transform="translate(220 0)"><Departures /></g>
+        <path className="station-area" d="M306 -59 H508 V117 H306Z" fill="transparent" stroke="none" />
+      </Layer>
+    </button>
     <button type="button" ref={train} className="train relative block w-full" aria-label="Steam train" onClick={press}>
-      {/* the platform is beside the passenger car */}
       <Layer className="dims">
         <SignalPost x={541} />
-        <g transform="translate(220 0)"><Platform /></g>
         <Track from={-6296} to={6124} />
       </Layer>
       <Layer over className="board-lit">
         <SignalLamps x={541} />
-        <g transform="translate(220 0)"><StationSign lettering={lettering} /></g>
       </Layer>
       <Layer over>
         <SignalLight x={541} />
-        <g transform="translate(220 0)"><StationClock x={187} y={0.5} /></g>
       </Layer>
       <div className="engine absolute inset-0" style={{ visibility: 'hidden' }}><Cars lettering={lettering} /></div>
       <style jsx global>{`
         .rod { transform: translateX(9px); }
         .night .eerie { fill: #a6f56c; }
+        .departing { opacity: 0.62; transition: opacity 0.2s; }
+        .station { transform-origin: 135.7% 75%; transition: transform 0.25s ease-out; }
+        .station:hover, .station:focus-visible { transform: scale(1.015); outline: none; }
+        .station:hover .departing, .station:focus-visible .departing { opacity: 1; }
+        .place .station { pointer-events: none; }
+        .station .station-area { pointer-events: auto; cursor: pointer; }
+        @media (prefers-reduced-motion: reduce) { .station { transition: none; } }
         /* only the engine itself can be pressed, wherever it is */
         .place .train { pointer-events: none; }
         .train .engine svg > * { pointer-events: auto; cursor: pointer; }
         .train .engine .smoke, .train .engine .glow { pointer-events: none; }
       `}</style>
     </button>
+    </>
   );
 }

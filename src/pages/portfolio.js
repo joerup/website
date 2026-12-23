@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import { links } from '../components/links';
 import PageInfo from '../components/page-info';
+import Views from '../components/views';
 import about from '../../data/about.json';
 import appData from '../../data/apps.json';
 import research from '../../data/research.json';
+import roles from '../../data/roles.json';
 import { getVideosSince } from '../../lib/youtube';
 
-// The town (components/sketch/town.js) without the drawings: the same things in the same order, laid out like a resume.
+// The town (components/sketch/town.js) without the drawings: the same things in the same order, laid out like a resume, with work experience first.
 
 const devices = { iOS: 'iPhone', iPadOS: 'iPad', visionOS: 'Vision Pro' };
 const apps = [
@@ -42,6 +44,22 @@ const Section = ({ id, title, children }) => (
     <h2 className="mb-4 pb-1.5 border-b border-neutral-400 dark:border-neutral-700 font-bold">{title}</h2>
     {children}
   </section>
+);
+
+// on a phone, the dates go under the company
+const Job = ({ position, company, note, startDate, endDate, icon }) => (
+  <li className="flex items-start gap-3.5 md:gap-4">
+    <img src={`/images/experience/${icon}`} alt="" className="flex-none w-12 h-12 rounded-[11px] object-cover" />
+    <div className="flex-1 min-w-0">
+      <div className="flex items-baseline justify-between gap-4">
+        <p className="font-semibold">{position}</p>
+        <p className={`hidden md:block flex-none text-sm ${quiet}`}>{startDate} – {endDate}</p>
+      </div>
+      <p className="text-[15px]">{company}</p>
+      <p className={`md:hidden text-[15px] ${quiet}`}>{startDate} – {endDate}</p>
+      <p className={`mt-0.5 text-[15px] text-pretty ${quiet}`}>{note}</p>
+    </div>
+  </li>
 );
 
 // what it is, and what it runs on
@@ -86,11 +104,7 @@ export default function Portfolio({ videos }) {
   return (
     <div className="relative min-h-screen bg-[#ebebeb] dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-literata text-base leading-snug">
       <PageInfo path="/portfolio" />
-      {/* where the town has its link to here */}
-      <Link href="/" className={`group absolute top-1 right-1.5 md:top-3.5 md:right-[18px] p-3 text-sm md:text-base italic ${quiet} ${link}`}>
-        explore the town
-        <svg viewBox="0 0 16 10" className="inline-block w-[1em] ml-[0.45em] transition-transform group-hover:translate-x-[3px]" aria-hidden="true"><path d="M1 5 H14 M10 1 L14.500 5 L10 9" fill="none" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </Link>
+      <Views at="/portfolio" />
       <main className="max-w-2xl mx-auto px-5 pt-16 pb-12 md:py-20">
         <header className="flex flex-col md:flex-row items-center gap-4 md:gap-6 text-center md:text-left">
           <img src="/images/home/profile.jpg" alt="Joe Rupertus" className="flex-none w-28 h-28 rounded-full object-cover" />
@@ -108,6 +122,9 @@ export default function Portfolio({ videos }) {
             </ul>
           </div>
         </header>
+        <Section id="experience" title="Experience">
+          <ul className="space-y-5">{roles.map((role) => <Job key={role.id} {...role} />)}</ul>
+        </Section>
         <Section id="apps" title="Apps">
           <ul className="space-y-4">{apps.map((app) => <App key={app.id} {...app} />)}</ul>
         </Section>

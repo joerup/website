@@ -140,7 +140,7 @@ export const useDay = (town, holiday) => {
       const seconds = wall(ms) - midnight;
       [seconds / 120, seconds / 10, Math.floor(seconds) * 6].forEach((angle, i) => { hands[i].style.transform = `rotate(${angle}deg)`; });
       turnStars(root, ms);
-      root.querySelector('.train').keepTime?.(...[ms, Date.now()].map((at) => ((wall(at) % 86400) + 86400) % 86400));
+      root.querySelector('.train').keepTime?.(((wall(Date.now()) % 86400) + 86400) % 86400);
       if (Math.floor(ms / 60000) === minute) return;
       minute = Math.floor(ms / 60000);
       light(root, ms);

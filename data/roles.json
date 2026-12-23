@@ -1,8 +1,20 @@
 [
   {
+    "id": "era",
+    "company": "Era Laboratories",
+    "position": "AI Engineer",
+    "note": "Led development of the agent behind the voice assistant on Era’s AI device",
+    "description": "I led development of the agent harness powering the voice-first personal assistant on Era's AI device.",
+    "startDate": "Jul 2026",
+    "endDate": "Present",
+    "location": "San Francisco, CA",
+    "icon": "era.png"
+  },
+  {
     "id": "dedalus",
     "company": "Dedalus Labs (YC S25)",
-    "position": "Software Engineering Intern",
+    "position": "Software Engineer Intern",
+    "note": "First hire at a startup building infrastructure for AI agents",
     "description": "I was the first hire at Dedalus Labs, a pre-seed YC-backed startup building unified MCP infrastructure for AI agent deployment. I contributed to the core platform enabling any LLM to connect with any MCP server through a single API endpoint. My work involved developing a React/Next.js frontend and Python FastAPI backend for Model Context Protocol integration. I also integrated authentication, billing, and database services, supporting the onboarding of early beta users.",
     "startDate": "Jun",
     "endDate": "Aug 2025",
@@ -13,6 +25,7 @@
     "id": "mapmycustomers",
     "company": "Map My Customers",
     "position": "Product Design Intern",
+    "note": "Designed web and mobile interfaces, from early prototypes to final designs",
     "description": "I designed web and mobile interfaces in Figma, with 32 design tickets resulting in 250+ hours of dev work. I collaborated with engineering, product, and sales teams to align design decisions with business needs. I streamlined design processes by helping develop and maintain design systems and component libraries. I also guided the Mileage Tracking project from initial prototypes to final designs through the full UX research process.",
     "startDate": "Jun",
     "endDate": "Aug 2024",
@@ -21,12 +34,13 @@
   },
   {
     "id": "appledeveloper",
-    "company": "Apple Developer Program (Self-employed)",
+    "company": "Self-employed",
     "position": "Indie iOS & visionOS Developer",
-    "description": "I have published 4 apps on the App Store with 25K+ cumulative downloads, ranging from productivity tools to interactive simulations. I developed Planetaria, an AR/VR Solar System simulator using SwiftUI and RealityKit, which is available on Vision Pro. I open-sourced SwiftSPICE, a Swift package using NASA's SPICE Toolkit for accurate planetary ephemerides. I was selected as one of ~350 global winners of Apple's Swift Student Challenge in 2021 and attended WWDC23.",
+    "note": "4 App Store apps with 20K+ downloads. Swift Student Challenge winner",
+    "description": "I have published 4 apps on the App Store with 20K+ cumulative downloads, ranging from productivity tools to interactive simulations. I developed Planetaria, an AR/VR Solar System simulator using SwiftUI and RealityKit, which is available on Vision Pro. I open-sourced SwiftSPICE, a Swift package using NASA's SPICE Toolkit for accurate planetary ephemerides. I was selected as one of ~350 global winners of Apple's Swift Student Challenge in 2021 and attended WWDC23.",
     "startDate": "Apr 2020",
     "endDate": "Present",
     "location": "",
     "icon": "asc.jpg"
   }
-] 
+]

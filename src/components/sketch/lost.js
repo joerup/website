@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { CloudWord } from './cloud-name';
 import Sky, { useLight } from './day';
-import { chunky, soft } from './fonts';
+import { chunky, led, soft } from './fonts';
 import { Woods } from './grove';
 import Mountains from './mountains';
 import NorthernLights from './northern-lights';
@@ -65,7 +64,7 @@ export default function Lost({ holiday: guess }) {
         </button>
       </div>
       <div className="lost-words">
-        <h1><CloudWord className="lost-number">404</CloudWord></h1>
+        <h1 className={`lost-number ${led.className}`}>404</h1>
         <p className="lost-title">You’ve reached the end of the line.</p>
         <p>There’s no page at this address.</p>
         <Link href="/" className="lost-button">Back to town</Link>
@@ -77,7 +76,8 @@ export default function Lost({ holiday: guess }) {
         .lost .mountains { position: absolute; left: 50%; bottom: 60%; width: calc(var(--width) * 5); max-width: none; height: calc(var(--width) * 0.25); transform: translateX(-50%); overflow: visible; }
         .lost-train { position: absolute; left: 45%; top: 40.950%; width: 52%; }
         .lost-words { position: absolute; inset: 0 0 calc(var(--width) * 0.265); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 24px 0; text-align: center; color: rgba(255, 255, 255, 0.95); font-size: 17px; font-weight: 600; line-height: 1.35; letter-spacing: 0.02em; font-variation-settings: 'SOFT' 100, 'WONK' 1; }
-        .lost-number { width: min(46vmin, 300px); overflow: visible; }
+        /* on a board like the station's (timetable.js) */
+        .lost-number { padding: 0 0.2em 0.04em 0.24em; border: 4px solid ${ink}; border-radius: 10px; outline: 7px solid #4a4458; outline-offset: -11px; background: #1d1529; color: #ffb04f; font-size: min(26vmin, 170px); font-weight: 400; line-height: 0.95; letter-spacing: 0.04em; text-shadow: 0 0 0.14em rgba(255, 154, 60, 0.5); }
         .lost-title { margin: 18px 0 2px; font-size: 23px; text-wrap: balance; }
         .lost-button { margin-top: 18px; padding: 9px 22px; border: 3px solid ${ink}; border-radius: 10px; background: #ffd25e; color: ${ink}; font-weight: 700; }
         .lost-button:hover { background: #ffe08c; }
@@ -85,7 +85,6 @@ export default function Lost({ holiday: guess }) {
         .lost > .northern-lights, .lost .among-stars { --low: 1; }
         .night .lost-words { color: rgba(205, 212, 240, 0.95); }
         /* the rest is the same as in the town (town.js and clock.js) */
-        .night .puffs { fill: #aeb7da; opacity: 0.92; }
         .dims { filter: var(--dim, none); }
         .shadow-day { fill-opacity: calc(1 - var(--dark, 0)); }
         .hill { fill: var(--hill, #93b7da); }
@@ -95,10 +94,6 @@ export default function Lost({ holiday: guess }) {
         .rod { transform: translateX(9px); }
         .smoke { transform-box: fill-box; transform-origin: center; opacity: 0; animation: smoke 6s linear infinite; }
         @keyframes smoke { 0% { transform: translate(0, 10px) scale(0.5); opacity: 0; } 15% { opacity: 0.85; } 100% { transform: translate(36px, -110px) scale(1.9); opacity: 0; } }
-        @media (prefers-reduced-motion: no-preference) {
-          .puffs { transform-box: fill-box; transform-origin: 50% 60%; animation: puff 0.8s cubic-bezier(0.3, 1.3, 0.5, 1) backwards; }
-          @keyframes puff { from { opacity: 0; transform: scale(0.55); } }
-        }
         @media (prefers-reduced-motion: reduce) { .smoke { animation: none; } }
       `}</style>
     </main>

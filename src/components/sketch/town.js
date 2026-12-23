@@ -28,12 +28,14 @@ import NorthernLights from './northern-lights';
 import Planes from './planes';
 import Marquee from './marquee';
 import PageInfo from '../page-info';
+import Views from '../views';
 import Popup, { AboutGround, opens } from './popup';
 import Pumpkins from './pumpkins';
 import useCalendar from './season-calendar';
 import { groundStyle, SeasonProvider, useSeason } from './seasons';
 import SkyLife, { FarSky } from './sky-life';
 import SnowCap from './snow-cap';
+import { TimetableGround } from './timetable';
 import Train from './train';
 import { Calculator, Calendar, CookieTin, Corner, SolarSystem, useCurl } from './town-objects';
 
@@ -558,10 +560,7 @@ export default function Town({ videos, holiday: guess }) {
       <NorthernLights />
       <FarSky />
       <Fireworks />
-      <Link href="/portfolio" className={`portfolio-link ${soft.className}`}>
-        portfolio
-        <svg viewBox="0 0 16 10" aria-hidden="true"><path d="M1 5 H14 M10 1 L14.500 5 L10 9" fill="none" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </Link>
+      <Views at="/" />
       {/* printed on the sky, so everything else passes in front of it */}
       <header className="intro text-center px-6">
         <div className="title">
@@ -593,9 +592,10 @@ export default function Town({ videos, holiday: guess }) {
         <Place key="streetlamps" x={0} bottom={100} w={100} z={4} near={5}><StreetLamps /></Place>
         {/* on the same line as the station, just behind the track, and as tall as it is */}
         <Place key="board" x={3.01} bottom={105.1} w={17.28} z={5} near={13}><Board show={setPopup} lettering={chunky} /></Place>
-        <Place key="train" x={56.3} bottom={109.5} w={22} z={6} near={13}><Train lettering={chunky} /></Place>
+        <Place key="train" x={56.3} bottom={109.5} w={22} z={6} near={13}><Train lettering={chunky} show={setPopup} /></Place>
       </div>
-      {/* a phone has the board itself here, already open */}
+      {/* a phone has the station's timetable and the board themselves here, already open */}
+      <TimetableGround lettering={chunky} />
       <AboutGround lettering={chunky} />
       <Copyright />
       <Popup item={popup} onClose={() => setPopup(null)} lettering={chunky} />
@@ -612,13 +612,7 @@ export default function Town({ videos, holiday: guess }) {
         .explore svg { display: inline-block; width: 0.62em; margin-left: 0.45em; vertical-align: -0.12em; transition: transform 0.25s ease-out; }
         .explore:hover, .explore:focus-visible { text-decoration: underline; }
         .explore:hover svg, .explore:focus-visible svg { transform: translateY(3px); }
-        /* the glow of sky around the words keeps them clear of any cloud behind them */
-        .portfolio-link { position: absolute; z-index: 5; top: 4px; right: 6px; padding: 12px; font-size: 14px; font-weight: 480; font-style: italic; line-height: 1.3; letter-spacing: 0.02em; font-variation-settings: 'SOFT' 100, 'WONK' 1; color: rgba(255, 255, 255, 0.92); text-shadow: 0 0 3px var(--sky-top), 0 0 6px var(--sky-top), 0 0 10px var(--sky-top); text-underline-offset: 5px; text-decoration-thickness: 1.5px; transition: color 0.4s; }
-        .night .portfolio-link { color: rgba(174, 183, 218, 0.9); }
-        .portfolio-link svg { overflow: visible; filter: drop-shadow(0 0 1.5px var(--sky-top)) drop-shadow(0 0 3px var(--sky-top)); display: inline-block; width: 1em; margin-left: 0.45em; vertical-align: 0; transition: transform 0.25s ease-out; }
-        .portfolio-link:hover svg, .portfolio-link:focus-visible svg { transform: translateX(3px); }
         .tagline { font-size: 19px; max-width: 17em; margin: 0 auto; text-wrap: balance; }
-        .portfolio-link:hover, .portfolio-link:focus-visible { text-decoration: underline; }
         .copyright { position: absolute; z-index: 1; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 10px; font-weight: 520; line-height: 1; letter-spacing: 0.02em; font-variation-settings: 'SOFT' 100, 'WONK' 1; color: rgba(59, 36, 22, 0.72); pointer-events: none; }
         .scene { position: relative; width: 100%; container-type: inline-size; pointer-events: none; }
         .scene::before { content: ''; display: block; height: 375cqw; }
@@ -658,9 +652,8 @@ export default function Town({ videos, holiday: guess }) {
           .puffs { transform-box: fill-box; transform-origin: 50% 60%; animation: puff 0.8s cubic-bezier(0.3, 1.3, 0.5, 1) backwards; }
           .under-name > * { animation: appear 1.4s ease-out 1.7s backwards; }
           .under-name > .explore { animation-delay: 2.1s; }
-          .portfolio-link { animation: appear 1.4s ease-out 2.1s backwards; }
         }
-        .returned :is(.puffs, .under-name > *, .portfolio-link, .launch) { animation: none; }
+        .returned :is(.puffs, .under-name > *, .launch) { animation: none; }
         .returned .cloud { animation-name: drift, none; }
         @keyframes puff { from { opacity: 0; transform: scale(0.55); } }
         @keyframes appear { from { opacity: 0; } }
@@ -699,7 +692,6 @@ export default function Town({ videos, holiday: guess }) {
           .cloud-name { width: 74vmin; margin: 0 auto; }
           .under-name { margin-top: 46px; }
           .explore { display: inline-block; margin-top: 12px; font-size: 16px; }
-          .portfolio-link { top: 14px; right: 18px; font-size: 16px; }
           .tagline { font-size: 21px; max-width: none; }
           .far { position: fixed; top: 57vh; height: 20vh; }
           .grass { top: 59%; height: 400vh; }

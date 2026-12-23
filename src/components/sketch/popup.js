@@ -5,9 +5,10 @@ import apps from '../../../data/apps.json';
 import research from '../../../data/research.json';
 import Era from './era';
 import Princeton from './princeton';
+import Timetable from './timetable';
 
-// What opens when an app, a paper or the notice board is clicked: a card with the app's pictures, a stapled paper from the
-// library, or the board up close. The links still lead to their full pages when opened in a new tab.
+// What opens when an app, a paper, the station or the notice board is clicked: a card with the app's pictures, a stapled paper from the
+// library, the station's departure board (timetable.js), or the board up close. The links still lead to their full pages when opened in a new tab.
 export const opens = (show, item) => (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
@@ -126,6 +127,7 @@ export default function Popup({ item, onClose, lettering }) {
           </button>
           {item.kind === 'app' && <App id={item.id} lettering={lettering} />}
           {item.kind === 'paper' && <Paper id={item.id} />}
+          {item.kind === 'departure-board' && <Timetable lettering={lettering} />}
           {item.kind === 'about' && <About lettering={lettering} />}
         </>
       )}
@@ -134,6 +136,7 @@ export default function Popup({ item, onClose, lettering }) {
         .popup.app { --wide: 1120px; --wide: min(1120px, 150vh); }
         .popup.paper { --wide: 640px; --ink: #352a45; }
         .popup.about { --wide: 800px; }
+        .popup.departure-board { --wide: 820px; }
         .popup::backdrop { background: rgba(24, 24, 48, 0.55); }
         .popup[open] { animation: popup 0.25s ease-out; }
         @keyframes popup { from { transform: translateY(14px) scale(0.94); opacity: 0; } }
