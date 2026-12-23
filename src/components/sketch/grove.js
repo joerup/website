@@ -2,13 +2,11 @@ import { useSeason } from './seasons';
 
 // Trees standing on the grass behind the buildings, moving with the town
 const crown = [[0, -184, 43], [-39, -156, 37], [40, -159, 38], [-24, -121, 34], [26, -119, 35], [0, -148, 46]];
-// the further back a row stands, the paler it is: how much haze is in front of it, then its trunk and outline
-const shades = [
-  { haze: 0.34, trunk: '#a58a78', ink: '#647d7c' },
-  { haze: 0.17, trunk: '#94694b', ink: '#46535f' },
-  { haze: 0, trunk: '#8a5a3a', ink: '#352a45' },
-];
 const mix = (color, other, part) => `#${[1, 3, 5].map((n) => Math.round(parseInt(color.slice(n, n + 2), 16) * (1 - part) + parseInt(other.slice(n, n + 2), 16) * part).toString(16).padStart(2, '0')).join('')}`;
+// The further back a row stands, the more haze is in front of it, but only a little. It has to go down with every row from the horizon
+// (Treeline, below) to the front of the town's own, or a paler tree would be in front of a darker one.
+const shade = (haze) => ({ haze, trunk: mix('#8a5a3a', '#b4c0c4', haze), ink: mix('#352a45', '#9ab0b6', haze) });
+const shades = [0.1, 0.05, 0].map(shade);
 
 // A tree without its leaves: a trunk that keeps dividing. [thickness, from x, y, to x, y] of each branch, and where the last ones end
 const branches = [];
@@ -58,7 +56,7 @@ const Tree = ({ id, shade: { haze, trunk, ink }, trees: { kind, blossoms, few, b
           {blossoms && flowering.filter((_, i) => !few || i % 3 === 0).map(([x, y], i) => <circle key={x} cx={x} cy={y} r={few ? 5 : 6 + (i % 3)} fill={mix(blossoms[i % 2], '#c4ead2', haze)} />)}
         </>
       ) : <Bare trunk={trunk} ink={ink} />}
-      {kind === 'snowy' && <path d={laden} fill="none" stroke="var(--snowfall, #fbfdff)" strokeOpacity={1 - haze} strokeWidth="5.500" />}
+      {kind === 'snowy' && <path d={laden} fill="none" stroke="var(--snowfall, #fbfdff)" strokeWidth="5.500" />}
       {kind === 'leafing' && <Crown of={firstLeaves} leaf={hazy(leaf)} ink={ink} />}
       {buds && tips.filter((_, i) => (kind === 'leafing' ? i % 4 === 0 : i % 5 < 2)).map(([x, y], i) => <circle key={`${x} ${y}`} cx={x} cy={y} r="4.500" fill={hazy(buds[i % 3 ? 0 : 1])} stroke={ink} strokeWidth="2.500" />)}
       {kind === 'sparse' && <Crown of={lastLeaves} leaf={hazy(leaf)} ink={ink} />}
@@ -88,7 +86,7 @@ export const Woods = ({ id, size, rows, className, shades: tints = shades }) => 
   const leaves = trees.leaves || [null];
   return (
     <svg viewBox={`0 0 ${size}`} className={`dims w-full overflow-visible ${className}`} strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
-      <defs>{tints.map((shade, n) => leaves.map((leaf, k) => <Tree key={`${n} ${k}`} id={`${id}-${n}-${k}`} shade={shade} trees={trees} leaf={leaf} />))}</defs>
+      <defs>{tints.map((tint, n) => leaves.map((leaf, k) => <Tree key={`${n} ${k}`} id={`${id}-${n}-${k}`} shade={tint} trees={trees} leaf={leaf} />))}</defs>
       {rows.map((row, n) => row.map(([x, y, scale], i) => (
         <use key={`${n} ${x} ${y}`} href={`#${id}-${n}-${(i * 2 + n) % leaves.length}`} transform={`translate(${x} ${y}) scale(${(i + n) % 2 ? -scale : scale} ${scale})`} />
       )))}
@@ -101,12 +99,12 @@ export const Woods = ({ id, size, rows, className, shades: tints = shades }) => 
 // branches are in front of the trunks behind it, and on the Glance page the closer two's own trunks are below the bottom of the screen.
 const row = (from, step, y, sizes) => Array.from({ length: Math.ceil(7200 / step) }, (_, i) => [from + step * i + ((i * 7) % 5) * 9, y + (i % 3) * 3, sizes[(i * 5) % sizes.length]]);
 const distant = [
-  ['', { haze: 0.58, trunk: '#b6aaa1', ink: '#93aaac' }, row(-3130, 122, 208, [0.92, 1.04, 0.84, 1.1, 0.96, 0.88, 1])],
-  ['nearer', { haze: 0.4, trunk: '#a39084', ink: '#698286' }, row(-3170, 186, 230, [1.54, 1.7, 1.46, 1.62, 1.76, 1.5])],
-  ['nearest', { haze: 0.27, trunk: '#9a7c6b', ink: '#50666d' }, row(-3090, 216, 232, [1.84, 2, 1.74, 1.92, 2.06, 1.8, 1.9])],
+  ['', shade(0.24), row(-3130, 122, 208, [0.92, 1.04, 0.84, 1.1, 0.96, 0.88, 1])],
+  ['nearer', shade(0.19), row(-3170, 186, 230, [1.54, 1.7, 1.46, 1.62, 1.76, 1.5])],
+  ['nearest', shade(0.14), row(-3090, 216, 232, [1.84, 2, 1.74, 1.92, 2.06, 1.8, 1.9])],
 ];
-export const Treeline = () => distant.map(([name, shade, trees], n) => (
-  <div key={name} className={`treeline ${name}`}><Woods id={`far-tree-${n}`} size="1000 230" className="h-full" rows={[trees]} shades={[shade]} /></div>
+export const Treeline = () => distant.map(([name, tint, trees], n) => (
+  <div key={name} className={`treeline ${name}`}><Woods id={`far-tree-${n}`} size="1000 230" className="h-full" rows={[trees]} shades={[tint]} /></div>
 ));
 
 export default function Grove() {
