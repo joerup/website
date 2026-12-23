@@ -28,7 +28,6 @@ import NorthernLights from './northern-lights';
 import Planes from './planes';
 import Marquee from './marquee';
 import PageInfo from '../page-info';
-import research from '../../../data/research.json';
 import Popup, { AboutGround, opens } from './popup';
 import Pumpkins from './pumpkins';
 import useCalendar from './season-calendar';
@@ -231,7 +230,7 @@ const papers = [
 function Paper({ id, title, note, lines, size, crop, show }) {
   const [curl, handlers] = useCurl(12, 23);
   return (
-    <a href={research.find((paper) => paper.id === id).pdf} onClick={opens(show, { kind: 'paper', id, name: title })} {...handlers} aria-label={`${title}. ${note}`} className="block">
+    <a href={`/research/${id}`} onClick={opens(show, { kind: 'paper', id, name: title })} {...handlers} aria-label={`${title}. ${note}`} className="block">
       <svg viewBox="0 0 76 130" className="block w-full overflow-visible" stroke="#352a45" strokeWidth="2.400" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
         <path d="M3 4 H79 V133 H3Z" fill="#a8703f" opacity="0.35" stroke="none" />
         <path d="M0 0 H76 V130 H0Z" fill="#fff8e3" />

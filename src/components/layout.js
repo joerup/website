@@ -4,7 +4,7 @@ import Link from 'next/link';
 const name = 'Joe Rupertus';
 const link = 'underline-offset-4 decoration-1 hover:underline';
 
-// A page of the site that isn't the town or one of the apps' (they have a layout of their own, layout-app.js): it has a link back to the town
+// A paper's page, with a link back to the town. (The apps' pages have a layout of their own, layout-app.js.)
 export default function Layout({ children }) {
   return (
     <div className="min-h-screen flex flex-col bg-[#ebebeb] dark:bg-neutral-950">
