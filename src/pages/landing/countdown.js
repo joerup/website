@@ -1,3 +1,4 @@
+import React from 'react';
 import Download from 'src/components/download';
 import CTA from 'src/components/cta';
 

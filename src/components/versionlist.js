@@ -1,3 +1,4 @@
+import React from 'react';
 import VersionCard from './versioncard';
 
 const VersionList = ({ app, versions }) => {

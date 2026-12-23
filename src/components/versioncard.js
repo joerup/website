@@ -1,3 +1,5 @@
+import React from 'react';
+
 const formatDate = (dateString) => {
   const options = { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' };
   const date = new Date(dateString);

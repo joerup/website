@@ -20,8 +20,8 @@ const papers = [
   ['digitaltwins', 'CHI 2025 Late Breaking Work, Yokohama, Japan'],
   ['roomofthoughts', 'Junior independent work, Princeton University'],
 ].map(([id, venue]) => {
-  const { title, authors, date } = research.find((paper) => paper.id === id);
-  return { id, title, authors, venue, year: date.slice(0, 4) };
+  const { title, authors, date, pdf } = research.find((paper) => paper.id === id);
+  return { id, title, authors, venue, pdf, year: date.slice(0, 4) };
 });
 const month = (date) => new Date(date).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'America/Los_Angeles' });
 
@@ -57,11 +57,11 @@ const App = ({ id, name, note, runsOn }) => (
 );
 
 // like an entry in a list of publications: the year, the full title, who wrote it and where it was presented
-const Paper = ({ id, title, authors, venue, year }) => (
+const Paper = ({ title, authors, venue, pdf, year }) => (
   <li className="flex gap-4 md:gap-6">
     <p className={`flex-none w-9 text-[15px] leading-[22px] tabular-nums ${quiet}`}>{year}</p>
     <div className="flex-1 min-w-0">
-      <p className="font-semibold"><Link href={`/research/${id}`} className={`text-inherit ${link}`}>{title}</Link></p>
+      <p className="font-semibold"><a href={pdf} target="_blank" rel="noopener noreferrer" className={`text-inherit ${link}`}>{title}</a></p>
       <p className={`mt-1 text-[15px] ${quiet}`}>
         {authors.map((author, i) => (
           <span key={author}>{i > 0 && ', '}{author === 'Joseph Rupertus' ? <span className="font-semibold text-neutral-900 dark:text-neutral-100">{author}</span> : author}</span>

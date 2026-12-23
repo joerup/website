@@ -1,3 +1,4 @@
+import React from 'react';
 import Download from './download';
 
 const CTA = ({ href, text, subtext, footnote }) => {

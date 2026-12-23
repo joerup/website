@@ -28,11 +28,13 @@ import NorthernLights from './northern-lights';
 import Planes from './planes';
 import Marquee from './marquee';
 import PageInfo from '../page-info';
+import research from '../../../data/research.json';
 import Popup, { AboutGround, opens } from './popup';
 import Pumpkins from './pumpkins';
 import useCalendar from './season-calendar';
 import { groundStyle, SeasonProvider, useSeason } from './seasons';
 import SkyLife, { FarSky } from './sky-life';
+import SnowCap from './snow-cap';
 import Train from './train';
 import { Calculator, Calendar, CookieTin, Corner, SolarSystem, useCurl } from './town-objects';
 
@@ -109,8 +111,10 @@ function Theater({ videos }) {
           <path d="M138 170 V30 H402 V170Z" fill="#e8674c" />
           <path d="M101 76 H115 V130 H101Z M425 76 H439 V130 H425Z" fill="#7e1b26" strokeWidth="4" />
           <path d="M72 50 H138 V62 H72Z M402 50 H468 V62 H402Z M130 22 H210 V34 H130Z M330 22 H410 V34 H330Z" fill="#ffd25e" />
+          {[[72, 138, 50], [402, 468, 50], [130, 210, 22], [330, 410, 22]].map(([from, to, y]) => <SnowCap key={from} on={[[from, y], [to, y]]} deep={8} line={3.5} ink={ink} />)}
           <path d="M62 160 H478 L488 398 H52Z" fill="#c43f3a" />
           <path d="M200 124 V-14 H220 V-38 H240 V-53 C246 -72 294 -72 300 -53 V-38 H320 V-14 H340 V124Z" fill="#a8323a" />
+          <SnowCap on={[[242, -57], [248, -62], [258, -66.5], [270, -67.5], [282, -66.5], [292, -62], [298, -57]]} deep={8} line={3.5} ink={ink} />
         </g>
       </Drawing>
       <Drawing size={T} left={26} lit over>
@@ -227,7 +231,7 @@ const papers = [
 function Paper({ id, title, note, lines, size, crop, show }) {
   const [curl, handlers] = useCurl(12, 23);
   return (
-    <a href={`/research/${id}`} onClick={opens(show, { kind: 'paper', id, name: title })} {...handlers} aria-label={`${title}. ${note}`} className="block">
+    <a href={research.find((paper) => paper.id === id).pdf} onClick={opens(show, { kind: 'paper', id, name: title })} {...handlers} aria-label={`${title}. ${note}`} className="block">
       <svg viewBox="0 0 76 130" className="block w-full overflow-visible" stroke="#352a45" strokeWidth="2.400" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
         <path d="M3 4 H79 V133 H3Z" fill="#a8703f" opacity="0.35" stroke="none" />
         <path d="M0 0 H76 V130 H0Z" fill="#fff8e3" />
@@ -260,6 +264,7 @@ function Library({ time, show }) {
           <path d="M20 112 A76 70 0 0 1 96 42 H304 A76 70 0 0 1 380 112Z" fill="#5fb0a5" />
           <path d="M46 108 A50 66 0 0 1 96 42 M73 108 A23 66 0 0 1 96 42 M354 108 A50 66 0 0 0 304 42 M327 108 A23 66 0 0 0 304 42" fill="none" stroke="#468f86" strokeWidth="3.500" />
           <path d="M84 33 H316 V44 H84Z" fill="#7cc4b8" />
+          <SnowCap on={[[84, 33], [316, 33]]} deep={8} line={3.5} ink={ink} />
         </g>
       </Drawing>
       {/* the flag, on top of the clock's arch. The stars and stripes fly a little higher, and are lit at night */}
@@ -338,6 +343,7 @@ function Shop({ show, calendar }) {
         <g stroke={ink} strokeWidth="5">
           {[0, 1, 2, 3].map((i) => <circle key={i} className="smoke" cx="392" cy="-8" r="13" fill="#ffffff" stroke="none" style={{ animationDelay: `${i * -1.5}s` }} />)}
           <path d="M408 90 V6 H376 V70" fill="#b5654a" /><path d="M370 -4 H414 V11 H370Z" fill="#cf7d5d" />
+          <SnowCap on={[[370, -4], [414, -4]]} deep={8} line={3.5} ink={ink} />
           {/* log walls */}
           {Array.from({ length: 11 }, (_, i) => (
             <g key={i}>
@@ -358,6 +364,7 @@ function Shop({ show, calendar }) {
           <path d="M240 -48 V-15 L2 137 L-16 115Z" fill="#cf9354" />
           <path d="M240 -48 V-15 L478 137 L496 115Z" fill="#cf9354" />
           <path d="M214 -15 L24 106 M266 -15 L456 106" stroke="#a86b3a" strokeWidth="3" />
+          <SnowCap on={[[-15, 114], [240, -48], [495, 114]]} deep={8} line={3.5} ink={ink} />
           <circle cx="240" cy="51" r="23" fill="#fff4da" />
         </g>
       </Drawing>

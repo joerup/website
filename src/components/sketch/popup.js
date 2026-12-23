@@ -7,7 +7,7 @@ import Era from './era';
 import Princeton from './princeton';
 
 // What opens when an app, a paper or the notice board is clicked: a card with the app's pictures, a stapled paper from the
-// library, or the board up close. The links still lead to their full pages when opened in a new tab.
+// library, or the board up close. Opened in a new tab, an app's link still leads to its own page, and a paper's to its PDF.
 export const opens = (show, item) => (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();

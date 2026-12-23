@@ -1,14 +1,16 @@
-import Layout from 'src/components/layout';
+import Layout from 'src/components/layout-app';
 import Page from 'src/components/page';
 import Head from 'next/head';
-import { getAllAppIDs, getAppData, getAppRelatedData } from '/lib/apps';
+import { getAllAppIDs, getAppData, getSortedAppsData, getAppRelatedData } from '/lib/apps';
 
 export async function getStaticProps({ params }) {
+  const apps = await getSortedAppsData();
   const app = await getAppData(params.app);
   const text = await getAppRelatedData(params.app, 'about');
 
   return {
     props: {
+      apps,
       app,
       text,
     },
@@ -23,9 +25,9 @@ export async function getStaticPaths() {
   };
 }
 
-export default function About({ app, text }) {
+export default function About({ apps, app, text }) {
   return (
-    <Layout app={app}>
+    <Layout apps={apps} app={app}>
       <Head>
         <title>About | {app.name}</title>
       </Head>
