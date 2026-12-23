@@ -1,4 +1,7 @@
 import { useEffect, useRef } from 'react';
+import Clouds from './clouds';
+import { showDate } from './date-display';
+import Stars from './stars';
 
 // --- the time of day: where the sun and moon are, and how the light falls on the town
 
@@ -47,13 +50,15 @@ const litMoon = (phase) => {
 // Colors by the height of the sun: deep night, dusk, sunset, day
 const heights = [-0.3, -0.1, 0.03, 0.3];
 const colors = {
-  '--sky-top': ['#101a3c', '#2c3872', '#7d9ad0', '#a9dcf3'],
-  '--sky-middle': ['#1d2b59', '#7a5a98', '#ecb0ab', '#c4e7f4'],
-  '--sky-low': ['#36477f', '#ec8f74', '#ffcf8e', '#dff2f5'],
-  '--hill': ['#2c3b69', '#5c5691', '#a9a0c9', '#b3cbe0'],
+  '--sky-top': ['#101a3c', '#2c3872', '#5578bd', '#2f86d0'],
+  '--sky-middle': ['#1d2b59', '#7a5a98', '#cf7f98', '#55a6e0'],
+  '--sky-low': ['#36477f', '#ec8f74', '#ffc487', '#b4e0f5'],
+  '--hill': ['#2c3b69', '#5c5691', '#a094c4', '#93b7da'],
   '--snow': ['#596a9f', '#ad8fb4', '#f8d2c0', '#e6f1f8'],
   '--grass-far': ['#2d5a50', '#4f7360', '#a9c477', '#a5d687'],
   '--grass-near': ['#214840', '#3f6250', '#8eb265', '#8cc872'],
+  '--cloud': ['#8f9cc9', '#d3a9bd', '#ffe3d0', '#ffffff'],
+  '--cloud-shade': ['#6f7dae', '#a583a8', '#f0b9a8', '#d5e6f3'],
   '--sun': ['#ff8a4a', '#ff8a4a', '#ffab4d', '#ffd84f'],
 };
 const clamp = (n) => Math.min(1, Math.max(0, n));
@@ -64,24 +69,35 @@ const blend = (stops, height) => {
   return `rgb(${[0, 1, 2].map((n) => Math.round(part(stops[i], n) + (part(stops[i + 1], n) - part(stops[i], n)) * t)).join(' ')})`;
 };
 
-const light = (root, ms) => {
-  const date = local(ms);
+// how far the sun is through the day, and the moon through the night; below 0 or above 1 is under the horizon
+const orbits = (date) => {
   const [rise, set] = sunTimes(date);
   const now = date.getHours() + date.getMinutes() / 60 + date.getSeconds() / 3600;
   const day = set - rise;
-  // how far through the day, then how far through the night; below 0 or above 1 is under the horizon
   const wrap = (hours) => ((hours % 24) + 24) % 24;
   const early = (hours, length) => (hours > (24 + length) / 2 ? hours - 24 : hours);
   const sun = early(wrap(now - rise), day) / day;
   const moon = early(wrap(now - set), 24 - day) / (24 - day);
+  return [sun, moon];
+};
+
+// The stars go around with the moon: half a turn from sunset to sunrise, and the other half, unseen, by day.
+const turnStars = (root, ms) => {
+  const [sun, moon] = orbits(local(ms));
+  const turn = moon >= 0 && moon <= 1 ? moon : 1 + sun;
+  root.querySelector('.stars').turn(turn * Math.PI);
+};
+
+const light = (root, ms) => {
+  const [sun, moon] = orbits(local(ms));
   const height = sun >= 0 && sun <= 1 ? Math.sin(sun * Math.PI) : -Math.sin(clamp(moon) * Math.PI);
 
-  // left to right along an arc, highest in the middle
+  // from beyond the left edge, over the town and down beyond the right one, around the same point as the stars
   [['.sun', sun], ['.moon', moon]].forEach(([name, along]) => {
     const { style } = root.querySelector(name);
     style.visibility = along > -0.12 && along < 1.12 ? 'visible' : 'hidden';
-    style.setProperty('--across', (50 - 46 * Math.cos(along * Math.PI)).toFixed(2));
-    style.setProperty('--up', Math.sin(along * Math.PI).toFixed(4));
+    style.setProperty('--cos', Math.cos(clamp(along) * Math.PI).toFixed(5));
+    style.setProperty('--sin', Math.sin(along * Math.PI).toFixed(5));
   });
   root.querySelector('.moon-lit').setAttribute('d', litMoon(moonPhase(ms)));
 
@@ -115,9 +131,11 @@ export const useDay = (town) => {
     const show = (ms) => {
       const seconds = wall(ms) - midnight;
       [seconds / 120, seconds / 10, Math.floor(seconds) * 6].forEach((angle, i) => { hands[i].style.transform = `rotate(${angle}deg)`; });
+      turnStars(root, ms);
       if (Math.floor(ms / 60000) === minute) return;
       minute = Math.floor(ms / 60000);
       light(root, ms);
+      showDate(root, local(ms));
     };
     const tick = () => {
       show(Date.now() + away);
@@ -134,7 +152,9 @@ export const useDay = (town) => {
       root.classList.add('flying');
       const start = performance.now();
       const step = (now) => {
+        const before = away;
         const done = next(Math.max(0, now - start));
+        root.querySelector('.clouds').blow?.(away - before);
         show(Date.now() + away);
         if (!done) frame = requestAnimationFrame(step);
         else { root.classList.remove('flying'); tick(); }
@@ -167,19 +187,10 @@ export const useDay = (town) => {
 };
 
 // --- the sky itself, behind everything
-const random = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
-const stars = Array.from({ length: 90 }, (_, i) => ({
-  x: (random(i + 1) * 100).toFixed(1),
-  y: (random(i + 200) ** 1.3 * 68).toFixed(1),
-  r: (0.7 + random(i + 400) ** 3 * 1.5).toFixed(1),
-}));
-
 export default function Sky() {
   return (
     <div className="sky" aria-hidden="true">
-      <svg className="stars" width="100%" height="100%" fill="#fff8dc">
-        {stars.map(({ x, y, r }, i) => <circle key={i} className={i % 4 ? undefined : 'twinkle'} style={i % 4 ? undefined : { animationDelay: `${-(i % 7)}s` }} cx={`${x}%`} cy={`${y}%`} r={r} />)}
-      </svg>
+      <Stars />
       <div className="orb sun" />
       <div className="orb moon">
         <svg viewBox="-40 -40 80 80" className="block w-full overflow-visible">
@@ -191,24 +202,26 @@ export default function Sky() {
           </g>
         </svg>
       </div>
+      <Clouds />
       <style jsx global>{`
-        /* the horizon is where the sun and moon are just hidden by the lowest dip between the mountains, so they're never both up */
-        .sky { position: absolute; inset: 0 0 auto; height: var(--sky-height); overflow: hidden; pointer-events: none; --horizon: calc(var(--start) + 58px + 6.5vmin + 13vw); --zenith: calc(28vw + 265px); background: linear-gradient(var(--sky-top, #a9dcf3), var(--sky-middle, #c4e7f4) 40vh, var(--sky-low, #dff2f5) 80vh); }
-        .stars { position: absolute; inset: 0; opacity: calc(var(--dark, 0) * 1.6 - 0.6); }
-        .twinkle { animation: twinkle 3.5s ease-in-out infinite alternate; }
-        @keyframes twinkle { from { opacity: 0.25; } }
-        /* --low is 1 when the page opens and 0 once the town is in view. Near the horizon they move as far as the mountains do,
-           so whichever is down stays hidden behind them; the higher they are the less they move, so they peak above the name */
-        .orb { position: absolute; visibility: hidden; width: 13vmin; height: 13vmin; border-radius: 50%; left: calc(var(--across, 50) * 1%); top: calc(var(--horizon) - (var(--horizon) - var(--zenith)) * var(--up, 1)); --low: 0; transform: translate(-50%, calc(-50% + var(--low) * (30vh - 20vh * var(--up, 1)))); will-change: transform; }
+        /* The sun, moon and stars all go around one point, down behind the town: --earth, at the middle of the screen. The sun and moon
+           pass --zenith at the top and are out of sight beyond the sides as they rise and set (--wide), however tall that makes their path (--tall). */
+        .sky { position: absolute; inset: 0 0 auto; height: var(--sky-height); overflow: hidden; pointer-events: none; --zenith: calc(var(--cluster) - 28px); --wide: calc(50vw + 8vmin); --tall: calc(var(--start) + 58px + 6.5vmin + 13vw + 10vh - var(--zenith)); --earth: calc(var(--zenith) + var(--tall)); --drop: 0px; background: linear-gradient(var(--sky-top, #2f86d0), var(--sky-middle, #55a6e0) 40vh, var(--sky-low, #b4e0f5) 80vh); }
+        .orbit { position: absolute; visibility: hidden; left: calc(50% - var(--wide)); top: calc(var(--zenith) + var(--drop)); width: calc(2 * var(--wide)); height: var(--tall); }
+        .stars { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% + var(--drop)); opacity: calc(var(--dark, 0) * 1.6 - 0.6); will-change: transform; }
+        /* --low is 1 when the page opens and 0 once the town is in view: they all move up with the name, which the sun and moon pass over */
+        .orb, .stars { --low: 0; }
+        .stars { transform: translateY(calc((var(--low) - 1) * var(--drop))); }
+        .orb { position: absolute; visibility: hidden; width: 13vmin; height: 13vmin; border-radius: 50%; left: calc(50% - var(--wide) * var(--cos, 0)); top: calc(var(--earth) - var(--tall) * var(--sin, 1)); transform: translate(-50%, calc(-50% + var(--low) * var(--drop))); will-change: transform; }
         .sun { background: var(--sun, #ffd84f); }
         .sun { box-shadow: 0 0 9vmin 3vmin rgba(255, 238, 170, 0.75); }
         .moon { width: 11vmin; height: 11vmin; box-shadow: 0 0 10vmin 2vmin rgba(200, 215, 255, 0.35); }
         @media (min-width: 768px) {
-          .sky { position: fixed; inset: 0; height: auto; --horizon: 54vh; --zenith: 7vh; }
+          .sky { position: fixed; inset: 0; height: auto; --zenith: -11vh; --tall: max(92vh, var(--wide)); --drop: 19vh; }
           .orb { width: 10vmin; height: 10vmin; }
           .moon { width: 8.5vmin; height: 8.5vmin; }
         }
-        @media (prefers-reduced-motion: reduce) { .twinkle { animation: none; } }
+        
       `}</style>
     </div>
   );

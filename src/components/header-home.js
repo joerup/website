@@ -130,6 +130,13 @@ export default function HeaderHome() {
             <nav className="hidden lg:flex items-center justify-center flex-1">
               <div className="flex space-x-8">
                 <button
+                  onClick={() => scrollToSection('apps')}
+                  className={getButtonClasses('apps')}
+                >
+                  Apps
+                  <div className={getUnderlineClasses('apps')} />
+                </button>
+                <button
                   onClick={() => scrollToSection('research')}
                   className={getButtonClasses('research')}
                 >
@@ -149,13 +156,6 @@ export default function HeaderHome() {
                 >
                   About
                   <div className={getUnderlineClasses('about')} />
-                </button>
-                <button
-                  onClick={() => scrollToSection('apps')}
-                  className={getButtonClasses('apps')}
-                >
-                  Apps
-                  <div className={getUnderlineClasses('apps')} />
                 </button>
               </div>
             </nav>

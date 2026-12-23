@@ -126,14 +126,8 @@ const desktop = build([
   path([[730, 622], [850, 640], [980, 614], [1110, 604], [1220, 634], [1370, 612], [1530, 638], [1700, 614], [1860, 634], [2030, 610], [2200, 636], [2380, 616]], 26, 18, 3, 5), // off to the right
 ], plaza([600, 602], [306, 72], 19, [600, 616.7, 123, 36.5]));
 
-// On phones the buildings are stacked, so one path winds down around them to each front.
-const phone = build([
-  path([[204, 290], [200, 346], [164, 388], [80, 398], [22, 450], [14, 580], [20, 720], [50, 812], [200, 826]], 21, 16, 3, 1),
-  path([[190, 750], [200, 806], [236, 830], [340, 836], [388, 900], [384, 1040], [386, 1140], [330, 1198], [200, 1206]], 21, 16, 3, 2),
-  path([[110, 1290], [40, 1304], [-40, 1286]], 21, 17, 3, 4),
-  path([[290, 1290], [360, 1276], [440, 1296]], 21, 17, 3, 5),
-  path([[200, 1110], [192, 1200], [200, 1270]], 34, 16, 5, 3),
-], plaza([200, 1286], [184, 74], 12, [200, 1284, 121, 36]));
+// On phones the buildings are stacked and fill the screen, so there's only the square, at the end.
+const phone = build([], plaza([200, 1378], [184, 74], 12, [200, 1376, 121, 36]));
 
 const Stones = ({ stones }) => <g strokeWidth="7">{stones.map((d, i) => <path key={shades[i]} d={d} fill={shades[i]} stroke={shades[i]} />)}</g>;
 const Paths = ({ id, size, className, paths, square }) => (
@@ -162,7 +156,7 @@ export default function Cobbles() {
   return (
     <>
       <Paths id="cobbles" size="1200 675" className="hidden md:block" {...desktop} />
-      <Paths id="cobbles-phone" size="400 1408" className="block md:hidden" {...phone} />
+      <Paths id="cobbles-phone" size="400 1500" className="block md:hidden" {...phone} />
     </>
   );
 }

@@ -47,7 +47,12 @@ export default function Clock({ onReset, onRun, onStop }) {
         onKeyDown={(e) => { if (isPress(e)) { e.preventDefault(); if (!e.repeat) press(); } }}
         onKeyUp={(e) => { if (isPress(e)) { e.preventDefault(); if (!release()) onReset(); held.current = false; } }}
         onBlur={release}
-        onClick={() => { if (!held.current) onReset(); held.current = false; }}
+        onClick={(e) => {
+          if (!held.current) onReset();
+          held.current = false;
+          // after a mouse or a finger, or the next key pressed would put the browser's focus ring around it
+          if (e.detail) e.currentTarget.blur();
+        }}
         onContextMenu={(e) => e.preventDefault()}
       />
       <span className="clock-says sr-only" aria-live="polite" />

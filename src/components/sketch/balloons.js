@@ -5,12 +5,12 @@ import SoftLight from './glow';
 // x, top: where it ends up once the town is in view (percent of the screen's width and height), rise: how far below
 // that it starts, size: compared to the others. colors: the service's own, from the outside in, then its icon's. mx, my: on a phone, percent of the width, and pixels down from the top of the cluster.
 const flights = {
-  Email: { x: 19, top: 10.5, rise: 41, size: 1.1, mx: 17, my: 8, colors: ['#ea4335', '#fbbc04', '#ea4335', '#ea4335'] },
-  GitHub: { x: 11.5, top: 2.5, rise: 31, size: 0.9, mx: 46, my: 0, colors: ['#1f2328', '#8250df', '#1f2328', '#1f2328'] },
-  LinkedIn: { x: 4.5, top: 11, rise: 37, size: 1, mx: 74, my: 10, colors: ['#0a66c2', '#ffffff', '#0a66c2', '#0a66c2'] },
-  YouTube: { x: 82, top: 8.5, rise: 42.5, size: 1.1, mx: 29, my: 78, colors: ['#ff0000', '#ffffff', '#ff0000', '#ff0000'] },
-  X: { x: 89.5, top: 16, rise: 23.5, size: 0.9, mx: 58, my: 75, colors: ['#0f0f10', '#c3c9d1', '#0f0f10', '#0f0f10'] },
-  Instagram: { x: 95.5, top: 8.5, rise: 44, size: 1, mx: 86, my: 80, colors: ['#f0287f', '#ffb347', '#f0287f', 'url(#instagram)'] },
+  Email: { x: 19, top: 10.5, rise: 53, size: 1.1, mx: 17, my: 8, colors: ['#ea4335', '#fbbc04', '#ea4335', '#ea4335'] },
+  GitHub: { x: 11.5, top: 16, rise: 35.5, size: 0.9, mx: 46, my: 0, colors: ['#1f2328', '#8250df', '#1f2328', '#1f2328'] },
+  LinkedIn: { x: 4.5, top: 11, rise: 49, size: 1, mx: 74, my: 10, colors: ['#0a66c2', '#ffffff', '#0a66c2', '#0a66c2'] },
+  YouTube: { x: 82, top: 8.5, rise: 54.5, size: 1.1, mx: 29, my: 78, colors: ['#ff0000', '#ffffff', '#ff0000', '#ff0000'] },
+  X: { x: 89.5, top: 16, rise: 35.5, size: 0.9, mx: 58, my: 75, colors: ['#0f0f10', '#c3c9d1', '#0f0f10', '#0f0f10'] },
+  Instagram: { x: 95.5, top: 8.5, rise: 56, size: 1, mx: 86, my: 80, colors: ['#f0287f', '#ffb347', '#f0287f', 'url(#instagram)'] },
 };
 const ink = '#352a45';
 
@@ -63,13 +63,13 @@ export default function Balloons() {
             className="balloon"
             style={{ '--x': `${x}%`, '--top': `${top}vh`, '--rise': `${rise}vh`, '--size': size, '--mx': `${mx}%`, '--my': `${my}px`, '--bob': `${5 + ((i * 3) % 4) * 0.7}s`, '--late': `${-i * 1.7}s` }}
           >
-            <span className="bob"><span className="lift"><Balloon name={name} icon={icon} colors={colors} /></span></span>
+            <span className="launch"><span className="bob"><span className="lift"><Balloon name={name} icon={icon} colors={colors} /></span></span></span>
           </a>
         );
       })}
       <style jsx global>{`
         .balloon { position: absolute; left: var(--mx); top: calc(var(--cluster) + var(--my)); width: calc(47px * var(--size)); margin-left: calc(-23.5px * var(--size)); will-change: transform; }
-        .bob, .lift { display: block; }
+        .launch, .bob, .lift { display: block; }
         .bob { transform-origin: 50% 40%; animation: bob var(--bob) ease-in-out var(--late) infinite alternate; }
         @keyframes bob { from { transform: translateY(-4%) rotate(-1.5deg); } to { transform: translateY(4%) rotate(1.5deg); } }
         /* a burst of flame, and up it goes */
@@ -85,6 +85,9 @@ export default function Balloons() {
         }
         @media (min-width: 768px) and (prefers-reduced-motion: no-preference) { .balloon { transform: translateY(var(--rise)); } }
         @media (min-width: 768px) and (max-aspect-ratio: 5/4) and (prefers-reduced-motion: no-preference) { .balloon { transform: translateY(calc(var(--rise) * 0.1)); } }
+        /* when the page opens they all rise together from behind the town, coming into view as the line under the name fades in */
+        @media (prefers-reduced-motion: no-preference) { .launch { animation: launch 5s cubic-bezier(0.3, 0.45, 0.4, 1) backwards; } }
+        @keyframes launch { from { transform: translateY(62vh); } }
         @media (prefers-reduced-motion: reduce) { .bob, .flicker { animation: none; } .lift { transition: none; } }
       `}</style>
     </nav>

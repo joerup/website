@@ -10,7 +10,8 @@ export default function SkyLife() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const [birds, star] = ['.birds', '.shooting-star'].map((name) => sky.current.querySelector(name));
-    const isNight = () => sky.current.closest('.town').classList.contains('night');
+    const town = sky.current.closest('.town');
+    const isNight = () => town.classList.contains('night');
     const timers = {};
     const going = {};
     // moves something once, then waits a while before the next time

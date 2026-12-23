@@ -32,10 +32,11 @@ const sizes = [13.5, 18, 14, 16.5, 19, 13, 17];
 const write = (name) => {
   let x = 0;
   let n = 0;
-  const puffs = [];
+  const written = [];
   [...name].forEach((letter) => {
     if (letter === ' ') { x += 50; return; }
     const [width, ...strokes] = letters[letter];
+    const puffs = [];
     strokes.flat().forEach(([px, py]) => {
       const r = sizes[n % sizes.length];
       // nudged off the line a little, so the edges are uneven
@@ -44,25 +45,31 @@ const write = (name) => {
       puffs.push(`M${(cx - r).toFixed(1)} ${cy.toFixed(1)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`);
       n += 1;
     });
+    written.push(puffs.join(''));
     x += width + 64;
   });
-  return { d: puffs.join(''), width: x - 64 };
+  return { letters: written, width: x - 64 };
 };
 const full = write('JOE RUPERTUS');
 // on a phone it's two lines, each centered
 const [first, last] = [write('JOE'), write('RUPERTUS')];
 const lines = 168; // from one line to the next
 
+// The letters puff up one after another when the page opens. `after` is how many came before this line.
+const Letters = ({ of, after = 0 }) => of.letters.map((d, i) => (
+  // a little see-through, so the sky shows
+  <path key={d} className="puffs" d={d} fill="#fff" opacity="0.75" style={{ animationDelay: `${0.25 + (after + i) * 0.09}s` }} />
+));
+
 export default function CloudName() {
   return (
     <>
-      {/* a little see-through, so the sky shows */}
       <svg viewBox={`-24 -24 ${full.width + 48} 152`} className="cloud-name hidden md:block" role="img" aria-label="Joe Rupertus">
-        <path className="puffs" d={full.d} fill="#fff" opacity="0.75" />
+        <Letters of={full} />
       </svg>
       <svg viewBox={`-24 -24 ${last.width + 48} ${152 + lines}`} className="cloud-name md:hidden" role="img" aria-label="Joe Rupertus">
-        <path className="puffs" d={first.d} transform={`translate(${(last.width - first.width) / 2} 0)`} fill="#fff" opacity="0.75" />
-        <path className="puffs" d={last.d} transform={`translate(0 ${lines})`} fill="#fff" opacity="0.75" />
+        <g transform={`translate(${(last.width - first.width) / 2} 0)`}><Letters of={first} /></g>
+        <g transform={`translate(0 ${lines})`}><Letters of={last} after={first.letters.length} /></g>
       </svg>
     </>
   );

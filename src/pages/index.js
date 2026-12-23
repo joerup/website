@@ -1,155 +1,74 @@
-import fs from 'fs';
-import path from 'path';
-import { remark } from 'remark';
-import html from 'remark-html';
 import Head from 'next/head';
-import Layout, { siteTitle } from '../components/layout-home';
-import { getSortedAppsData } from '/lib/apps';
-import { getLatestVideos } from '/lib/youtube';
-import Links from '../components/links';
-import Research from '../components/research';
-import Apps from '../components/apps';
-import Videos from '../components/videos';
-import { forwardRef, useEffect, useRef } from 'react';
-import { useActiveSection } from '../context/ActiveSectionContext';
-import { ActiveSectionProvider } from '../context/ActiveSectionContext';
+import Link from 'next/link';
+import { links } from '../components/links';
+import about from '../../data/about.json';
+import research from '../../data/research.json';
+import { getVideosSince } from '../../lib/youtube';
 
-const tagline = 'I like creating things that people find useful and fun.';
+// The plain version of the town (components/sketch/town.js): the same things in the same order, as simple text.
 
-const photos = [
-  { src: 'landsend', alt: 'Joe at Lands End in San Francisco' },
-  { src: 'lakecarnegie', alt: 'Sunset over Lake Carnegie in Princeton' },
-  { src: 'nassau', alt: 'Nassau Hall in the fall' },
+const apps = [
+  ['omega', 'Omega'],
+  ['planetaria', 'Planetaria'],
+  ['bitsandbobs', 'Bits & Bobs'],
+  ['countdown', 'Countdown'],
 ];
-
-// Heading on the left, content on the right
-const Section = forwardRef(function Section({ id, title, children }, ref) {
-  return (
-    <section
-      id={id}
-      ref={ref}
-      className="grid md:grid-cols-12 gap-x-8 gap-y-5 py-10 md:py-14 border-t border-neutral-300 dark:border-neutral-800"
-    >
-      <h2 className="md:col-span-3 text-xl font-bold leading-snug">{title}</h2>
-      <div className="md:col-span-9 min-w-0">{children}</div>
-    </section>
-  );
-});
+const papers = ['abitofclarification', 'digitaltwins', 'roomofthoughts'];
 
 export async function getStaticProps() {
-  const apps = getSortedAppsData();
-  const bioMarkdown = fs.readFileSync(path.join(process.cwd(), 'data', 'bio.md'), 'utf8');
-  const aboutMarkdown = fs.readFileSync(path.join(process.cwd(), 'data', 'about.md'), 'utf8');
-  const location = fs.readFileSync(path.join(process.cwd(), 'data', 'location.md'), 'utf8').trim();
-  const bio = (await remark().use(html).process(bioMarkdown)).toString();
-  const about = (await remark().use(html).process(aboutMarkdown)).toString();
-  const videos = await getLatestVideos();
   return {
+    props: {
+      papers: papers.map((id) => {
+        const { title, date } = research.find((paper) => paper.id === id);
+        return { id, title, year: date.slice(0, 4) };
+      }),
+      videos: await getVideosSince('2026-07-01T00:00:00-07:00'),
+    },
     // Rebuild in the background at most once an hour so new uploads appear on their own
     revalidate: 3600,
-    props: {
-      apps,
-      bio,
-      about,
-      location,
-      videos,
-    },
   };
 }
 
-function HomeContent({ apps, bio, about, location, videos }) {
-  const sections = useRef([]);
-  const { setActiveSection } = useActiveSection();
+const Section = ({ id, title, children }) => (
+  <section id={id} className="mt-10">
+    <h2 className="font-bold">{title}</h2>
+    <ul className="mt-2 space-y-2">{children}</ul>
+  </section>
+);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      // Get all sections
-      const sectionElements = sections.current.filter(Boolean);
-      
-      // Only proceed if we have sections
-      if (sectionElements.length === 0) return;
-      
-      if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
-        setActiveSection(sectionElements[sectionElements.length - 1].id);
-        return;
-      }
+const link = 'text-inherit underline underline-offset-4 decoration-1 hover:decoration-2';
 
-      // Otherwise it's the last section whose top has passed the upper part of the screen
-      const line = window.innerHeight * 0.35;
-      const current = sectionElements.filter((el) => el.getBoundingClientRect().top <= line).pop();
-      setActiveSection(current ? current.id : null);
-    };
-
-    // Add scroll listener
-    window.addEventListener('scroll', handleScroll);
-    // Initial check
-    handleScroll();
-
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [setActiveSection]);
-
+export default function Home({ papers, videos }) {
   return (
-    <Layout home apps={apps}>
+    <div className="min-h-screen bg-[#ebebeb] dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-literata text-base leading-snug">
       <Head>
-        <title>{siteTitle}</title>
+        <title>Joe Rupertus</title>
+        <link rel="icon" href="/favicon.ico" />
+        <meta name="description" content="I like creating things that people find useful and fun." />
+        <meta property="og:title" content="Joe Rupertus" />
       </Head>
-
-      <div className="max-w-5xl mx-auto px-5 md:px-8 font-literata text-neutral-900 dark:text-neutral-100">
-        <section id="hero" className="pt-4 md:pt-32 pb-12 md:pb-20 grid md:grid-cols-12 gap-x-12 gap-y-7 items-center">
-          <div className="md:col-span-7">
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight">Joe Rupertus</h1>
-            <p className="mt-3 text-lg md:text-xl leading-snug text-balance">{tagline}</p>
-            <div className="bio mt-5 text-sm md:text-base text-neutral-700 dark:text-neutral-300" dangerouslySetInnerHTML={{ __html: bio }} />
-            <Links className="mt-5 text-sm md:text-base" />
-          </div>
-          <img
-            src="/images/home/hero.jpg"
-            alt="Joe standing between two columns with his arms outstretched, wearing his Princeton class of 2026 jacket"
-            className="order-first md:order-none md:col-span-5 w-full aspect-[3/2] object-cover"
-          />
+      <main className="max-w-xl mx-auto px-5 py-12 md:py-20">
+        <h1 className="text-xl font-bold">Joe Rupertus</h1>
+        <p className="mt-1">I like creating things that people find useful and fun.</p>
+        <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
+          {links.map(([name, href]) => (
+            <li key={name}><a href={href} className={link}>{name}</a></li>
+          ))}
+        </ul>
+        <Section id="apps" title="Apps">
+          {apps.map(([id, name]) => <li key={id}><Link href={`/${id}`} className={link}>{name}</Link></li>)}
+        </Section>
+        <Section id="research" title="Research">
+          {papers.map(({ id, title, year }) => <li key={id}><Link href={`/research/${id}`} className={link}>{title}</Link> ({year})</li>)}
+        </Section>
+        <Section id="videos" title="Videos">
+          {videos.map(({ id, title }) => <li key={id}><a href={`https://www.youtube.com/watch?v=${id}`} className={link}>{title}</a></li>)}
+        </Section>
+        <section id="about" className="mt-10">
+          <h2 className="font-bold">About</h2>
+          {[...about.note, about.location].map((paragraph) => <p key={paragraph} className="mt-2">{paragraph}</p>)}
         </section>
-
-        <Section id="research" title="Research" ref={el => sections.current[0] = el}>
-          <Research />
-        </Section>
-
-        <Section id="videos" title="Videos" ref={el => sections.current[1] = el}>
-          <Videos videos={videos} />
-          <a
-            href="https://youtube.com/@joerup"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block mt-6 text-sm text-neutral-900 dark:text-neutral-100 underline underline-offset-4 hover:decoration-2"
-          >
-            See all on YouTube
-          </a>
-        </Section>
-
-        <Section id="about" title="About" ref={el => sections.current[2] = el}>
-          <div className="bio max-w-2xl text-sm md:text-base text-neutral-700 dark:text-neutral-300">
-            <div dangerouslySetInnerHTML={{ __html: about }} />
-            <p className="mt-4">{location}</p>
-          </div>
-          <div className="mt-8 grid grid-cols-3 gap-3 md:gap-4">
-            {photos.map(({ src, alt }) => (
-              <img key={src} src={`/images/home/photo-${src}.jpg`} alt={alt} loading="lazy" className="w-full aspect-[4/3] object-cover" />
-            ))}
-          </div>
-        </Section>
-
-        <Section id="apps" title="Apps" ref={el => sections.current[3] = el}>
-          <Apps apps={apps} />
-        </Section>
-      </div>
-    </Layout>
+      </main>
+    </div>
   );
 }
-
-export default function Home(props) {
-  return (
-    <ActiveSectionProvider>
-      <HomeContent {...props} />
-    </ActiveSectionProvider>
-  );
-}
-

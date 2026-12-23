@@ -1,11 +1,13 @@
-import { Bebas_Neue, Nunito } from 'next/font/google';
+import { Bebas_Neue, Fraunces, Nunito } from 'next/font/google';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import Links from '../links';
 import Clock from './clock';
+import DateDisplay from './date-display';
 import StringLights from './string-lights';
 import CloudName from './cloud-name';
 import Balloons from './balloons';
+import Board from './board';
 import Bush from './bush';
 import Cobbles from './cobbles';
 import Sky, { useDay } from './day';
@@ -14,19 +16,21 @@ import SoftLight from './glow';
 import Grove from './grove';
 import StreetLamps from './lamps';
 import Planes from './planes';
+import Popup, { opens } from './popup';
 import SkyLife from './sky-life';
 import Switcher from './switcher';
 import { Calculator, Calendar, CookieTin, Corner, SolarSystem, useCurl } from './town-objects';
 
 // for visitors whose device doesn't have Arial Rounded
 const nunito = Nunito({ subsets: ['latin'], weight: '900' });
+const soft = Fraunces({ subsets: ['latin'], weight: 'variable', style: ['normal', 'italic'], axes: ['SOFT', 'WONK'] });
 const marquee = Bebas_Neue({ subsets: ['latin'], weight: '400' });
 const chunky = { fontFamily: `'Arial Rounded MT Bold', ${nunito.style.fontFamily}, sans-serif`, fontWeight: 700 };
 
 // near: how much closer than the App Store and theater it seems as you scroll (further away if negative).
 // x, w: percent of the scene's width; bottom: percent of its height. mx, my, mw: all percent of the width, on a phone.
-const Place = ({ x, bottom, w, mx, my, mw, z, mz = z, near = 0, children }) => (
-  <section className="place" data-near={near || undefined} style={{ '--near': `${near}vh`, '--x': `${x}%`, '--b': `${100 - bottom}%`, '--w': `${w}%`, '--mx': `${mx}%`, '--my': `${my}cqw`, '--mw': `${mw}%`, '--z': z, '--mz': mz }}>
+const Place = ({ first, x, bottom, w, mx, my, mw, z, mz = z, near = 0, children }) => (
+  <section className="place" data-first={first} data-near={near || undefined} style={{ '--near': `${near}vh`, '--x': `${x}%`, '--b': `${100 - bottom}%`, '--w': `${w}%`, '--mx': `${mx}%`, '--my': `${my}cqw`, '--mw': `${mw}%`, '--z': z, '--mz': mz }}>
     {children}
   </section>
 );
@@ -230,10 +234,10 @@ const papers = [
   ['digitaltwins', 'Redefining Research Crowdsourcing with LLM-Powered Digital Twins', 'CHI Yokohama, 2025', ['Redefining', 'Research', 'Crowdsourcing'], [1600, 474], [424, 6, 658, 468]],
   ['roomofthoughts', 'Room of Thoughts: Exploring the Role of AI Assistants in 3D Space', 'Junior Independent Work, 2025', ['Room of', 'Thoughts'], [1200, 674], [172, 20, 880, 625]],
 ];
-function Paper({ id, title, note, lines, size, crop }) {
+function Paper({ id, title, note, lines, size, crop, show }) {
   const [curl, handlers] = useCurl(12, 23);
   return (
-    <a href={`/research/${id}`} {...handlers} aria-label={`${title}. ${note}`} className="block">
+    <a href={`/research/${id}`} onClick={opens(show, { kind: 'paper', id, name: title })} {...handlers} aria-label={`${title}. ${note}`} className="block">
       <svg viewBox="0 0 76 130" className="block w-full overflow-visible" stroke="#352a45" strokeWidth="2.400" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
         <path d="M3 4 H79 V133 H3Z" fill="#a8703f" opacity="0.35" stroke="none" />
         <path d="M0 0 H76 V130 H0Z" fill="#fff8e3" />
@@ -253,7 +257,7 @@ function Paper({ id, title, note, lines, size, crop }) {
     </a>
   );
 }
-function Library({ time }) {
+function Library({ time, show }) {
   const ink = '#352a45';
   return (
     <>
@@ -261,7 +265,7 @@ function Library({ time }) {
         <ellipse className="shadow-day" cx="200" cy="404" rx="215" ry="17" fill="#2f5a35" opacity="0.28" />
         <g stroke={ink} strokeWidth="5">
           {/* the flag, on top of the clock's arch */}
-          <g transform="translate(200 -24) scale(0.75) translate(-200 0)">
+          <g transform="translate(200 -39) scale(0.75) translate(-200 0)">
             <path d={flag[0]} fill="#e77500" className="flag-still" />
             <path d={flag[0]} fill="#e77500" className="flag-waving">
               <animate attributeName="d" values={[...flag, flag[0]].join(';')} dur="1.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.67;1" keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1" />
@@ -296,10 +300,10 @@ function Library({ time }) {
             </g>
           ))}
           <path d="M14 122 H386 V162 H14Z" fill="#fff4da" />
-          {/* the round-topped stone arch that holds the clock, then the ledge the whole roof sits on */}
-          <path d="M112 112 Q136 104 136 78 V48 A64 64 0 0 1 264 48 V78 Q264 104 288 112Z" fill="#fff4da" />
-          <path d="M149 108 V48 A51 51 0 0 1 251 48 V108" fill="#dcc08a" strokeWidth="4" />
-          <path d="M191 -21 H209 L206 -2 H194Z" fill="#fff4da" strokeWidth="4" />
+          {/* the round-topped stone arch that holds the clock and the date, then the ledge the whole roof sits on */}
+          <path d="M112 112 Q136 104 136 78 V33 A64 64 0 0 1 264 33 V78 Q264 104 288 112Z" fill="#fff4da" />
+          <path d="M149 108 V33 A51 51 0 0 1 251 33 V108" fill="#dcc08a" strokeWidth="4" />
+          <path d="M191 -36 H209 L206 -17 H194Z" fill="#fff4da" strokeWidth="4" />
           <path d="M4 108 H396 V122 H4Z" fill="#fff4da" />
           <path d="M18 368 H382 V382 H18Z M8 382 H392 V396 H8Z M-4 396 H404 V410 H-4Z" fill="#f3e3bf" />
         </g>
@@ -308,10 +312,11 @@ function Library({ time }) {
         <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#ffe08a" stopOpacity="0.5" /><stop offset="0.45" stopColor="#ffe08a" stopOpacity="0.17" /><stop offset="1" stopColor="#ffe08a" stopOpacity="0" /></linearGradient>
         {columns.map((x) => <path key={x} className="glow" d={`M${x + 1.5} 173 H${x + 16.5} L${x + 15} 355 H${x + 3}Z`} fill="url(#beam)" />)}
       </Drawing>
-      <Spot of={L} at={[159, 10, 82]}><Clock {...time} /></Spot>
+      <Spot of={L} at={[159, -6, 82]}><Clock {...time} /></Spot>
+      <Spot of={L} at={[156, 83.5, 88]}><DateDisplay lettering={chunky} /></Spot>
       {papers.map(([id, title, note, lines, size, crop], i) => (
         <Spot key={id} of={L} at={[bays[i] - 38, 218, 76]}>
-          <Paper id={id} title={title} note={note} lines={lines} size={size} crop={crop} />
+          <Paper id={id} title={title} note={note} lines={lines} size={size} crop={crop} show={show} />
         </Spot>
       ))}
     </>
@@ -327,7 +332,7 @@ const goods = [
   ['countdown', 'Countdown', Calendar, '66%'],
 ];
 const roof = 'M240 -32 L488 128 H-8Z';
-function Shop() {
+function Shop({ show }) {
   const ink = '#3b2416';
   return (
     <>
@@ -390,7 +395,7 @@ function Shop() {
         <clipPath id="icon"><rect x="-14" y="-20" width="28" height="28" rx="6.800" /></clipPath>
         {goods.map(([id, name], i) => (
           <g key={id} transform={`translate(${90 + i * 100} 231) scale(1.18)`}>
-            <Link href={`/${id}`} aria-label={name} className="sign">
+            <Link href={`/${id}`} onClick={opens(show, { kind: 'app', id, name })} aria-label={name} className="sign">
               <path d="M-24 -58 V-20 M24 -58 V-20" stroke="#6b4a2c" strokeWidth="2.500" />
               <path d="M-34 -24 Q-17 -27 0 -25 Q18 -23 34 -25 Q36 -9 34 1 Q33 15 35 25 Q15 27 0 25 Q-17 24 -34 26 Q-36 9 -34 0 Q-33 -13 -34 -24Z" fill={['#c68a50', '#bd8049', '#cc9259', '#c0844c'][i]} stroke="#4a2f1b" strokeWidth="3.500" />
               <path d="M-31 -14 Q-22 -17 -17 -15 M17 -15 T31 -15 M-31 -4 Q-24 -1 -17 -3 M17 -4 T31 -3 M-31 6 Q-24 3 -17 6 M17 5 T31 6" fill="none" stroke="#99602f" strokeWidth="1.600" />
@@ -465,16 +470,17 @@ function CableCar() {
 // The page opens on the sky, and scrolling brings the town up in front of it. On a wide screen the sky, mountains
 // and name are fixed in place and rise more slowly than the town: the name from the middle of the open sky, and
 // the mountains, which start low to leave plenty of sky. On a phone it's all one picture that scrolls together.
-// `scroll` is the extra page height in the styles below, as a share of the screen's height.
+// `scroll` is how far that takes, as a share of the screen's height (the scene's top margin in the styles below).
 const scroll = 0.54;
 const useParallax = () => {
   const town = useRef(null);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const [name, far, planes, birds] = ['.intro h1', '.far', '.planes', '.flock'].map((part) => town.current.querySelector(part));
+    const [name, far, planes, birds] = ['.title', '.far', '.planes', '.flock'].map((part) => town.current.querySelector(part));
     const places = [...town.current.querySelectorAll('[data-near]')];
     const balloons = [...town.current.querySelectorAll('.balloon')];
-    const orbs = [...town.current.querySelectorAll('.orb')];
+    const orbs = [...town.current.querySelectorAll('.orb, .stars, .clouds')];
+    const under = town.current.querySelector('.under-name');
     let frame;
     const move = (element, y) => { element.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`; };
     const update = () => {
@@ -483,14 +489,19 @@ const useParallax = () => {
       if (window.innerWidth < 768) {
         [name, far, planes, birds, ...balloons, ...places].forEach((element) => { element.style.transform = ''; });
         orbs.forEach((orb) => orb.style.removeProperty('--low'));
+        under.style.opacity = '';
+        under.style.visibility = '';
         return;
       }
       const y = Math.max(0, window.scrollY);
       const seen = Math.min(1, y / (screen * scroll));
       move(name, (1 - seen) * 0.19 * screen); // from the middle of the open sky
+      // the words under the name are gone by the time the library's flag gets there
+      under.style.opacity = Math.max(0, 1 - seen * 1.8).toFixed(3);
+      under.style.visibility = seen > 0.55 ? 'hidden' : '';
       move(far, (1 - seen) * 0.3 * screen);
       orbs.forEach((orb) => orb.style.setProperty('--low', (1 - seen).toFixed(4))); // see the sky's styles
-      // the planes and birds go up with the view too, the planes just slowly enough to stay above the name all the way
+      // the planes and birds go up with the view too, the planes just enough to stay above the name all the way
       [[planes, 0.13], [birds, 0.15]].forEach(([flyer, by]) => move(flyer, -seen * by * screen));
       // the balloons float up as the town comes into view
       // (in tall windows the name reaches almost to the sides, so there they stay above it)
@@ -511,53 +522,106 @@ const useParallax = () => {
   return town;
 };
 
+// Glides down to the town: the bottom of the page on a wide screen, and the first building on a phone, where they're stacked.
+// Scrolling, tapping or pressing a key takes over from it.
+const explore = () => {
+  const from = window.scrollY;
+  const bottom = document.documentElement.scrollHeight - window.innerHeight;
+  const first = document.querySelector('.place[data-first]').getBoundingClientRect().top + from - 48;
+  const to = window.innerWidth < 768 ? Math.min(first, bottom) : bottom;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { window.scrollTo(0, to); return; }
+  const stops = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  const start = performance.now();
+  let frame;
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    stops.forEach((name) => window.removeEventListener(name, stop));
+  };
+  const step = (now) => {
+    const t = Math.min(1, Math.max(0, now - start) / 1600);
+    window.scrollTo({ top: from + (to - from) * (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2), behavior: 'instant' });
+    if (t < 1) frame = requestAnimationFrame(step); else stop();
+  };
+  stops.forEach((name) => window.addEventListener(name, stop, { passive: true }));
+  frame = requestAnimationFrame(step);
+};
+
 export default function Town({ videos }) {
   const town = useParallax();
   const time = useDay(town);
+  const [popup, setPopup] = useState(null);
   return (
     <main ref={town} className="town font-literata">
       <Switcher current="town" />
       <Sky />
+      <Link href="/" className={`plain-link ${soft.className}`}>
+        plain version
+        <svg viewBox="0 0 16 10" aria-hidden="true"><path d="M1 5 H14 M10 1 L14.500 5 L10 9" fill="none" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </Link>
       {/* printed on the sky, so everything else passes in front of it */}
       <header className="intro text-center px-6">
-        <h1><CloudName /></h1>
-        <Link href="/" className="inline-block mt-1 md:mt-0 md:absolute md:top-[3vh] md:right-8 text-sm underline underline-offset-4">Just want the plain version?</Link>
+        <div className="title">
+          <h1><CloudName /></h1>
+          <div className={`under-name ${soft.className}`}>
+            <p className="tagline">I like creating things that people find useful and fun.</p>
+            <button type="button" className="explore" onClick={explore}>
+              explore
+              <svg viewBox="0 0 10 16" aria-hidden="true"><path d="M5 1 V14 M1 10 L5 14.500 L9 10" fill="none" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          </div>
+        </div>
       </header>
       <SkyLife />
-      <Planes />
+      <Planes lettering={chunky} />
       <div className="far"><Mountains /></div>
       <Balloons />
       <div className="scene">
         <div className="grass" />
         {/* keys keep each one's scroll position its own when others are added or removed */}
         <Place key="grove" x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={0} near={-2}><Grove /></Place>
-        <Place key="shop" x={2.3} bottom={77} w={35} mx={3} my={11} mw={94} z={1}><Shop /></Place>
-        <Place key="library" x={32.45} bottom={81} w={35.1} mx={8} my={114} mw={84} z={3} near={3}><Library time={time} /></Place>
-        <Place key="theater" x={61} bottom={77} w={37.5} mx={7.5} my={223} mw={85} z={2}><Theater videos={videos} /></Place>
+        <Place key="shop" first x={2.3} bottom={77} w={35} mx={3} my={11} mw={94} z={1}><Shop show={setPopup} /></Place>
+        <Place key="library" x={32.45} bottom={81} w={35.1} mx={2} my={116} mw={96} z={3} near={3}><Library time={time} show={setPopup} /></Place>
+        <Place key="theater" x={61} bottom={77} w={37.5} mx={1.5} my={236} mw={97} z={2}><Theater videos={videos} /></Place>
         <Place key="cobbles" x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={0}><Cobbles /></Place>
-        <Place key="fountain" x={43.25} bottom={94} w={13.5} mx={30} my={297} mw={40} z={4} near={7}><Fountain /></Place>
+        <Place key="fountain" x={43.25} bottom={94} w={13.5} mx={30} my={320} mw={40} z={4} near={7}><Fountain /></Place>
         <Place key="streetlamps" x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={4} near={5}><StreetLamps /></Place>
+        <Place key="board" x={5.6} bottom={99.5} w={12.5} mx={24} my={376} mw={52} z={5} near={5}><Board show={setPopup} lettering={chunky} /></Place>
         {/* the cable car is away for now (the balloons carry the contact links):
         <Place x={46.5} bottom={97} w={16} mx={22} my={295} mw={56} z={4}><CableCar /></Place> */}
       </div>
+      <Popup item={popup} onClose={() => setPopup(null)} lettering={chunky} />
       <style jsx global>{`
         .town { position: relative; overflow: hidden; user-select: none; }
-        /* on a phone, from the top: the name, the balloons (from --cluster), open sky, then the town (from --start) */
-        .town { --cluster: calc(28vw + 72px); --start: max(28vw + 330px, 68vh); --start: max(28vw + 330px, 68svh); --sky-height: max(100vh, var(--start) + 68vw); }
-        .intro { position: relative; color: #2c5a86; transition: color 0.4s; padding-top: 22px; height: var(--start); }
+        /* on a phone, from the top: the name, the balloons (from --cluster, midway down the open sky), then the town (from --start) */
+        .town { --start: max(28vw + 370px, 68vh); --start: max(28vw + 370px, 68svh); --cluster: calc(28vw + 188px + (var(--start) - 28vw - 333px) * 0.5); --sky-height: max(100vh, var(--start) + 68vw); }
+        .intro { position: relative; color: #2c5a86; transition: color 0.4s; padding-top: 64px; height: var(--start); }
+        /* the color of the clouds */
+        .under-name { margin-top: 32px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.3; font-variation-settings: 'SOFT' 100, 'WONK' 1; color: rgba(255, 255, 255, 0.92); transition: color 0.4s; }
+        .night .under-name { color: rgba(174, 183, 218, 0.74); }
+        .explore { display: inline-block; margin-top: 8px; padding: 10px 14px; font-size: 14px; font-weight: 480; font-style: italic; color: inherit; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
+        .explore svg { display: inline-block; width: 0.62em; margin-left: 0.45em; vertical-align: -0.12em; transition: transform 0.25s ease-out; }
+        .explore:hover, .explore:focus-visible { text-decoration: underline; }
+        .explore:hover svg, .explore:focus-visible svg { transform: translateY(3px); }
+        /* the glow of sky around the words keeps them clear of any cloud behind them */
+        .plain-link { position: absolute; z-index: 5; top: 4px; right: 6px; padding: 12px; font-size: 14px; font-weight: 480; font-style: italic; line-height: 1.3; letter-spacing: 0.02em; font-variation-settings: 'SOFT' 100, 'WONK' 1; color: rgba(255, 255, 255, 0.92); text-shadow: 0 0 3px var(--sky-top), 0 0 6px var(--sky-top), 0 0 10px var(--sky-top); text-underline-offset: 5px; text-decoration-thickness: 1.5px; transition: color 0.4s; }
+        .night .plain-link { color: rgba(174, 183, 218, 0.9); }
+        .plain-link svg { overflow: visible; filter: drop-shadow(0 0 1.5px var(--sky-top)) drop-shadow(0 0 3px var(--sky-top)); display: inline-block; width: 1em; margin-left: 0.45em; vertical-align: 0; transition: transform 0.25s ease-out; }
+        .plain-link:hover svg, .plain-link:focus-visible svg { transform: translateX(3px); }
+        .tagline { font-size: 19px; max-width: 17em; margin: 0 auto; text-wrap: balance; }
+        .plain-link:hover, .plain-link:focus-visible { text-decoration: underline; }
         .scene { position: relative; width: 100%; container-type: inline-size; pointer-events: none; }
-        .scene::before { content: ''; display: block; height: 352cqw; }
+        .scene::before { content: ''; display: block; height: 446cqw; }
         .place { position: absolute; left: var(--mx); top: var(--my); width: var(--mw); z-index: var(--mz); container-type: inline-size; pointer-events: none; }
         .place a, .place button, .place iframe, .place .thing { pointer-events: auto; }
         .far, .grass { pointer-events: none; }
         .cloud-name { width: 88vw; margin: 0 auto; }
         /* starts at the horizon, with the mountains standing on it */
         .far { position: absolute; left: 0; right: 0; top: calc(var(--start) + 91px + 13vw); }
-        .far { height: 60vw; background: var(--hill, #b3cbe0); }
+        .far { height: 60vw; background: var(--hill, #93b7da); }
         /* the grass is part of the town, starting just beyond the furthest tree and running past every edge of the screen */
-        .grass { position: absolute; left: -200vw; right: -200vw; top: 67cqw; height: 320cqw; background: linear-gradient(var(--grass-far, #a5d687), var(--grass-near, #8cc872)); }
+        .grass { position: absolute; left: -200vw; right: -200vw; top: 67cqw; height: 900cqw; background: linear-gradient(var(--grass-far, #a5d687), var(--grass-near, #8cc872)); }
         .mountains { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% - 2px); max-width: none; height: 150px; overflow: visible; }
-        .intro h1, .far, .place[data-near] { will-change: transform; }
+        .title, .far, .place[data-near] { will-change: transform; }
         .night .intro { color: #eef3ff; }
         /* gray enough to be read in front of the moon */
         .puffs { transition: fill 0.4s, opacity 0.4s; }
@@ -567,11 +631,20 @@ export default function Town({ videos }) {
         .shadow-day { fill-opacity: calc(1 - var(--dark, 0)); }
         .signlit { filter: var(--dim-sign, none); }
         .floodlit { filter: var(--dim-least, none); }
-        .hill { fill: var(--hill, #b3cbe0); }
+        .hill { fill: var(--hill, #93b7da); }
         .snow { fill: var(--snow, #e6f1f8); }
         .car-links svg { width: 6.4cqw; height: 6.4cqw; }
         .sign { transform-origin: 0 -58px; }
         .sign:hover, .sign:focus-visible { animation: wiggle 0.9s ease-in-out; }
+        /* the opening: the name puffs up a letter at a time, then the lines under it fade in as the balloons go up (see balloons.js) */
+        @media (prefers-reduced-motion: no-preference) {
+          .puffs { transform-box: fill-box; transform-origin: 50% 60%; animation: puff 0.8s cubic-bezier(0.3, 1.3, 0.5, 1) backwards; }
+          .under-name > * { animation: appear 1.4s ease-out 1.7s backwards; }
+          .under-name > .explore { animation-delay: 2.1s; }
+          .plain-link { animation: appear 1.4s ease-out 2.1s backwards; }
+        }
+        @keyframes puff { from { opacity: 0; transform: scale(0.55); } }
+        @keyframes appear { from { opacity: 0; } }
         @keyframes wiggle { 15% { transform: rotate(4deg); } 35% { transform: rotate(-3deg); } 55% { transform: rotate(2deg); } 75% { transform: rotate(-1deg); } }
         .bulb { animation: bulb 1.6s steps(1) infinite; }
         .late { animation-delay: -0.8s; }
@@ -599,12 +672,16 @@ export default function Town({ videos }) {
           .flag-waving { display: none; }
         }
         @media (min-width: 768px) {
-          .town { height: 154vh; min-height: 420px; display: flex; align-items: flex-start; justify-content: center; }
+          .town { min-height: 154vh; display: flex; flex-direction: column; align-items: center; }
           /* low enough that the library's flag finishes just below the name */
-          .intro { position: fixed; left: 0; right: 0; top: 0; height: auto; padding-top: calc(max(7.75vh, (100vh - 51.75vw) / 2) + min(1.5vw, 2.56vh) - 5.4vmin); }
+          .intro { position: fixed; left: 0; right: 0; top: 0; height: auto; padding-top: calc(max(7.75vh, (100vh - 51.75vw) / 2) + min(1.5vw, 2.56vh) - 6.6vmin); }
           .cloud-name { width: 74vmin; margin: 0 auto; }
+          .under-name { margin-top: 46px; }
+          .explore { margin-top: 12px; font-size: 16px; }
+          .plain-link { top: 14px; right: 18px; font-size: 16px; }
+          .tagline { font-size: 21px; max-width: none; }
           .far { position: fixed; top: 57vh; height: 20vh; }
-          .grass { top: 59%; height: 110vh; }
+          .grass { top: 59%; height: 400vh; }
           /* centered, but in short windows never so high that the flag reaches the name,
              nor so tall that the front of the square is cut off */
           .scene { flex: none; margin-top: calc(54vh + max(7.75vh, (100vh - 51.75vw) / 2)); width: min(92vw, 157vh); height: auto; aspect-ratio: 16 / 9; }
@@ -614,9 +691,9 @@ export default function Town({ videos }) {
         }
         @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
           .place { transform: translateY(var(--near)); }
-          .intro h1 { transform: translateY(19vh); }
+          .title { transform: translateY(19vh); }
           .far { transform: translateY(30vh); }
-          .sky .orb { --low: 1; }
+          .sky .orb, .sky .stars, .sky .clouds { --low: 1; }
         }
       `}</style>
     </main>

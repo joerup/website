@@ -1,9 +1,9 @@
 import SoftLight from './glow';
 
 // Street lamps: one at each front corner of the library, and one on each side where the paths lead off.
-// [x, y, size] of each foot, in the scene's own units: 1200 x 675, or 400 x 1408 on a phone
+// [x, y, size] of each foot, in the scene's own units: 1200 x 675, or 400 x 1500 on a phone
 const desktop = [[423, 567, 1], [777, 567, 1], [2, 610, 1.12], [1198, 610, 1.12]];
-const phone = [[24, 852, 0.9], [376, 852, 0.9], [15, 1268, 0.95], [385, 1268, 0.95]];
+const phone = [[17, 876, 0.9], [383, 876, 0.9], [17, 1350, 0.95], [383, 1350, 0.95]];
 const ink = '#352a45';
 
 const Lamps = ({ id, size, at, className }) => {
@@ -12,7 +12,7 @@ const Lamps = ({ id, size, at, className }) => {
       {children}
     </svg>
   );
-  const each = (lamp) => at.map(([x, y, scale]) => <g key={x} transform={`translate(${x} ${y}) scale(${scale})`}>{lamp}</g>);
+  const each = (lamp) => at.map(([x, y, scale]) => <g key={`${x} ${y}`} transform={`translate(${x} ${y}) scale(${scale})`}>{lamp}</g>);
   return (
     <>
       {layer(false, each(
@@ -44,7 +44,7 @@ export default function StreetLamps() {
   return (
     <>
       <Lamps id="lamp" size="1200 675" at={desktop} className="hidden md:block" />
-      <Lamps id="lamp-phone" size="400 1408" at={phone} className="block md:hidden" />
+      <Lamps id="lamp-phone" size="400 1500" at={phone} className="block md:hidden" />
       <style jsx global>{`
         .lantern { fill: #f3f1dc; transition: fill 0.6s; }
         .night .lantern { fill: #f7d98c; }
