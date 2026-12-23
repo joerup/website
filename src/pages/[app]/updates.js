@@ -1,13 +1,12 @@
-import Layout from 'src/components/layout-app';
+import Layout from 'src/components/layout';
 import Page from 'src/components/page';
 import Head from 'next/head';
 import VersionList from 'src/components/versionlist';
 import path from 'path';
 import fs from 'fs';
-import { getAllAppIDs, getAppData, getSortedAppsData } from '/lib/apps';
+import { getAllAppIDs, getAppData } from '/lib/apps';
 
 export async function getStaticProps({ params }) {
-  const apps = await getSortedAppsData();
   const app = await getAppData(params.app);
 
   const updatesPath = path.join(process.cwd(), 'data', 'versions.json');
@@ -16,7 +15,6 @@ export async function getStaticProps({ params }) {
 
   return {
     props: {
-      apps,
       app,
       updates,
     },
@@ -31,9 +29,9 @@ export async function getStaticPaths() {
   };
 }
 
-export default function Updates({ apps, app, updates }) {
+export default function Updates({ app, updates }) {
   return (
-    <Layout apps={apps} app={app}>
+    <Layout app={app}>
       <Head>
         <title>Updates | {app.name}</title>
       </Head>

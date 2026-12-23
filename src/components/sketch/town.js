@@ -1,8 +1,6 @@
-import { Bebas_Neue, Fraunces, Nunito } from 'next/font/google';
-import Head from 'next/head';
+import { Bebas_Neue } from 'next/font/google';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import Links from '../links';
 import Clock from './clock';
 import DateDisplay from './date-display';
 import StringLights from './string-lights';
@@ -12,22 +10,21 @@ import Board from './board';
 import Bush from './bush';
 import Cobbles from './cobbles';
 import Sky, { useDay } from './day';
+import { chunky, soft } from './fonts';
 import Fountain from './fountain';
 import SoftLight from './glow';
 import Grove from './grove';
 import StreetLamps from './lamps';
+import Mountains from './mountains';
 import Planes from './planes';
 import Marquee from './marquee';
+import PageInfo from '../page-info';
 import Popup, { AboutGround, opens } from './popup';
 import SkyLife from './sky-life';
 import Train from './train';
 import { Calculator, Calendar, CookieTin, Corner, SolarSystem, useCurl } from './town-objects';
 
-// for visitors whose device doesn't have Arial Rounded
-const nunito = Nunito({ subsets: ['latin'], weight: '900' });
-const soft = Fraunces({ subsets: ['latin'], weight: 'variable', style: ['normal', 'italic'], axes: ['SOFT', 'WONK'] });
 const marquee = Bebas_Neue({ subsets: ['latin'], weight: '400' });
-const chunky = { fontFamily: `'Arial Rounded MT Bold', ${nunito.style.fontFamily}, sans-serif`, fontWeight: 700 };
 
 // near: how much closer than the App Store and theater it seems as you scroll (further away if negative).
 // x, w: percent of the scene's width; bottom: percent of its height. mx, my, mw: all percent of the width, on a phone.
@@ -56,28 +53,6 @@ const Glow = ({ id, at: [cx, cy, rx, ry = rx], strength }) => (
     <SoftLight id={id} strength={strength} />
     <ellipse className="glow" cx={cx} cy={cy} rx={rx} ry={ry} fill={`url(#${id})`} />
   </>
-);
-
-// --- a few low, hazy mountains along the horizon: [center, height, width], repeated to either side for wide screens
-const mountains = [[330, 262, 1000], [1330, 285, 1080], [860, 215, 820]];
-const Mountain = ({ at: [x, h, w] }) => {
-  const id = `mountain-${x + 1600}`;
-  const top = 380 - h;
-  const side = (s) => `${x + s * w * 0.27} ${380 - h * 0.22} ${x + s * w * 0.1} ${top}`;
-  const shape = `M${x - w / 2} 380 C${side(-1)} ${x} ${top} C${x + w * 0.1} ${top} ${x + w * 0.27} ${380 - h * 0.22} ${x + w / 2} 380Z`;
-  const snow = top + h * 0.2;
-  return (
-    <>
-      <clipPath id={id}><path d={shape} /></clipPath>
-      <path d={shape} className="hill" />
-      <path clipPath={`url(#${id})`} className="snow" d={`M${x - 220} ${top - 5} H${x + 220} V${snow} C${x + 130} ${snow - 8} ${x + 105} ${snow + 26} ${x + 66} ${snow + 14} S${x + 18} ${snow - 14} ${x - 14} ${snow + 12} S${x - 70} ${snow + 20} ${x - 100} ${snow} S${x - 180} ${snow} ${x - 220} ${snow}Z`} />
-    </>
-  );
-};
-const Mountains = () => (
-  <svg viewBox="-3200 0 8000 380" preserveAspectRatio="none" className="mountains" aria-hidden="true">
-    {[-3200, -1600, 0, 1600, 3200].flatMap((by) => mountains.map(([x, h, w]) => <Mountain key={by + x} at={[by + x, h, w]} />))}
-  </svg>
 );
 
 // --- the theater: videos play on the screen inside
@@ -447,32 +422,6 @@ function Shop({ show }) {
   );
 }
 
-// --- the cable car carries my links
-const C = [380, 210];
-function CableCar() {
-  const ink = '#35161a';
-  return (
-    <>
-      <Drawing size={C}>
-        <ellipse cx="190" cy="198" rx="190" ry="12" fill="#2f5a35" opacity="0.32" />
-        <g stroke={ink} strokeWidth="5">
-          {[92, 288].map((x) => <g key={x}><circle cx={x} cy="184" r="19" fill="#4b4b55" /><circle cx={x} cy="184" r="7" fill="#b9b9c4" strokeWidth="3" /></g>)}
-          <path d="M34 44 H346 V120 H34Z" fill="#ffe7ad" />
-          <path d="M34 44 V170 M112 44 V120 M190 44 V120 M268 44 V120 M346 44 V170" stroke="#7a3f26" strokeWidth="9" />
-          <path d="M20 118 H360 L352 176 H28Z" fill="#a8323a" />
-          <path d="M14 168 H366 V180 H14Z" fill="#e2b04a" />
-          <path d="M8 46 Q14 22 56 20 L74 6 H306 L324 20 Q366 22 372 46Z" fill="#3f6b58" />
-          <path d="M46 126 H334 V163 H46Z" fill="#fff4da" strokeWidth="4" />
-        </g>
-        <circle cx="14" cy="146" r="8" fill="#fff3b8" stroke={ink} strokeWidth="4" />
-        <path d="M76 60 H304 V104 H76Z" fill="#fff4da" stroke={ink} strokeWidth="4" />
-        <text x="190" y="91" textAnchor="middle" fontSize="26" fill="#7a2329" style={chunky}>WRITE TO ME</text>
-      </Drawing>
-      <Spot of={C} at={[50, 128, 280, 33]} className="car-links flex items-center justify-center"><Links gap="gap-x-[3.6cqw]" /></Spot>
-    </>
-  );
-}
-
 // The page opens on the sky, and scrolling brings the town up in front of it. On a wide screen the sky, mountains
 // and name are fixed in place and rise more slowly than the town: the name from the middle of the open sky, and
 // the mountains, which start low to leave plenty of sky. On a phone it's all one picture that scrolls together.
@@ -571,12 +520,9 @@ export default function Town({ videos }) {
   return (
     <main ref={town} className={`town font-literata ${returned ? 'returned' : ''}`}>
       <script dangerouslySetInnerHTML={{ __html: cameBack }} />
-      <Head>
-        <title>Joe Rupertus</title>
-        <meta name="robots" content="noindex" />
-      </Head>
+      <PageInfo path="/" />
       <Sky />
-      <Link href="/" className={`plain-link ${soft.className}`}>
+      <Link href="/plain" className={`plain-link ${soft.className}`}>
         plain version
         <svg viewBox="0 0 16 10" aria-hidden="true"><path d="M1 5 H14 M10 1 L14.500 5 L10 9" fill="none" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </Link>
@@ -610,8 +556,6 @@ export default function Town({ videos }) {
         {/* on the same line as the station, just behind the track, and as tall as it is */}
         <Place key="board" x={3.01} bottom={105.1} w={17.28} z={5} near={13}><Board show={setPopup} lettering={chunky} /></Place>
         <Place key="train" x={56.3} bottom={109.5} w={22} z={6} near={13}><Train lettering={chunky} /></Place>
-        {/* the cable car is away for now (the balloons carry the contact links):
-        <Place x={46.5} bottom={97} w={16} mx={22} my={295} mw={56} z={4}><CableCar /></Place> */}
       </div>
       {/* a phone has the board itself here, already open */}
       <AboutGround lettering={chunky} />
@@ -660,7 +604,6 @@ export default function Town({ videos }) {
         .floodlit { filter: var(--dim-least, none); }
         .hill { fill: var(--hill, #93b7da); }
         .snow { fill: var(--snow, #e6f1f8); }
-        .car-links svg { width: 6.4cqw; height: 6.4cqw; }
         .sign { transform-origin: 0 -58px; }
         .sign:hover, .sign:focus-visible { animation: wiggle 0.9s ease-in-out; }
         /* the opening: the name puffs up a letter at a time, then the lines under it fade in as the balloons go up (see balloons.js) */

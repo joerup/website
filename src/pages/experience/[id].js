@@ -1,7 +1,6 @@
 import { useRouter } from 'next/router';
-import Layout from '../../components/layout-home';
+import Layout from '../../components/layout';
 import rolesData from '../../../data/roles.json';
-import { getSortedAppsData } from '../../../lib/apps';
 import Image from 'next/image';
 
 export async function getStaticPaths() {
@@ -15,22 +14,17 @@ export async function getStaticPaths() {
 }
 
 export async function getStaticProps() {
-  const apps = getSortedAppsData();
-  return {
-    props: {
-      apps,
-    },
-  };
+  return { props: {} };
 }
 
-export default function ExperienceRole({ apps }) {
+export default function ExperienceRole() {
   const router = useRouter();
   const { id } = router.query;
   const role = rolesData.find(r => r.id.toString() === id);
 
   if (!role) {
     return (
-      <Layout apps={apps}>
+      <Layout>
         <div className="container mx-auto px-4 py-16">
           <h1 className="text-2xl font-semibold font-literata">Role not found</h1>
         </div>
@@ -39,8 +33,8 @@ export default function ExperienceRole({ apps }) {
   }
 
   return (
-    <Layout apps={apps}>
-      <div className="container mx-auto px-4 md:py-16 max-w-4xl md:pt-24">
+    <Layout>
+      <div className="container mx-auto px-4 pb-12 md:pb-16 max-w-4xl md:pt-8">
         {/* Header with Company Logo */}
         <div className="flex flex-col items-center md:flex-row md:items-start gap-4 mb-3 md:mb-3">
           <div className="flex-shrink-0">

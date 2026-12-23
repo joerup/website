@@ -1,1 +1,0 @@
-Based in San Francisco.

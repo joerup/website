@@ -1,10 +1,9 @@
-import Layout from 'src/components/layout-app';
+import Layout from 'src/components/layout';
 import Page from 'src/components/page';
 import Head from 'next/head';
-import { getAllAppIDs, getAppData, getSortedAppsData, getAppRelatedData } from '/lib/apps';
+import { getAllAppIDs, getAppData, getAppRelatedData } from '/lib/apps';
 
 export async function getStaticProps({ params }) {
-  const apps = await getSortedAppsData();
   const app = await getAppData(params.app);
   const promoCodesText = await getAppRelatedData(params.app, 'promocodes');
 
@@ -13,7 +12,6 @@ export async function getStaticProps({ params }) {
 
   return {
     props: {
-      apps,
       app,
       promoCodes,
     },
@@ -52,9 +50,9 @@ function parsePromoCodes(text) {
   return promoCodes;
 }
 
-export default function PromoCodes({ apps, app, promoCodes }) {
+export default function PromoCodes({ app, promoCodes }) {
   return (
-    <Layout apps={apps} app={app}>
+    <Layout app={app}>
       <Head>
         <title>Promo Codes | {app.name}</title>
       </Head>

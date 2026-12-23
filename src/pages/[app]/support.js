@@ -1,16 +1,14 @@
-import Layout from 'src/components/layout-app';
+import Layout from 'src/components/layout';
 import Page from 'src/components/page';
 import Head from 'next/head';
-import { getAllAppIDs, getAppData, getSortedAppsData } from '/lib/apps';
+import { getAllAppIDs, getAppData } from '/lib/apps';
 import emailjs from 'emailjs-com';
 
 export async function getStaticProps({ params }) {
-  const apps = await getSortedAppsData();
   const app = await getAppData(params.app);
 
   return {
     props: {
-      apps,
       app,
     },
   };
@@ -24,9 +22,9 @@ export async function getStaticPaths() {
   };
 }
 
-export default function Support({ apps, app }) {
+export default function Support({ app }) {
   return (
-    <Layout apps={apps} app={app}>
+    <Layout app={app}>
       <Head>
         <title>Support | {app.name}</title>
       </Head>

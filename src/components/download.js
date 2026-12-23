@@ -1,5 +1,3 @@
-import Image from 'next/image';
-
 const Download = ({ href }) => {
   return (
     <div className="flex justify-center md:justify-start">

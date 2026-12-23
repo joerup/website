@@ -1,6 +1,6 @@
-import Layout from 'src/components/layout-app';
+import Layout from 'src/components/layout';
 import Head from 'next/head';
-import { getAllAppIDs, getAppData, getSortedAppsData } from '/lib/apps';
+import { getAllAppIDs, getAppData } from '/lib/apps';
 
 import Landing_Planetaria from '/src/pages/landing/planetaria.js';
 import Landing_Omega from '/src/pages/landing/omega.js';
@@ -9,12 +9,10 @@ import Landing_Countdown from '/src/pages/landing/countdown.js';
 import Landing_RoomOfThoughts from '/src/pages/landing/roomofthoughts.js';
 
 export async function getStaticProps({ params }) {
-  const apps = await getSortedAppsData();
   const app = await getAppData(params.app);
 
   return {
     props: {
-      apps,
       app,
     },
   };
@@ -28,7 +26,10 @@ export async function getStaticPaths() {
   };
 }
 
-export default function Home({ apps, app }) {
+// the color at the top of each of these pages, so that the links blend in
+const tops = { omega: '#b4cbfb', planetaria: '#00000a', bitsandbobs: '#fff4e4', countdown: '#fbd5d7' };
+
+export default function Home({ app }) {
 
   const component = () => {
     switch (app.string) {
@@ -48,7 +49,7 @@ export default function Home({ apps, app }) {
   };
 
   return (
-    <Layout apps={apps} app={app} landing>
+    <Layout app={app} top={tops[app.string]}>
       <Head>
         <title>{app.name}</title>
       </Head>

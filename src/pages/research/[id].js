@@ -1,8 +1,7 @@
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import Layout from '../../components/layout-home';
+import Layout from '../../components/layout';
 import researchData from '../../../data/research.json';
-import { getSortedAppsData } from '../../../lib/apps';
 
 export async function getStaticPaths() {
   const paths = researchData.map((project) => ({
@@ -15,21 +14,16 @@ export async function getStaticPaths() {
 }
 
 export async function getStaticProps() {
-  const apps = getSortedAppsData();
-  return {
-    props: {
-      apps,
-    },
-  };
+  return { props: {} };
 }
 
-export default function ResearchProject({ apps }) {
+export default function ResearchProject() {
   const router = useRouter();
   const { id } = router.query;
   const project = researchData.find(p => p.id === id);
   if (!project) {
     return (
-      <Layout apps={apps}>
+      <Layout>
         <div className="container mx-auto px-4 py-16">
           <h1 className="text-2xl font-bold">Project not found</h1>
         </div>
@@ -37,11 +31,11 @@ export default function ResearchProject({ apps }) {
     );
   }
   return (
-    <Layout apps={apps}>
+    <Layout>
       <Head>
         <title>{`${project.title} | Joe Rupertus`}</title>
       </Head>
-      <div className="container mx-auto px-4 md:py-16 max-w-4xl md:pt-24">
+      <div className="container mx-auto px-4 pb-12 md:pb-16 max-w-4xl md:pt-8">
         {/* Title */}
         <h1 className="text-2xl md:text-4xl font-semibold mb-3 md:mb-4 text-gray-900 dark:text-white font-literata">
           {project.title}

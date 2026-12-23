@@ -1,5 +1,3 @@
-import React from 'react';
-
 export default function Landing_RoomOfThoughts({ link }) {
   return (
     <div className="min-h-screen w-screen bg-[#E5CFE5] overflow-x-hidden">

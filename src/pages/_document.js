@@ -1,7 +1,7 @@
 import { Html, Head, Main, NextScript } from 'next/document';
 
-// Runs before first paint so the saved (or system) theme never flashes.
-const themeScript = `(function(){try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}})()`;
+// Dark if the visitor's device is, set before first paint so it never flashes
+const themeScript = "if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark')";
 
 export default function Document() {
   return (

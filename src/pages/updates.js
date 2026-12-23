@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import Layout from '../components/layout-home';
+import Layout from '../components/layout';
 import { getSortedAppsData } from '/lib/apps';
 import VersionCard from '../components/versioncard';
 import { useState } from 'react';
@@ -54,14 +54,14 @@ export default function Updates({ apps }) {
   };
 
   return (
-    <Layout apps={apps}>
+    <Layout>
       <Head>
         <title>App Updates - Joe Rupertus</title>
       </Head>
 
-      <section className="px-4 md:py-16">
+      <section className="px-4 pb-12 md:pt-8 md:pb-16">
         <div className="container mx-auto max-w-3xl">
-          <h1 className="text-3xl lg:text-4xl font-literata font-bold text-gray-900 dark:text-white mb-8 md:mt-16">
+          <h1 className="text-3xl lg:text-4xl font-literata font-bold text-gray-900 dark:text-white mb-8">
             App Updates
           </h1>
 

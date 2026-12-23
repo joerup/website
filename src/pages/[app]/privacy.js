@@ -1,16 +1,14 @@
-import Layout from 'src/components/layout-app';
+import Layout from 'src/components/layout';
 import Page from 'src/components/page';
 import Head from 'next/head';
-import { getAllAppIDs, getAppData, getSortedAppsData, getAppRelatedData } from '/lib/apps';
+import { getAllAppIDs, getAppData, getAppRelatedData } from '/lib/apps';
 
 export async function getStaticProps({ params }) {
-  const apps = await getSortedAppsData();
   const app = await getAppData(params.app);
   const privacy = await getAppRelatedData(params.app, 'privacy');
 
   return {
     props: {
-      apps,
       app,
       privacy,
     },
@@ -25,9 +23,9 @@ export async function getStaticPaths() {
   };
 }
 
-export default function Privacy({ apps, app, privacy }) {
+export default function Privacy({ app, privacy }) {
   return (
-    <Layout apps={apps} app={app}>
+    <Layout app={app}>
       <Head>
         <title>Privacy Policy | {app.name}</title>
       </Head>

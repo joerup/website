@@ -25,6 +25,8 @@ const letters = {
   U: [66, line(0, 0, 0, 64), arc(33, 64, 33, 36, 180, 0), line(66, 64, 66, 0)],
   P: [60, ...bowl],
   T: [70, line(0, 0, 70, 0), line(35, 0, 35, 100)],
+  0: [80, arc(40, 50, 40, 50, 0, 360)],
+  4: [70, line(48, 0, 0, 66), line(0, 66, 70, 66), line(48, 0, 48, 100)],
   S: [60, arc(30, 26, 28, 26, -25, -270), arc(30, 76, 30, 24, -90, 155)],
 };
 
@@ -58,8 +60,14 @@ const lines = 168; // from one line to the next
 // The letters puff up one after another when the page opens. `after` is how many came before this line.
 const Letters = ({ of, after = 0 }) => of.letters.map((d, i) => (
   // a little see-through, so the sky shows
-  <path key={d} className="puffs" d={d} fill="#fff" opacity="0.75" style={{ animationDelay: `${0.25 + (after + i) * 0.09}s` }} />
+  <path key={i} className="puffs" d={d} fill="#fff" opacity="0.75" style={{ animationDelay: `${0.25 + (after + i) * 0.09}s` }} />
 ));
+
+// one line of anything else, as long as `letters` has what it needs
+export const CloudWord = ({ children, className = '' }) => {
+  const word = write(children);
+  return <svg viewBox={`-24 -24 ${word.width + 48} 152`} className={className} role="img" aria-label={children}><Letters of={word} /></svg>;
+};
 
 export default function CloudName() {
   return (

@@ -192,6 +192,16 @@ export const useDay = (town) => {
   return { onRun: () => clock.current.run(), onStop: () => clock.current.stop(), onReset: () => clock.current.reset() };
 };
 
+// Just the light, for a page without the town's clocks
+export const useLight = (page) => {
+  useEffect(() => {
+    const show = () => { turnStars(page.current, Date.now()); light(page.current, Date.now()); };
+    show();
+    const timer = setInterval(show, 20000);
+    return () => clearInterval(timer);
+  }, [page]);
+};
+
 // --- the sky itself, behind everything
 export default function Sky() {
   return (

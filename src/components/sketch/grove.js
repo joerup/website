@@ -38,7 +38,7 @@ const wide = desktop.map((row, n) => {
   return [...further(Math.min(...xs) - 106, -106, y), ...row, ...further(Math.max(...xs) + 104, 106, y)];
 });
 
-const Woods = ({ id, size, rows, className }) => (
+export const Woods = ({ id, size, rows, className }) => (
   <svg viewBox={`0 0 ${size}`} className={`dims w-full overflow-visible ${className}`} strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
     <defs>{shades.map((shade, n) => <Tree key={shade.leaf} id={`${id}-${n}`} shade={shade} />)}</defs>
     {rows.map((trees, n) => trees.map(([x, y, scale], i) => (
