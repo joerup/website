@@ -19,6 +19,7 @@ import Fireworks from './fireworks';
 import Flickering, { TheaterWebs } from './haunted';
 import Flag from './flag';
 import Fountain from './fountain';
+import useGlide, { useBeforeDrawing } from './glide';
 import SoftLight from './glow';
 import Ground from './ground';
 import Grove, { Treeline } from './grove';
@@ -462,7 +463,7 @@ const scroll = 0.54;
 const safari = '(font: -apple-system-body) and (-webkit-appearance: none)';
 const useParallax = (still) => {
   const town = useRef(null);
-  useEffect(() => {
+  useBeforeDrawing(() => {
     if (still || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const [name, far, trees, nearer, nearest, planes, birds] = ['.title', '.far', '.treeline', '.nearer', '.nearest', '.planes', '.flock'].map((part) => town.current.querySelector(part));
     const places = window.CSS?.supports?.(safari) ? [] : [...town.current.querySelectorAll('[data-near]')];
@@ -551,7 +552,8 @@ const useDecor = (town, always) => {
 // The opening only plays on a fresh visit. `seen` covers coming back from another page of the site; the script covers
 // the browser's back button loading the whole page again, and runs before anything is drawn.
 let seen = false;
-const cameBack = "if ((performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward') document.documentElement.classList.add('returned')";
+// It also gives the page roughly the color of the sky until the real one is drawn (see .told below).
+const cameBack = "var h=new Date().getHours();document.currentScript.parentNode.style.backgroundColor=h<6||h>17?'#1d2b59':'#55a6e0';if ((performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward') document.documentElement.classList.add('returned')";
 
 // at the very bottom, below the track, or on a phone below the list
 const Copyright = () => <p className={`copyright ${soft.className}`} suppressHydrationWarning>© {new Date().getFullYear()} Joseph Rupertus</p>;
@@ -574,6 +576,7 @@ export default function Town({ videos, holiday: guess, list = false }) {
   }, []);
   const town = useParallax(list);
   useDecor(town, list);
+  useGlide(town, list);
   // what the clock (day.js) has put on the page itself, which React would otherwise take off when `list` changes
   const kept = ['night', 'flying', 'told', 'warning'].filter((name) => town.current?.classList.contains(name)).join(' ');
   const calendar = useCalendar(guess);
@@ -582,11 +585,10 @@ export default function Town({ videos, holiday: guess, list = false }) {
   const [popup, setPopup] = useState(null);
   return (
     <SeasonProvider holiday={holiday}>
-    <main ref={town} data-season={holiday} className={`town font-literata ${list ? 'strip' : ''} ${returned ? 'returned' : ''} ${kept}`} style={groundStyle(holiday)}>
+    <main ref={town} data-season={holiday} className={`town font-literata ${list ? 'strip' : ''} ${returned ? 'returned' : ''} ${kept}`} style={groundStyle(holiday)} suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: cameBack }} />
       <PageInfo path={list ? '/portfolio' : '/'} />
       <Views at={list ? '/portfolio' : '/'} />
-      <div className="picture">
       <Sky />
       <NorthernLights />
       <FarSky />
@@ -627,9 +629,8 @@ export default function Town({ videos, holiday: guess, list = false }) {
         {/* on a phone there's no station, and the whole train stops in the middle */}
         <Place key="train" x={56.3} bottom={109.5} w={22} phone={{ x: 19.4, bottom: 100.5, w: 36 }} z={6} near={13}><Train lettering={chunky} show={setPopup} /></Place>
       </div>
-      </div>
       {/* everything that's in the buildings */}
-      <div className={`below ${list ? '' : 'md:hidden'}`}><List videos={videos} />{list && <LittleTrain lettering={chunky} />}</div>
+      <div className={`below ${list ? 'panel' : 'md:hidden'}`}><List videos={videos} /><LittleTrain lettering={chunky} /></div>
       <Copyright />
       <Popup item={popup} onClose={() => setPopup(null)} lettering={chunky} />
       <style jsx global>{`
@@ -639,7 +640,6 @@ export default function Town({ videos, holiday: guess, list = false }) {
            under it (down to --words, at their closest), the balloons (from --cluster), then the town (from --start). On a taller phone there's some
            sky left over (--slack): almost half goes around the name (--room), and the rest above and below the balloons */
         .town { --above: 14px; --name: min(88vw, 50vh); --name: min(88vw, 50svh); --words: calc(var(--above) + 136px + var(--name) * 0.32); --start: max(100vh - 56.25vw, var(--words) + 74px); --start: max(100svh - 56.25vw, var(--words) + 74px); --spread: clamp(16px, var(--start) - var(--words) - 92px, 84px); --slack: calc(var(--start) + 4vw - var(--words) - 86px - var(--spread)); --room: max(0px, var(--slack) * 0.48); --cluster: calc(var(--words) + (var(--slack) + var(--room)) * 0.5); --sky-height: calc(var(--start) + 56.25vw); }
-        .picture { display: contents; }
         .intro { position: relative; color: #2c5a86; transition: color 0.4s; padding-top: calc(64px + var(--above) + var(--room) * 0.62); height: var(--start); }
         /* the color of the clouds */
         .under-name { margin-top: calc(16px + var(--room) * 0.38); font-weight: 600; letter-spacing: 0.02em; line-height: 1.3; font-variation-settings: 'SOFT' 100, 'WONK' 1; color: rgba(255, 255, 255, 0.92); transition: color 0.4s; }
@@ -733,6 +733,11 @@ export default function Town({ videos, holiday: guess, list = false }) {
           .flag-still { display: inline; }
           .flag-waving { display: none; }
         }
+        /* until the page knows what time it is (.told, day.js) nothing fades, and on a wide screen nothing is shown, so that it's never day for a moment at night.
+           Without scripts it's shown anyway, after a while. */
+        .town:not(.told), .town:not(.told) *, .town:not(.told) *::before { transition: none !important; }
+        @media (min-width: 768px) { .town:not(.told) > * { animation: untold 2.5s steps(1) backwards; } }
+        @keyframes untold { from { visibility: hidden; } }
         @media (min-width: 768px) {
           /* the 14px are room for the copyright, and the name is that much higher to match */
           .town { min-height: calc(154vh + 14px); display: flex; flex-direction: column; align-items: center; }
@@ -767,8 +772,7 @@ export default function Town({ videos, holiday: guess, list = false }) {
         /* the Glance page is what's at the top of the town, held still, with the list scrolling over it instead of the buildings coming up.
            Everything in the sky is a little lower, and the name and the line under it higher, just below where the sun and moon pass. */
         @media (min-width: 768px) {
-          .strip { --name-top: max(82px, 13.5vh); display: block; min-height: 100vh; }
-          .strip .picture { display: block; height: calc(var(--name-top) + 5vmin + 70px + 4vh); }
+          .strip { --name-top: max(82px, 13.5vh); display: block; min-height: 100vh; padding-top: calc(var(--name-top) + 5vmin + 70px + 4vh); }
           .strip .explore { display: none; }
           .strip .scene { position: absolute; top: 0; opacity: 0; }
           .strip .title { transform: none; }
@@ -795,13 +799,14 @@ export default function Town({ videos, holiday: guess, list = false }) {
           /* where there's no room for the balloons beside the list, they're beside the name and scroll away with it */
           @media (max-width: 1339.98px) { .strip .balloon { position: absolute; top: calc(var(--top) - 4vh); transform: none; } }
           /* the list is on a see-through panel */
-          .strip .below { padding: 0 max(20px, 50% - 316px) 190px; background: none; }
-          .strip .below::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: 34px; left: max(0px, 50% - 352px); right: max(0px, 50% - 352px); border-radius: 28px; background: rgba(255, 255, 255, 0.64); transition: background 0.4s; }
-          .strip.night .below::before { background: rgba(15, 21, 50, 0.7); }
-          .strip .below [class*='text-neutral-600'] { color: #3d4a57; }
-          .strip.night .below [class*='text-neutral-600'] { color: #bcc5e2; }
-          .strip .below [class*='border-neutral-400'] { border-color: rgba(23, 40, 60, 0.3); }
-          .strip.night .below [class*='border-neutral-400'] { border-color: rgba(214, 222, 250, 0.3); }
+          .below.leaving { position: absolute; left: 0; right: 0; pointer-events: none; }
+          .below.panel { padding: 0 max(20px, 50% - 316px) 190px; background: none; }
+          .below.panel::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: 34px; left: max(0px, 50% - 352px); right: max(0px, 50% - 352px); border-radius: 28px; background: rgba(255, 255, 255, 0.64); transition: background 0.4s; }
+          .night .below.panel::before { background: rgba(15, 21, 50, 0.7); }
+          .below.panel [class*='text-neutral-600'] { color: #3d4a57; }
+          .night .below.panel [class*='text-neutral-600'] { color: #bcc5e2; }
+          .below.panel [class*='border-neutral-400'] { border-color: rgba(23, 40, 60, 0.3); }
+          .night .below.panel [class*='border-neutral-400'] { border-color: rgba(214, 222, 250, 0.3); }
           .strip .copyright { bottom: 12px; color: #2b3d52; }
           .strip.night .copyright { color: #bcc5e2; }
         }

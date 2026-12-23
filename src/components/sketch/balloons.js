@@ -61,7 +61,7 @@ export default function Balloons() {
             aria-label={name}
             data-rise={rise}
             className="balloon"
-            style={{ '--x': `${x}%`, '--top': `${top}vh`, '--rise': `${rise}vh`, '--size': size, '--mx': `${mx}%`, '--my': my, '--bob': `${5 + ((i * 3) % 4) * 0.7}s`, '--late': `${-i * 1.7}s`, '--glide': `balloon-${name.toLowerCase()}` }}
+            style={{ '--x': `${x}%`, '--top': `${top}vh`, '--rise': `${rise}vh`, '--size': size, '--mx': `${mx}%`, '--my': my, '--bob': `${5 + ((i * 3) % 4) * 0.7}s`, '--late': `${-i * 1.7}s` }}
           >
             <span className="launch"><span className="bob"><span className="lift"><Balloon name={name} icon={icon} colors={colors} /></span></span></span>
           </a>

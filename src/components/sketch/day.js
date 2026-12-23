@@ -198,7 +198,9 @@ export const useDay = (town, holiday) => {
       },
     };
     tick();
+    root.offsetWidth; // eslint-disable-line no-unused-expressions -- so that the light is already right when things start to fade
     root.classList.add('told');
+    root.style.backgroundColor = '';
     return () => { clearTimeout(timer); cancelAnimationFrame(frame); };
   }, [town]);
   // the ground changes with the season
