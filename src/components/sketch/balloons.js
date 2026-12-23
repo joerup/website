@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { links } from '../links';
 import SoftLight from './glow';
 
@@ -47,7 +48,26 @@ const Balloon = ({ name, icon, colors: [outer, stripe, center, mark] }) => (
   </svg>
 );
 
+// The email balloon copies the address instead of opening a mail app. It's still a link, for opening it in the usual other ways, and for when copying isn't possible.
+const useCopied = () => {
+  const [copied, setCopied] = useState(0);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !navigator.clipboard) return;
+    e.preventDefault();
+    const { href } = e.currentTarget;
+    navigator.clipboard.writeText(href.replace('mailto:', '')).then(() => {
+      setCopied((n) => n + 1);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(0), 2000);
+    }, () => { window.location.href = href; });
+  };
+  return [copied, copy];
+};
+
 export default function Balloons() {
+  const [copied, copy] = useCopied();
   return (
     <nav aria-label="Contact">
       {links.map(([name, href, icon], i) => {
@@ -58,16 +78,23 @@ export default function Balloons() {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={name}
+            aria-label={name === 'Email' ? 'Copy my email address' : name}
+            onClick={name === 'Email' ? copy : undefined}
             data-rise={rise}
             className="balloon"
             style={{ '--x': `${x}%`, '--top': `${top}vh`, '--rise': `${rise}vh`, '--size': size, '--mx': `${mx}%`, '--my': my, '--bob': `${5 + ((i * 3) % 4) * 0.7}s`, '--late': `${-i * 1.7}s` }}
           >
             <span className="launch"><span className="bob"><span className="lift"><Balloon name={name} icon={icon} colors={colors} /></span></span></span>
+            {name === 'Email' && copied > 0 && <span key={copied} className="copied font-literata" aria-hidden="true">Email copied!</span>}
           </a>
         );
       })}
+      <span role="status" className="sr-only">{copied > 0 && 'Email copied'}</span>
       <style jsx global>{`
+        .copied { position: absolute; bottom: calc(100% + 10px); left: 0; padding: 3px 12px; border: 2px solid ${ink}; border-radius: 16px; background: #fff8e3; color: ${ink}; font-size: 14px; font-weight: 600; line-height: 22px; white-space: nowrap; pointer-events: none; animation: copied 2s both; }
+        .balloon:has(.copied) { z-index: 1; }
+        @keyframes copied { 0% { opacity: 0; translate: 0 6px; } 10%, 85% { opacity: 1; translate: 0 0; } 100% { opacity: 0; } }
+        @media (min-width: 768px) { .copied { left: 50%; transform: translateX(-50%); } }
         .balloon { position: absolute; left: var(--mx); --wide: min(57px, 15.2vw); top: calc(var(--cluster) + var(--my) * var(--spread)); width: calc(var(--wide) * var(--size)); margin-left: calc(var(--wide) * var(--size) / -2); will-change: transform; }
         .launch, .bob, .lift { display: block; }
         .bob { transform-origin: 50% 40%; animation: bob var(--bob) ease-in-out var(--late) infinite alternate; }

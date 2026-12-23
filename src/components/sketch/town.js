@@ -177,7 +177,7 @@ function Theater({ videos }) {
           <iframe
             key={video.id}
             className="absolute inset-0 w-full h-full"
-            src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1&rel=0`}
+            src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1&rel=0&controls=0`}
             title={video.title}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
@@ -800,7 +800,9 @@ export default function Town({ videos, holiday: guess, list = false }) {
           @media (max-width: 1339.98px) { .strip .balloon { position: absolute; top: calc(var(--top) - 4vh); transform: none; } }
           /* the list is on a see-through panel */
           .below.leaving { position: absolute; left: 0; right: 0; pointer-events: none; }
-          .below.panel { padding: 0 max(20px, 50% - 316px) 190px; background: none; }
+          .below.panel { padding: 0 max(20px, 50% - 316px) 190px; background: none; pointer-events: none; }
+          /* only what's in it can be pressed, since the balloons are behind the empty space on either side */
+          .below.panel:not(.leaving) > * { pointer-events: auto; }
           .below.panel::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: 34px; left: max(0px, 50% - 352px); right: max(0px, 50% - 352px); border-radius: 28px; background: rgba(255, 255, 255, 0.64); transition: background 0.4s; }
           .night .below.panel::before { background: rgba(15, 21, 50, 0.7); }
           .below.panel [class*='text-neutral-600'] { color: #3d4a57; }
