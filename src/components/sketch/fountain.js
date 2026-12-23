@@ -1,7 +1,7 @@
 import Bush from './bush';
 import ChristmasTree from './christmas-tree';
 import SoftLight from './glow';
-import Pumpkins from './pumpkins';
+import { Ooze, Pool } from './goo';
 import { useSeason } from './seasons';
 import SnowCap from './snow-cap';
 
@@ -31,7 +31,11 @@ const Layer = ({ className, children }) => (
   <svg viewBox="0 0 200 172" className={`block w-full overflow-visible ${className}`} stroke={ink} strokeWidth="4.500" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{children}</svg>
 );
 
-const names = { full: 'Fountain', frozen: 'Fountain, frozen over', cobwebs: 'Fountain, dry and full of cobwebs', tree: 'Christmas tree' };
+// the bushes in front: [x, y, size]. The tree's are out to the sides, clear of its branches
+const around = [[-14, 161, 0.95], [214, 161, 0.95], [36, 183, 0.78], [164, 183, 0.78], [100, 189, 0.62]];
+const aroundTree = [[-18, 160, 0.95], [218, 160, 0.95], [22, 183, 0.72], [178, 183, 0.72]];
+
+const names = { full: 'Fountain', frozen: 'Fountain, frozen over', cobwebs: 'Fountain, full of cobwebs, and of green goo at night', tree: 'Christmas tree' };
 
 // In winter it's frozen: still water, and icicles all around the top bowl
 const icicles = [[54, 78, 12], [63, 84, 17], [73, 87, 11], [84, 88, 16], [116, 88, 13], [127, 87, 18], [137, 84, 11], [146, 78, 15]];
@@ -113,6 +117,7 @@ export default function Fountain() {
           {lamps.map(([x, y]) => <ellipse key={x} cx={x} cy={y} rx="4" ry="1.700" fill="#fffbe6" />)}
         </g>
       </Layer>}
+      {fountain === 'cobwebs' && <Layer className="glow absolute inset-0"><Pool /></Layer>}
       <Layer className="fountain-lit absolute inset-0">
         {/* stem and top bowl */}
         <path d="M86 122 Q94 100 87 82 H113 Q106 100 114 122 Q100 127 86 122Z" fill="#ddd3bd" />
@@ -124,6 +129,7 @@ export default function Fountain() {
       </Layer>
       {frozen && <Layer className="water-lit absolute inset-0"><Ice /></Layer>}
       {fountain === 'cobwebs' && <Layer className="fountain-lit absolute inset-0"><Cobwebs /></Layer>}
+      {fountain === 'cobwebs' && <Layer className="glow absolute inset-0"><Ooze /></Layer>}
       {snow === 'deep' && <Layer className="fountain-lit absolute inset-0"><SnowCap on={[[95, 37], [105, 37]]} deep={5} line={2.5} /><path d="M10 124 Q18 137 46 141 Q40 134 28 130 Q18 127 10 124Z M190 124 Q182 137 154 141 Q160 134 172 130 Q182 127 190 124Z M84 143 Q100 147 118 143 Q108 140 100 141 Q92 140 84 143Z" fill="var(--snowfall, #fbfdff)" strokeWidth="2.500" /></Layer>}
       {/* the falling water stays bright, lit from below */}
       {full && <Layer className="water-lit absolute inset-0">
@@ -140,9 +146,8 @@ export default function Fountain() {
       )}
       <Layer className="dims absolute inset-0">
         {/* in front */}
-        {[[-14, 161, 0.95], [214, 161, 0.95], [36, 183, 0.78], [164, 183, 0.78], [100, 189, 0.62]].map(([x, y, size]) => <Bush key={x} x={x} y={y} size={size} />)}
+        {(fountain === 'tree' ? aroundTree : around).map(([x, y, size]) => <Bush key={x} x={x} y={y} size={size} />)}
       </Layer>
-      <Pumpkins box="0 0 200 172" at={[[-46, 171, 0.7], [247, 172, 0.78], [-74, 178, 0.5]]} />
       <style jsx global>{`
         .fountain-lit { filter: var(--dim-sign, none); }
         .water-lit { filter: var(--dim-less, none); }

@@ -39,6 +39,8 @@ const Crown = ({ of, leaf, ink }) => (
   </>
 );
 const flowering = [[-40, -170], [-18, -196], [12, -186], [38, -174], [58, -152], [-60, -146], [-28, -150], [2, -158], [28, -146], [-38, -118], [-10, -124], [18, -118], [42, -122]];
+// in early spring, small tufts of new leaves on half of the branches
+const firstLeaves = tips.filter((_, i) => i % 2).flatMap(([x, y], i) => [[-9, 3, 7], [8, 2, 8], [i % 3 - 1, -7, 8]].map(([across, up, r]) => [x + across, y + up, r + (i % 2) * 1.5]));
 const lastLeaves = tips.filter((_, i) => i % 3 !== 1).map(([x, y], i) => [x, y, 15 + ((i * 7) % 4) * 3]);
 
 // one tree, standing on 0, 0, to be reused along its row
@@ -57,7 +59,8 @@ const Tree = ({ id, shade: { haze, trunk, ink }, trees: { kind, blossoms, few, b
         </>
       ) : <Bare trunk={trunk} ink={ink} />}
       {kind === 'snowy' && <path d={laden} fill="none" stroke="var(--snowfall, #fbfdff)" strokeOpacity={1 - haze} strokeWidth="5.500" />}
-      {kind === 'budding' && tips.map(([x, y], i) => <circle key={`${x} ${y}`} cx={x} cy={y} r="6" fill={hazy(buds[i % 3 ? 0 : 1])} stroke={ink} strokeWidth="2.500" />)}
+      {kind === 'leafing' && <Crown of={firstLeaves} leaf={hazy(leaf)} ink={ink} />}
+      {buds && tips.filter((_, i) => (kind === 'leafing' ? i % 4 === 0 : i % 5 < 2)).map(([x, y], i) => <circle key={`${x} ${y}`} cx={x} cy={y} r="4.500" fill={hazy(buds[i % 3 ? 0 : 1])} stroke={ink} strokeWidth="2.500" />)}
       {kind === 'sparse' && <Crown of={lastLeaves} leaf={hazy(leaf)} ink={ink} />}
     </g>
   );

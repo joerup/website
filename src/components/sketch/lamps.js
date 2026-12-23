@@ -1,4 +1,6 @@
 import SoftLight from './glow';
+import { useSeason } from './seasons';
+import { Wreath } from './wreaths';
 
 // Street lamps: one at each front corner of the library, and one on each side where the paths lead off.
 // All of them stand on the grass, clear of the paths (cobbles.js). [x, y, size] of each foot, in the scene's own units: 1200 x 675
@@ -6,6 +8,7 @@ const lamps = [[423, 567, 1], [777, 567, 1], [2, 597, 1.12], [1198, 597, 1.12]];
 const ink = '#352a45';
 
 const Lamps = ({ id, size, at }) => {
+  const { festive } = useSeason();
   const layer = (lit, children) => (
     <svg viewBox={`0 0 ${size}`} className={`w-full overflow-visible ${lit ? 'absolute inset-0' : 'dims'}`} stroke={ink} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
       {children}
@@ -31,6 +34,7 @@ const Lamps = ({ id, size, at }) => {
               <g className="glow" fill={`url(#${id})`} stroke="none"><circle cy="-123" r="80" /><ellipse cy="2" rx="100" ry="22" /></g>
               <path className="lantern" d="M-8 -110 L-13 -137 H13 L8 -110Z" />
               <path d="M-3 -110 L-4.500 -137 M3 -110 L4.500 -137" strokeWidth="2" />
+              {festive && <g className="signlit"><Wreath at={[0, -84]} size={0.82} ink={ink} /></g>}
             </>,
           )}
         </>

@@ -21,8 +21,8 @@ function Show({ colors }) {
     const launch = (now, at = {}) => {
       const { width, height } = el;
       const wide = window.innerWidth >= 768;
-      // on a phone the open sky is taller than the screen, and the name is at the top of it
-      const y = height * (wide ? between(0.07, 0.36) : between(0.07, 0.62));
+      // the part of the sky on screen, which moves up as you scroll. On a phone the open sky is taller than the screen, and the name is at the top of it
+      const y = wide ? height * between(0.07, 0.36) - el.getBoundingClientRect().top : height * between(0.07, 0.62);
       const reach = Math.min(width, window.innerHeight) * between(wide ? 0.11 : 0.17, wide ? 0.2 : 0.27);
       const count = Math.round(between(26, 40));
       const color = colors[Math.floor(Math.random() * colors.length)];
@@ -99,18 +99,19 @@ function Show({ colors }) {
     resized.observe(el);
     return () => { town.removeEventListener('click', press); cancelAnimationFrame(frame); clearInterval(timer); resized.disconnect(); };
   }, [colors]);
-  return (
-    <>
-      <canvas ref={canvas} className="fireworks" aria-hidden="true" />
-      <style jsx global>{`
-        .fireworks { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--start) + 10vw); pointer-events: none; }
-        @media (min-width: 768px) { .fireworks { position: fixed; height: 100%; } }
-      `}</style>
-    </>
-  );
+  return <canvas ref={canvas} className="fireworks block w-full h-full" aria-hidden="true" />;
 }
 
+// The space for them is always there, since the town moves it with the stars and moon as you scroll, like the northern lights
 export default function Fireworks() {
   const { fireworks } = useSeason();
-  return fireworks ? <Show colors={fireworks} /> : null;
+  return (
+    <div className="fireworks-sky">
+      {fireworks && <Show colors={fireworks} />}
+      <style jsx global>{`
+        .fireworks-sky { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--start) + 10vw); pointer-events: none; }
+        @media (min-width: 768px) { .fireworks-sky { --low: 0; position: fixed; height: 100%; transform: translateY(calc((var(--low) - 1) * 19vh)); will-change: transform; } }
+      `}</style>
+    </div>
+  );
 }

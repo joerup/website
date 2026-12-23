@@ -12,7 +12,7 @@ const Pin = ({ x, y, color }) => <circle cx={x} cy={y} r="13" fill={color} strok
 
 export default function Board({ show, lettering }) {
   return (
-    <button type="button" className="board block w-full" aria-label="About me" aria-haspopup="dialog" onClick={() => show({ kind: 'about', name: 'About me' })}>
+    <button type="button" className="board block w-full" aria-label="About" aria-haspopup="dialog" onClick={() => show({ kind: 'about', name: 'About' })}>
       <svg viewBox="0 0 170 150" className="block w-full overflow-visible" strokeLinejoin="round" strokeLinecap="round" stroke={ink} strokeWidth="3.500" aria-hidden="true">
         <ellipse className="shadow-day" cx="88" cy="146" rx="78" ry="6" fill="var(--shadow)" opacity="0.3" stroke="none" />
         <g className="board-lit">
@@ -22,7 +22,7 @@ export default function Board({ show, lettering }) {
             <path d="M25 112 H775 V675 H25Z" fill="#dcb27c" strokeWidth="11" />
             <path d="M400 18 L781 90 H19Z" fill="#99602f" />
             <path d="M400 2 L805 74 L796 92 L400 26 L4 92 L-5 74Z" fill="#cf9354" strokeWidth="11" />
-            <text x="402" y="83" textAnchor="middle" fontSize="50" letterSpacing="3" fill="#fff3cf" stroke={ink} strokeWidth="13" paintOrder="stroke" style={lettering}>ABOUT ME</text>
+            <text x="402" y="83" textAnchor="middle" fontSize="50" letterSpacing="3" fill="#fff3cf" stroke={ink} strokeWidth="13" paintOrder="stroke" style={lettering}>ABOUT</text>
             <g strokeWidth="9">
               <g transform="rotate(-2.5 163 255)">
                 <path d="M48 140 H278 V370 H48Z" fill="#fff" />

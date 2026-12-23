@@ -1,7 +1,7 @@
 import { onPath } from './cobbles';
 import { useSeason } from './seasons';
 
-// What's on the grass: snow in winter, then the last patches of it and some clovers for St. Patrick's Day. Under the paths, so nothing covers them.
+// What's on the grass: snow in winter, the last patches of it for Valentine's Day, then clovers for St. Patrick's Day, and as many fallen leaves in the fall. Under the paths, so nothing covers them.
 const random = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 // Scattered evenly over an area: one somewhere in each square of a grid, except a few. [x, y, a number of its own from 0 to 1]
 const scatter = ([left, right, top, bottom], [stepX, stepY], seed, share) => {
@@ -20,6 +20,7 @@ const places = { desktop: [wide([88, 44], 1, 0.5, 13), wide([210, 62], 900, 0.75
 
 // small and plain, with no outlines, so that they're only noticed up close
 const Clover = () => [0, 120, 240].map((a) => <path key={a} transform={`scale(1 0.82) rotate(${a})`} d="M0 0 C-7 -3 -6 -9 -3 -9 C-1 -9 0 -8 0 -7 C0 -8 1 -9 3 -9 C6 -9 7 -3 0 0Z" fill="#6fae66" />);
+const Leaf = ({ fill }) => <><path d="M-7 1.500 C-5 -4 2 -5.500 8 -2 C5 3 -2 5 -7 1.500Z" fill={fill} /><path d="M-10 3 L3 -1" fill="none" stroke="#8a7440" strokeOpacity="0.55" strokeWidth="1" /></>;
 // a patch of old snow, not quite melted
 const patch = `M${Array.from({ length: 48 }, (_, i) => {
   const a = (i / 48) * Math.PI * 2;
@@ -28,14 +29,15 @@ const patch = `M${Array.from({ length: 48 }, (_, i) => {
 }).join('L')}Z`;
 
 const Scattered = ({ size, className, places: [small, big] }) => {
-  const { clovers, snow } = useSeason();
-  if (!clovers && !snow) return null;
+  const { clovers, fallen, snow } = useSeason();
+  if (!clovers && !fallen && !snow) return null;
   const put = ([x, y, own], scale, turn = 0) => `translate(${x} ${y}) rotate(${(turn * (own * 2 - 1)).toFixed(0)}) scale(${(own > 0.5 ? scale : -scale).toFixed(2)} ${scale.toFixed(2)})`;
   return (
     <svg viewBox={`0 0 ${size}`} className={`${snow === 'deep' ? '' : 'dims'} w-full overflow-visible ${className}`} strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
       {snow === 'patches' && big.map((at) => <g key={at.join(' ')} transform={put(at, 0.7 + at[2] * 0.75)}><path d={patch} transform="translate(0 2.500)" fill="#7f9c72" opacity="0.55" /><path d={patch} fill="var(--snowfall, #fbfdff)" /></g>)}
       {snow === 'deep' && big.map((at) => <path key={at.join(' ')} transform={put(at, 0.8 + at[2] * 0.6)} d="M-46 3 Q-14 -9 18 0 Q34 4 48 1" fill="none" stroke="var(--drift, #c4d6e8)" strokeWidth="3.500" />)}
       {clovers && small.map((at) => <g key={at.join(' ')} transform={put(at, 0.8 + (((at[2] * 7) % 1) * 0.35), 8)}><Clover /></g>)}
+      {fallen && small.map((at, i) => <g key={at.join(' ')} transform={put(at, 0.8 + (((at[2] * 7) % 1) * 0.35), 40)}><Leaf fill={fallen[i % fallen.length]} /></g>)}
     </svg>
   );
 };

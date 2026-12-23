@@ -5,9 +5,10 @@ import Sky, { useLight } from './day';
 import { chunky, soft } from './fonts';
 import { Woods } from './grove';
 import Mountains from './mountains';
+import NorthernLights from './northern-lights';
 import { upcoming } from './objects';
 import { groundStyle, SeasonProvider } from './seasons';
-import SkyLife from './sky-life';
+import SkyLife, { FarSky } from './sky-life';
 import { Cars, Track } from './train';
 import whistle from './whistle';
 
@@ -38,6 +39,8 @@ export default function Lost({ holiday: guess }) {
     <SeasonProvider holiday={holiday}>
     <main ref={page} data-season={holiday} className={`town lost ${soft.className}`} style={groundStyle(holiday)}>
       <Sky />
+      <NorthernLights />
+      <FarSky />
       <SkyLife />
       <div className="lost-scene">
         <Mountains />
@@ -79,6 +82,7 @@ export default function Lost({ holiday: guess }) {
         .lost-button { margin-top: 18px; padding: 9px 22px; border: 3px solid ${ink}; border-radius: 10px; background: #ffd25e; color: ${ink}; font-weight: 700; }
         .lost-button:hover { background: #ffe08c; }
         .lost-button:focus-visible, .lost-train:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+        .lost > .northern-lights, .lost .among-stars { --low: 1; }
         .night .lost-words { color: rgba(205, 212, 240, 0.95); }
         /* the rest is the same as in the town (town.js and clock.js) */
         .night .puffs { fill: #aeb7da; opacity: 0.92; }

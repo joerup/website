@@ -60,6 +60,9 @@ function easter(year) {
 // The fourth Thursday of November.
 const thanksgiving = (year) => new Date(year, 10, 22 + ((11 - new Date(year, 10, 1).getDay()) % 7));
 
+// The last Monday of May.
+const memorialDay = (year) => new Date(year, 4, 31 - ((new Date(year, 4, 31).getDay() + 6) % 7));
+
 // The first Monday of September.
 const laborDay = (year) => new Date(year, 8, 1 + ((8 - new Date(year, 8, 1).getDay()) % 7));
 
@@ -68,7 +71,7 @@ const dates = [
   [on(2, 14), "Valentine's Day"],
   [on(3, 17), "St. Patrick's Day"],
   [easter, 'Easter'],
-  [on(6, 21), 'summer'],
+  [memorialDay, 'Memorial Day'],
   [on(7, 4), 'the Fourth of July'],
   [laborDay, 'Labor Day'],
   [on(10, 31), 'Halloween'],

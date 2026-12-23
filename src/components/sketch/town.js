@@ -4,15 +4,19 @@ import { useEffect, useRef, useState } from 'react';
 import Clock from './clock';
 import DateDisplay from './date-display';
 import StringLights from './string-lights';
+import { Garland, Wreath } from './wreaths';
 import { festive } from './christmas-tree';
 import CloudName from './cloud-name';
 import Balloons from './balloons';
 import Board from './board';
+import Bunting from './bunting';
 import Bush from './bush';
 import Cobbles from './cobbles';
 import Sky, { useDay } from './day';
 import { chunky, soft } from './fonts';
+import Fanlight from './fanlight';
 import Fireworks from './fireworks';
+import Flickering, { TheaterWebs } from './haunted';
 import Flag from './flag';
 import Fountain from './fountain';
 import SoftLight from './glow';
@@ -20,6 +24,7 @@ import Ground from './ground';
 import Grove from './grove';
 import StreetLamps from './lamps';
 import Mountains from './mountains';
+import NorthernLights from './northern-lights';
 import Planes from './planes';
 import Marquee from './marquee';
 import PageInfo from '../page-info';
@@ -27,7 +32,7 @@ import Popup, { AboutGround, opens } from './popup';
 import Pumpkins from './pumpkins';
 import useCalendar from './season-calendar';
 import { groundStyle, SeasonProvider, useSeason } from './seasons';
-import SkyLife from './sky-life';
+import SkyLife, { FarSky } from './sky-life';
 import Train from './train';
 import { Calculator, Calendar, CookieTin, Corner, SolarSystem, useCurl } from './town-objects';
 
@@ -75,6 +80,7 @@ const [t, h, e, a, r] = [
 ];
 const neon = [t, h, e, a, t, e, r];
 function Theater({ videos }) {
+  const { haunted } = useSeason();
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [turned, setTurned] = useState(false);
@@ -88,7 +94,7 @@ function Theater({ videos }) {
     [1, videos.length - 1].forEach((by) => { new Image().src = `https://i.ytimg.com/vi/${videos[(index + by) % videos.length].id}/mqdefault.jpg`; });
   }, [index, videos]);
   const arrow = (label, by, d) => (
-    <button onClick={() => turn(by)} aria-label={label} className="w-[8.2cqw] h-[8.2cqw] rounded-full border-[0.8cqw] border-[#3d1420] bg-[#ffd25e] text-[#3d1420] flex items-center justify-center active:translate-y-px">
+    <button onClick={() => turn(by)} aria-label={label} className="signlit w-[8.2cqw] h-[8.2cqw] rounded-full border-[0.8cqw] border-[#3d1420] bg-[#ffd25e] text-[#3d1420] flex items-center justify-center active:translate-y-px">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" className="w-[60%]" aria-hidden="true"><path d={d} /></svg>
     </button>
   );
@@ -112,9 +118,10 @@ function Theater({ videos }) {
         <Glow id="tower-light" at={[270, 10, 130, 140]} strength={0.3} />
         <g stroke={ink} strokeWidth="5">
           <path d="M214 68 V2 M228 68 V-20 M326 68 V2 M312 68 V-20" stroke="#ffd25e" strokeWidth="5" />
-          <path d="M252 72 V-43 C254 -59 286 -59 288 -43 V72Z" fill="#ffd25e" />
-          <path d="M263 72 V-39 C264 -47 276 -47 277 -39 V72Z" fill="#5a1626" strokeWidth="4" />
+          <path d="M252 126 V-43 C254 -59 286 -59 288 -43 V126Z" fill="#ffd25e" />
+          <path d="M263 126 V-39 C264 -47 276 -47 277 -39 V126Z" fill="#5a1626" strokeWidth="4" />
         </g>
+        {haunted && <TheaterWebs ink={ink} />}
         {/* freestanding neon letters: a glow, a dark backing, the tube, then its bright core.
             Unlit by day; useDay puts the `night` class on .town after sunset, which switches them on */}
         <filter id="neon-glow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="6" /></filter>
@@ -199,7 +206,7 @@ function Theater({ videos }) {
           <Bush x={109} y={412} />
           <Bush x={431} y={412} />
         </Drawing>
-        <Pumpkins box={`26 0 ${T.join(' ')}`} at={[[156, 417, 0.85], [386, 416, 0.72], [476, 418, 0.8]]} />
+        <Pumpkins box={`26 0 ${T.join(' ')}`} at={[[156, 417, 0.85], [386, 416, 0.72, 'plain'], [476, 418, 0.8]]} />
       </div>
     </>
   );
@@ -242,20 +249,25 @@ function Paper({ id, title, note, lines, size, crop, show }) {
 }
 function Library({ time, show }) {
   const ink = '#352a45';
+  const { flag, bunting, festive: merry, pumpkins } = useSeason();
+  const american = flag === 'american';
   return (
     <>
       <Drawing size={L}>
         <ellipse className="shadow-day" cx="200" cy="404" rx="215" ry="17" fill="var(--shadow)" opacity="0.28" />
         <g stroke={ink} strokeWidth="5">
-          {/* the flag, on top of the clock's arch */}
-          <g transform="translate(200 -39) scale(0.75) translate(-200 0)">
-            <Flag />
-            <path d="M200 6 V-38" />
-          </g>
           {/* a wide copper roof, curved at both ends */}
           <path d="M20 112 A76 70 0 0 1 96 42 H304 A76 70 0 0 1 380 112Z" fill="#5fb0a5" />
           <path d="M46 108 A50 66 0 0 1 96 42 M73 108 A23 66 0 0 1 96 42 M354 108 A50 66 0 0 0 304 42 M327 108 A23 66 0 0 0 304 42" fill="none" stroke="#468f86" strokeWidth="3.500" />
           <path d="M84 33 H316 V44 H84Z" fill="#7cc4b8" />
+        </g>
+      </Drawing>
+      {/* the flag, on top of the clock's arch. The stars and stripes fly a little higher, and are lit at night */}
+      <Drawing size={L} light={american ? 'flaglit' : 'dims'} over>
+        {american && <Glow id="flag-glow" at={[219, -62, 62, 52]} strength={0.42} />}
+        <g transform="translate(200 -39) scale(0.75) translate(-200 0)" stroke={ink} strokeWidth="5">
+          <g transform={american ? 'translate(0 -5.500)' : undefined}><Flag /></g>
+          <path d={`M200 6 V${american ? -43.5 : -38}`} />
         </g>
       </Drawing>
       <Drawing size={L} lit over>
@@ -264,10 +276,11 @@ function Library({ time, show }) {
           <path d="M34 160 H366 V372 H34Z" fill="#cdb68c" />
           {bays.map((x) => <path key={x} d={`M${x - 48} 358 V194 Q${x - 48} 172 ${x} 172 Q${x + 48} 172 ${x + 48} 194 V358Z`} fill="#ffdf8f" />)}
         </g>
-        {/* shelves of books behind the papers */}
-        {bays.map((x) => ['#c8503f', '#3f7fb0', '#5a9a5c', '#8a5aa8', '#d99a3a', '#c8503f', '#3f7fb0'].map((c, i) => (
-          <rect key={`${x}${i}`} x={x - 36.4 + i * 10.6} y={184 + ((i * 5) % 9)} width="9" height={22 - ((i * 5) % 9)} fill={c} stroke={ink} strokeWidth="1.500" />
-        )))}
+        {/* above the papers, with banners for Easter and the Fourth of July, or a wreath */}
+        {bays.map((x) => <Fanlight key={x} at={[x, 213]} ink={ink} />)}
+        {bunting && bays.map((x, i) => <Bunting key={x} at={[x, 175]} ink={ink} colors={bunting[i % bunting.length]} />)}
+        {merry && bays.map((x) => <Wreath key={x} at={[x, 196]} ink={ink} />)}
+        {pumpkins === 'plain' && <Wreath at={[bays[1], 196]} of="leaves" ink={ink} />}
       </Drawing>
       {/* the front, floodlit at night (the copper roof behind it isn't) */}
       <Drawing size={L} light="floodlit" over>
@@ -291,8 +304,9 @@ function Library({ time, show }) {
         {/* lit from below, brightest at the foot of each column */}
         <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#ffe08a" stopOpacity="0.5" /><stop offset="0.45" stopColor="#ffe08a" stopOpacity="0.17" /><stop offset="1" stopColor="#ffe08a" stopOpacity="0" /></linearGradient>
         {columns.map((x) => <path key={x} className="glow" d={`M${x + 1.5} 173 H${x + 16.5} L${x + 15} 355 H${x + 3}Z`} fill="url(#beam)" />)}
+        {merry && <Garland from={columns.map((x) => x + 9)} y={165} ink={ink} />}
       </Drawing>
-      <Pumpkins box={`0 0 ${L.join(' ')}`} keep={2} at={[[68, 412, 0.95], [340, 411, 0.8], [103, 414, 0.62], [306, 413, 0.58]]} />
+      <Pumpkins box={`0 0 ${L.join(' ')}`} keep={2} at={[[68, 412, 0.95], [340, 411, 0.8, 'plain'], [103, 414, 0.62, 'plain'], [306, 413, 0.58]]} />
       <Spot of={L} at={[159, -6, 82]}><Clock {...time} /></Spot>
       <Spot of={L} at={[156, 83.5, 88]}><DateDisplay lettering={chunky} /></Spot>
       {papers.map(([id, title, note, lines, size, crop], i) => (
@@ -315,7 +329,8 @@ const goods = [
 const roof = 'M240 -32 L488 128 H-8Z';
 function Shop({ show, calendar }) {
   const ink = '#3b2416';
-  const lights = useSeason().festive && festive;
+  const { festive: lit, awning = ['#e8674c', '#fff4da'] } = useSeason();
+  const lights = lit && festive;
   return (
     <>
       <Drawing size={P}>
@@ -372,7 +387,6 @@ function Shop({ show, calendar }) {
         <Bush x={454} y={402} className="md:hidden" />
         <Bush x={433} y={402} className="hidden md:inline" />
       </Drawing>
-      <Pumpkins box={`0 0 ${P.join(' ')}`} at={[[78, 406, 0.9], [382, 406, 0.74], [112, 408, 0.6]]} />
       {/* hanging wooden signs, the links to each app; the awning hangs in front of their ropes */}
       <svg viewBox={`0 0 ${P[0]} ${P[1]}`} className="absolute inset-0 w-full overflow-visible" strokeLinejoin="round" strokeLinecap="round">
         <clipPath id="icon"><rect x="-14" y="-20" width="28" height="28" rx="6.800" /></clipPath>
@@ -396,7 +410,7 @@ function Shop({ show, calendar }) {
           {Array.from({ length: 9 }, (_, i) => {
             const a = 28 + i * 47.1;
             const b = 12 + i * 50.7;
-            return <path key={i} d={`M${a} 142 H${a + 47.1} L${b + 50.7} 178 Q${b + 50.7} 196 ${b + 25.3} 196 Q${b} 196 ${b} 178Z`} fill={i % 2 ? '#fff4da' : '#e8674c'} />;
+            return <path key={i} d={`M${a} 142 H${a + 47.1} L${b + 50.7} 178 Q${b + 50.7} 196 ${b + 25.3} 196 Q${b} 196 ${b} 178Z`} fill={awning[i % awning.length]} />;
           })}
         </g>
       </Drawing>
@@ -420,6 +434,8 @@ function Shop({ show, calendar }) {
           </div>
         ))}
       </Spot>
+      {/* standing in front of the counter and what's on it */}
+      <Pumpkins box={`0 0 ${P.join(' ')}`} at={[[78, 406, 0.9], [382, 406, 0.74], [112, 408, 0.6, 'plain']]} />
     </>
   );
 }
@@ -436,7 +452,7 @@ const useParallax = () => {
     const [name, far, planes, birds] = ['.title', '.far', '.planes', '.flock'].map((part) => town.current.querySelector(part));
     const places = [...town.current.querySelectorAll('[data-near]')];
     const balloons = [...town.current.querySelectorAll('.balloon')];
-    const orbs = [...town.current.querySelectorAll('.orb, .stars, .clouds')];
+    const orbs = [...town.current.querySelectorAll('.orb, .stars, .clouds, .northern-lights, .fireworks-sky, .among-stars')];
     const under = town.current.querySelector('.under-name');
     let frame;
     const move = (element, y) => { element.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`; };
@@ -458,8 +474,8 @@ const useParallax = () => {
       under.style.visibility = seen > 0.55 ? 'hidden' : '';
       move(far, (1 - seen) * 0.3 * screen);
       orbs.forEach((orb) => orb.style.setProperty('--low', (1 - seen).toFixed(4))); // see the sky's styles
-      // the planes and birds go up with the view too, the planes just enough to stay above the name all the way
-      [[planes, 0.13], [birds, 0.15]].forEach(([flyer, by]) => move(flyer, -seen * by * screen));
+      // the birds and planes pass in front of the clouds and behind the mountains, so they go up by more than the one (0.19) and less than the other (0.3)
+      [[birds, 0.22], [planes, 0.25]].forEach(([flyer, by]) => move(flyer, -seen * by * screen));
       // the balloons float up as the town comes into view
       // (in tall windows the name reaches almost to the sides, so there they start lower and end higher, clear of the words)
       const more = window.innerWidth / screen <= 1.25 ? 13 : 0;
@@ -527,6 +543,8 @@ export default function Town({ videos, holiday: guess }) {
       <script dangerouslySetInnerHTML={{ __html: cameBack }} />
       <PageInfo path="/" />
       <Sky />
+      <NorthernLights />
+      <FarSky />
       <Fireworks />
       <Link href="/plain" className={`plain-link ${soft.className}`}>
         plain version
@@ -547,6 +565,7 @@ export default function Town({ videos, holiday: guess }) {
       </header>
       <SkyLife />
       <Planes lettering={chunky} />
+      <Flickering />
       <div className="far"><Mountains /></div>
       <Balloons />
       <div className="scene">
@@ -614,6 +633,7 @@ export default function Town({ videos, holiday: guess }) {
         ::view-transition-old(holidays) { display: none; }
         ::view-transition-new(holidays) { animation: none; }
         .signlit { filter: var(--dim-sign, none); }
+        .flaglit { filter: var(--dim-less, none); }
         .floodlit { filter: var(--dim-least, none); }
         .hill { fill: var(--hill, #93b7da); }
         .snow { fill: var(--snow, #e6f1f8); }
@@ -637,12 +657,13 @@ export default function Town({ videos, holiday: guess }) {
         .flag-still { display: none; }
         .neon-glow { stroke: #5dffb0; stroke-width: 20px; opacity: 0; }
         .neon-backing { stroke-width: 15px; }
-        .neon-tube { stroke: #fff3cf; stroke-width: 8.5px; }
+        .neon-tube path { stroke: #fff3cf; transition: stroke 0.4s; }
+        .neon-tube { stroke-width: 8.5px; }
         .neon-core { stroke: #e2fff0; stroke-width: 2.6px; opacity: 0; }
         .night .neon-glow { opacity: 0.5; }
-        .night .neon-tube { stroke: #2fe08c; }
+        .night .neon-tube path { stroke: #2fe08c; }
         .night .neon-core { opacity: 1; }
-        .neon-glow, .neon-tube, .neon-core { transition: opacity 0.4s, stroke 0.4s; }
+        .neon-glow, .neon-core { transition: opacity 0.4s; }
         .smoke { transform-box: fill-box; transform-origin: center; opacity: 0; animation: smoke 6s linear infinite; }
         @keyframes smoke {
           0% { transform: translate(0, 10px) scale(0.5); opacity: 0; }
@@ -678,7 +699,7 @@ export default function Town({ videos, holiday: guess }) {
           .place { transform: translateY(var(--near)); }
           .title { transform: translateY(19vh); }
           .far { transform: translateY(30vh); }
-          .sky .orb, .sky .stars, .sky .clouds { --low: 1; }
+          .sky .orb, .sky .stars, .sky .clouds, .town > .northern-lights, .town > .fireworks-sky, .sky-life .among-stars { --low: 1; }
         }
       `}</style>
     </main>

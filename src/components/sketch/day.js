@@ -8,7 +8,7 @@ import Stars from './stars';
 
 const hour = 3600000;
 const speed = (2 * hour) / 1000; // while the clock is held down: two hours a second
-const jump = hour / 6; // it only ever lands a multiple of this from the true time: as often as the train comes (train.js), so it can't be hurried
+const jump = hour / 6; // it only ever lands a multiple of this from the true time: as often as the train comes (train.js), so the train can't be hurried, and carries on as it was while the hours fly by
 const radians = Math.PI / 180;
 
 // The visitor's own time, as their device tells it; San Francisco's if it doesn't know its time zone.
@@ -140,7 +140,7 @@ export const useDay = (town, holiday) => {
       const seconds = wall(ms) - midnight;
       [seconds / 120, seconds / 10, Math.floor(seconds) * 6].forEach((angle, i) => { hands[i].style.transform = `rotate(${angle}deg)`; });
       turnStars(root, ms);
-      root.querySelector('.train').keepTime?.(((wall(ms) % 86400) + 86400) % 86400, root.classList.contains('flying'));
+      root.querySelector('.train').keepTime?.(...[ms, Date.now()].map((at) => ((wall(at) % 86400) + 86400) % 86400));
       if (Math.floor(ms / 60000) === minute) return;
       minute = Math.floor(ms / 60000);
       light(root, ms);

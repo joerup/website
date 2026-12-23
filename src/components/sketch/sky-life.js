@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { flyers } from './flyers';
+import Rainbow from './rainbow';
 import { useSeason } from './seasons';
 
 // Passing through the open sky: a small flock of birds by day, a shooting star now and then at night, and at Christmas and Halloween a rarer visitor (flyers.js)
@@ -32,16 +33,19 @@ const passing = () => {
   };
 };
 
+// How far a wide screen's sky has moved up as you scroll, for picking a height that's still on screen
+const risen = (element) => (window.innerWidth >= 768 ? element.parentElement.getBoundingClientRect().top : 0);
+
 // The holiday's visitor, only at night. It crosses in front of the moon, if that's up.
 function Flyer({ name }) {
   const { Drawing, size: [share, least], seconds } = flyers[name];
   const flyer = useRef(null);
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (calm()) return undefined;
     const element = flyer.current;
     const town = element.closest('.town');
     const { pass, stop } = passing();
-    pass('flyer', element, [40000, 80000], () => town.classList.contains('night'), (width, height) => {
+    pass('flyer', element, [75000, 125000], () => town.classList.contains('night'), (width, height) => {
       const wide = width >= 768;
       const own = element.offsetWidth;
       const back = Math.random() < 0.5;
@@ -49,8 +53,8 @@ function Flyer({ name }) {
       const moon = town.querySelector('.moon');
       const box = moon.getBoundingClientRect();
       const [moonX, moonY] = [box.left + box.width / 2 - sky.left, box.top + box.height / 2 - sky.top];
-      const up = moon.style.visibility !== 'hidden' && moonX > 0 && moonX < width && moonY > 20 && moonY < height * 0.6;
-      const [x, y] = up ? [back ? width - moonX : moonX, moonY] : [width / 2, height * between(0.12, 0.22)];
+      const up = moon.style.visibility !== 'hidden' && moonX > 0 && moonX < width && moonY + risen(element) > 20 && moonY < height * 0.6;
+      const [x, y] = up ? [back ? width - moonX : moonX, moonY] : [width / 2, height * between(0.12, 0.22) - risen(element)];
       const frames = Array.from({ length: 25 }, (_, i) => {
         const along = -own + ((width + own * 2) * i) / 24;
         const away = (along - x) / width;
@@ -59,31 +63,26 @@ function Flyer({ name }) {
         return { transform: `translate(${(back ? width - along : along).toFixed(1)}px, ${(y + rise).toFixed(1)}px) scaleX(${back ? -1 : 1}) rotate(${tilt.toFixed(2)}deg)` };
       });
       return [frames, { duration: between(...seconds) * 1000 * (wide ? 1 : 0.6) }];
-    }, [5000, 10000]);
+    }, [8000, 15000]);
     return stop;
   }, [seconds]);
   return <div ref={flyer} className="flyer" style={{ width: `max(${least}px, ${share * 100}vmin)` }}><Drawing /></div>;
 }
 
-export default function SkyLife() {
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// What's far away, so it passes behind the name: the shooting star, the holiday's visitor and the rainbow. As you scroll they move with the stars and moon (town.js).
+export function FarSky() {
   const sky = useRef(null);
-  const { flyer } = useSeason();
+  const { flyer, rainbow } = useSeason();
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const [birds, star] = ['.birds', '.shooting-star'].map((name) => sky.current.querySelector(name));
+    if (calm()) return undefined;
+    const star = sky.current.querySelector('.shooting-star');
     const town = sky.current.closest('.town');
-    const isNight = () => town.classList.contains('night');
     const { pass, stop } = passing();
-    pass('birds', birds, [25000, 50000], () => !isNight(), (width, height) => {
+    pass('star', star, [15000, 40000], () => town.classList.contains('night'), (width, height) => {
       const back = Math.random() < 0.5;
-      const y = height * (width >= 768 ? between(0.24, 0.42) : between(0.44, 0.6));
-      const spot = (x, rise) => `translate(${(back ? width - x : x).toFixed(0)}px, ${(y + rise * height).toFixed(0)}px) scaleX(${back ? -1 : 1})`;
-      const rise = between(-0.07, 0.05);
-      return [[{ transform: spot(-30, 0) }, { transform: spot(width * 0.5, rise * 0.7) }, { transform: spot(width + 130, rise) }], { duration: between(20000, 30000) }];
-    });
-    pass('star', star, [15000, 40000], isNight, (width, height) => {
-      const back = Math.random() < 0.5;
-      const [x, y] = [width * (back ? between(0.45, 0.95) : between(0.05, 0.55)), height * between(0.04, 0.32)];
+      const [x, y] = [width * (back ? between(0.45, 0.95) : between(0.05, 0.55)), height * between(0.04, 0.32) - risen(star)];
       const angle = between(18, 34) * (Math.PI / 180);
       const far = Math.min(width * 0.45, height * 0.42);
       const spot = (t) => `translate(${(x + (back ? -1 : 1) * Math.cos(angle) * far * t).toFixed(0)}px, ${(y + Math.sin(angle) * far * t).toFixed(0)}px) rotate(${((back ? Math.PI - angle : angle) * 180) / Math.PI}deg)`;
@@ -96,9 +95,34 @@ export default function SkyLife() {
   }, []);
   return (
     <div ref={sky} className="sky-life" aria-hidden="true">
-      <div className="shooting-star" />
-      {flyer && <Flyer key={flyer} name={flyer} />}
-      {/* moves as you scroll, unlike the shooting star */}
+      <div className="among-stars">
+        {rainbow && <Rainbow />}
+        <div className="shooting-star" />
+        {flyer && <Flyer key={flyer} name={flyer} />}
+      </div>
+    </div>
+  );
+}
+
+// The birds are closer, so they pass in front of it. They go up a little more as you scroll.
+export default function SkyLife() {
+  const sky = useRef(null);
+  useEffect(() => {
+    if (calm()) return undefined;
+    const flying = sky.current.querySelector('.birds');
+    const town = sky.current.closest('.town');
+    const { pass, stop } = passing();
+    pass('birds', flying, [25000, 50000], () => !town.classList.contains('night'), (width, height) => {
+      const back = Math.random() < 0.5;
+      const y = height * (width >= 768 ? between(0.24, 0.42) : between(0.44, 0.6));
+      const spot = (x, rise) => `translate(${(back ? width - x : x).toFixed(0)}px, ${(y + rise * height).toFixed(0)}px) scaleX(${back ? -1 : 1})`;
+      const rise = between(-0.07, 0.05);
+      return [[{ transform: spot(-30, 0) }, { transform: spot(width * 0.5, rise * 0.7) }, { transform: spot(width + 130, rise) }], { duration: between(20000, 30000) }];
+    });
+    return stop;
+  }, []);
+  return (
+    <div ref={sky} className="sky-life" aria-hidden="true">
       <div className="flock"><div className="birds">
         <svg viewBox="-80 -40 100 80" fill="none" stroke="#46536f" strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round">
           {flock.map(([x, y, size], i) => (
@@ -111,7 +135,8 @@ export default function SkyLife() {
       <style jsx global>{`
         .sky-life { position: absolute; inset: 0 0 auto; height: var(--sky-height); overflow: hidden; pointer-events: none; }
         @media (min-width: 768px) { .sky-life { position: fixed; inset: 0; height: auto; } }
-        .flock { position: absolute; inset: 0; will-change: transform; }
+        .flock, .among-stars { position: absolute; inset: 0; will-change: transform; }
+        @media (min-width: 768px) { .among-stars { --low: 0; transform: translateY(calc((var(--low) - 1) * 19vh)); } }
         .birds, .shooting-star, .flyer { position: absolute; left: 0; top: 0; visibility: hidden; will-change: transform; }
         .birds svg { position: absolute; right: 0; top: 0; width: max(62px, 9.3vmin); transform: translateY(-50%); overflow: visible; opacity: calc(1 - var(--dark, 0) * 1.5); }
         /* centered on the point it's sent through */

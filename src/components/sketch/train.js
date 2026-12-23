@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react';
+import Bunting from './bunting';
+import Cargo from './cargo';
+import Flag from './flag';
 import SoftLight from './glow';
 import Platform from './platform';
+import { Pumpkin, smile } from './pumpkins';
 import { festive } from './christmas-tree';
 import { useSeason } from './seasons';
 import Signal from './signal';
@@ -36,19 +40,27 @@ export const Track = ({ from, to }) => {
   );
 };
 
-const Wheel = ({ x, r }) => (
+const Wheel = ({ x, r, color }) => (
   <g transform={`translate(${x} ${140 - r})`}>
     <g className="wheel" data-r={r}>
-      <circle r={r - 2} fill="#d8433f" strokeWidth="4" />
+      <circle r={r - 2} fill={color} strokeWidth="4" />
       <path d={[0, 45, 90, 135].map((a) => { const [c, s] = [Math.cos((a * Math.PI) / 180) * (r - 4), Math.sin((a * Math.PI) / 180) * (r - 4)]; return `M${-c.toFixed(2)} ${-s.toFixed(2)} L${c.toFixed(2)} ${s.toFixed(2)}`; }).join(' ')} strokeWidth="2.500" />
       <circle r={r * 0.24} fill="#ffd25e" strokeWidth="2.500" />
     </g>
   </g>
 );
 
-// the engine, its coal and the passenger car, decorated for Christmas
+// its colors, and the ones for the Fourth of July and Halloween
+const usual = { car: '#c43f3a', ends: '#8f2b2c', roof: '#4a4458', boiler: '#3f7cba', shine: '#7fb0e0', bands: '#ffd25e', cab: '#35689e', top: '#c43f3a', tender: '#3f7cba', name: '#ffe9a8', trim: '#ffd25e', panel: '#ffd25e', frame: '#c43f3a', wheel: '#d8433f' };
+const patriotic = { car: '#ffffff', ends: '#d8433f', roof: '#35589e', boiler: '#35589e', shine: '#7f9fe0', bands: '#ffffff', cab: '#d8433f', top: '#35589e', tender: '#ffffff', name: '#35589e', trim: '#d8433f', panel: '#ffffff', frame: '#c43f3a', wheel: '#d8433f' };
+const spooky = { car: '#5d4a91', ends: '#3a2d5e', roof: '#2e283b', boiler: '#3d3650', shine: '#6d6488', bands: '#f08a35', cab: '#5d4a91', top: '#2e283b', tender: '#3d3650', name: '#ffa552', trim: '#f08a35', panel: '#f08a35', frame: '#e07a2a', wheel: '#e07a2a' };
+
+// the engine, its coal and the passenger car, decorated for Christmas, the Fourth of July and Halloween
 export const Cars = ({ lettering }) => {
-  const dressed = useSeason().festive;
+  const { festive: dressed, flag, bunting, cargo, haunted } = useSeason();
+  const american = flag === 'american';
+  const paint = american ? patriotic : haunted ? spooky : usual;
+  const window = haunted ? 'eerie' : undefined; // green after dark
   return (
     <>
       <ellipse className="shadow-day" cx="152" cy="137" rx="146" ry="10" fill="#2f2430" opacity="0.28" stroke="none" />
@@ -57,51 +69,71 @@ export const Cars = ({ lettering }) => {
         {[0, 1, 2, 3].map((i) => <circle key={i} className="smoke" cx="55" cy="6" r="10" fill="#fff" stroke="none" style={{ animationDelay: `${i * -1.5}s` }} />)}
         {/* the passenger car */}
         <path d="M294 113 H314" strokeWidth="6" />
-        <path d="M310 42 H504 V110 H310Z" fill="#c43f3a" />
-        <path d="M336 84 H478 V101 H336Z" fill="none" stroke="#ffd25e" strokeWidth="2" />
-        <path d="M315 50 H333 V108 H315Z M481 50 H499 V108 H481Z" fill="#8f2b2c" strokeWidth="3" />
+        <path d="M310 42 H504 V110 H310Z" fill={paint.car} />
+        <path d="M336 84 H478 V101 H336Z" fill="none" stroke={paint.trim} strokeWidth="2" />
+        <path d="M315 50 H333 V108 H315Z M481 50 H499 V108 H481Z" fill={paint.ends} strokeWidth="3" />
         <path d="M328 82 V88 M486 82 V88" stroke="#ffd25e" strokeWidth="2.500" />
         <path d="M330 24 Q332 15 342 15 H472 Q482 15 484 24Z" fill="#6a6379" />
-        <path d="M300 42 V36 Q304 23 322 23 H492 Q510 23 514 36 V42Z" fill="#4a4458" />
+        <path d="M300 42 V36 Q304 23 322 23 H492 Q510 23 514 36 V42Z" fill={paint.roof} />
         <path d="M304 107 H510 V117 H304Z" fill="#4a4458" />
         <path d="M322 117 H374 V124 H322Z M440 117 H492 V124 H440Z" fill="#4a4458" strokeWidth="3" />
-        <Wheel x={334} r={13} /><Wheel x={362} r={13} /><Wheel x={452} r={13} /><Wheel x={480} r={13} />
-        {/* the tender, full of coal */}
+        <Wheel x={334} r={13} color={paint.wheel} /><Wheel x={362} r={13} color={paint.wheel} /><Wheel x={452} r={13} color={paint.wheel} /><Wheel x={480} r={13} color={paint.wheel} />
+        {/* the tender, full of coal or the holiday's cargo */}
         <path d="M218 113 H236" strokeWidth="6" />
-        <path d="M237 76 Q238 63 249 66 Q254 54 266 61 Q279 54 283 66 Q291 66 291 76Z" fill="#4a4458" />
-        <path d="M234 74 H294 V112 H234Z" fill="#3f7cba" />
-        <path d="M241 82 H287 V105 H241Z" fill="none" stroke="#ffd25e" strokeWidth="2" />
-        <text x="264" y="100" textAnchor="middle" fontSize="17" letterSpacing="1" fill="#ffe9a8" stroke="none" style={lettering}>JR</text>
-        <path d="M230 110 H298 V119 H230Z" fill="#c43f3a" />
+        <Cargo of={cargo} />
+        <path d="M234 74 H294 V112 H234Z" fill={paint.tender} />
+        <path d="M241 82 H287 V105 H241Z" fill="none" stroke={paint.trim} strokeWidth="2" />
+        <text x="264" y="100" textAnchor="middle" fontSize="17" letterSpacing="1" fill={paint.name} stroke="none" style={lettering}>JR</text>
+        <path d="M230 110 H298 V119 H230Z" fill={paint.frame} />
         {/* the boiler, with its chimney and dome */}
         <path d="M48 58 L44 24 H66 L62 58Z M37 12 H73 V24 H37Z" fill="#4a4458" />
         <path d="M94 60 V48 Q94 35 107 35 Q120 35 120 48 V60Z" fill="#ffd25e" />
         <path d="M136 60 V46 M131 46 H141" />
-        <path d="M52 58 H162 V106 H52Z" fill="#3f7cba" />
-        <path d="M64 68 H154" stroke="#7fb0e0" strokeWidth="5" />
-        <path d="M80 58 H87 V106 H80Z M126 58 H133 V106 H126Z" fill="#ffd25e" strokeWidth="3" />
+        <path d="M52 58 H162 V106 H52Z" fill={paint.boiler} />
+        <path d="M64 68 H154" stroke={paint.shine} strokeWidth="5" />
+        <path d="M80 58 H87 V106 H80Z M126 58 H133 V106 H126Z" fill={paint.bands} strokeWidth="3" />
         <path d="M32 56 H60 V106 H32 Q26 81 32 56Z" fill="#4a4458" />
         {/* the cab */}
-        <path d="M156 34 H218 V108 H156Z" fill="#35689e" />
-        <path d="M147 34 V26 Q186 12 227 26 V34Z" fill="#c43f3a" />
-        <path d="M163 78 H211 V101 H163Z" fill="none" stroke="#ffd25e" strokeWidth="2" />
+        <path d="M156 34 H218 V108 H156Z" fill={paint.cab} />
+        <path d="M147 34 V26 Q186 12 227 26 V34Z" fill={paint.top} />
+        <path d="M163 78 H211 V101 H163Z" fill="none" stroke={paint.panel} strokeWidth="2" />
         {/* the frame, and the grille that clears the way */}
-        <path d="M30 104 H222 V114 H30Z" fill="#c43f3a" />
-        <path d="M34 114 L4 138 H42 V114Z" fill="#c43f3a" />
+        <path d="M30 104 H222 V114 H30Z" fill={paint.frame} />
+        <path d="M34 114 L4 138 H42 V114Z" fill={paint.frame} />
         <path d="M35 116 L15 137 M38 118 L28 137" strokeWidth="3" />
         {/* in winter, snow on the roofs and the coal */}
         <SnowCap on={[[303, 37], [312, 26], [340, 16], [474, 16], [502, 26], [511, 37]]} deep={8} line={3.5} ink={ink} />
         <SnowCap on={[[149, 27], [187, 18], [225, 27]]} deep={7} line={3.5} ink={ink} />
         <SnowCap on={[[241, 68], [264, 60], [287, 68]]} deep={6} line={3} ink={ink} />
-        <Wheel x={57} r={13} /><Wheel x={85} r={13} /><Wheel x={123} r={21} /><Wheel x={173} r={21} /><Wheel x={250} r={13} /><Wheel x={280} r={13} />
+        <Wheel x={57} r={13} color={paint.wheel} /><Wheel x={85} r={13} color={paint.wheel} /><Wheel x={123} r={21} color={paint.wheel} /><Wheel x={173} r={21} color={paint.wheel} /><Wheel x={250} r={13} color={paint.wheel} /><Wheel x={280} r={13} color={paint.wheel} />
         <g transform="translate(123 119)"><g className="rod" data-r={21}>
           <path d="M0 0 H50" strokeWidth="9" /><path d="M0 0 H50" stroke="#c9cfda" strokeWidth="4" />
         </g></g>
       </g>
       {/* lit at night: the lamp, the driver's window and the passengers' */}
-      <path d="M168 45 H206 V70 H168Z" fill="#ffe39a" />
+      <path className={window} d="M168 45 H206 V70 H168Z" fill="#ffe39a" />
       <path d="M187 45 V70" strokeWidth="3" />
-      <path d="M343 51 h26 v24 h-26Z M377 51 h26 v24 h-26Z M411 51 h26 v24 h-26Z M445 51 h26 v24 h-26Z M319 55 h10 v18 h-10Z M485 55 h10 v18 h-10Z" fill="#ffe39a" strokeWidth="3.500" />
+      <path className={window} d="M343 51 h26 v24 h-26Z M377 51 h26 v24 h-26Z M411 51 h26 v24 h-26Z M445 51 h26 v24 h-26Z M319 55 h10 v18 h-10Z M485 55 h10 v18 h-10Z" fill="#ffe39a" strokeWidth="3.500" />
+      {haunted && (
+        <>
+          {/* a passenger, a cobweb, and a pumpkin riding on the front */}
+          <path d="M381 74 V64 Q381 54 390 54 Q399 54 399 64 V74 L395.500 71 L391.500 74 L388 71 L384.500 74Z" fill="#fff" strokeWidth="2" />
+          <path d="M387 62 V64.500 M393 62 V64.500" strokeWidth="2.600" /><path d="M390 67.500 V68" strokeWidth="2.600" />
+          <g className="dims">
+            <g fill="none" stroke="#fff" strokeWidth="1.300"><path d="M479 81 L445 83 M479 81 L451 96 M479 81 L464 105 M479 81 V107" /><path d="M468 81.500 Q469 85 470 86 Q472 89 474 89 Q477 90 479 90 M458 82.200 Q459 88 462 90.500 Q466 94 470.500 95 Q475 97 479 98 M449 82.800 Q451 90 455 94 Q460 100 466 102.500 Q473 104 479 105.500" /></g>
+            <g transform="translate(35 101) scale(0.52)" strokeWidth="6"><Pumpkin carved /></g>
+          </g>
+          <g className="glow" stroke="none"><SoftLight id="front-pumpkin" strength={0.6} color="#ffb84a" /><circle cx="35" cy="91" r="30" fill="url(#front-pumpkin)" /><path transform="translate(35 101) scale(0.52)" d={smile} fill="#ffe07a" /></g>
+        </>
+      )}
+      {american && (
+        <g className="dims">
+          {[356, 390, 424, 458].map((x) => <Bunting key={x} at={[x, 80]} size={0.36} ink={ink} colors={bunting[0]} />)}
+          <path d="M44 68 L47.500 76.500 L56.500 77 L49.500 82.800 L52 91.500 L44 86.500 L36 91.500 L38.500 82.800 L31.500 77 L40.500 76.500Z" fill="#fff" strokeWidth="2.500" />
+          {/* streaming out behind */}
+          <g transform="translate(494 20) scale(0.72) translate(-200 0)" strokeWidth="5"><Flag /><path d="M200 0 V-39" /></g>
+        </g>
+      )}
       {dressed && (
         <>
           <StringLights id="car-lights" from={[304, 41]} to={[510, 41]} swags={5} colors={festive} />
@@ -117,8 +149,9 @@ export const Cars = ({ lettering }) => {
         <path d="M18 44 L-90 22 V112 L18 58Z" fill="url(#headlight)" />
         <SoftLight id="train-light" strength={0.4} />
         <circle cx="20" cy="51" r="40" fill="url(#train-light)" />
-        <circle cx="187" cy="58" r="44" fill="url(#train-light)" />
-        <ellipse cx="407" cy="63" rx="125" ry="50" fill="url(#train-light)" />
+        <SoftLight id="window-light" strength={0.4} color={haunted ? '#8dff4a' : undefined} />
+        <circle cx="187" cy="58" r="44" fill="url(#window-light)" />
+        <ellipse cx="407" cy="63" rx="125" ry="50" fill="url(#window-light)" />
       </g>
       <path d="M20 42 H36 V60 H20Z" fill="#ffd25e" /><path d="M20 42 Q10 51 20 60Z" fill="#fffbe0" />
     </>
@@ -179,23 +212,24 @@ export default function Train({ lettering }) {
         ...[...root.querySelectorAll('.rod')].map((rod) => go(rod, (x) => `rotate(${turn(rod, x)}deg) translateX(9px) rotate(${-turn(rod, x)}deg)`)),
       ];
     };
-    // The town's clock calls this every second, and with every frame while it's held down (see day.js). `seconds` are since midnight.
-    root.keepTime = (seconds, flying) => {
+    // The town's clock calls this every second, and with every frame while it's held down (see day.js), with the time it shows and the true time,
+    // in seconds since midnight. They're a multiple of ten minutes apart except while it's flying, so the train can always go by the true one.
+    root.keepTime = (shown, seconds) => {
       if (!root.offsetWidth) return; // it isn't there on a phone
       if (!still && width !== window.innerWidth) plan();
       const since = (seconds + (every - due) * 60) % (every * 60); // the last time it was due
       const until = every * 60 - since; // the next one
       const waiting = since < departs; // due, or already here
       const minutes = waiting ? 0 : Math.ceil(until / 60);
-      showTime(display, seconds);
+      showTime(display, shown);
       const label = waiting ? 'Steam train' : `Steam train, in ${minutes} min`;
       if (root.getAttribute('aria-label') !== label) root.setAttribute('aria-label', label);
       const along = (since > departs + leaving ? -until : since) - arrives + coming; // seconds since it came into view
-      const here = !flying && along >= 0 && along < coming + stop + leaving;
+      const here = along >= 0 && along < coming + stop + leaving;
       engine.style.visibility = here ? 'visible' : 'hidden';
       root.disabled = !here;
       // the signal starts a few seconds ahead of the train, and goes on until it's gone
-      root.classList.toggle('warning', !flying && along > -3 && along < coming + stop + leaving);
+      root.classList.toggle('warning', along > -3 && along < coming + stop + leaving);
       moving.forEach((animation) => {
         if (!here) { animation.pause(); return; }
         // only put right when it's off, so that it runs smoothly
@@ -226,6 +260,7 @@ export default function Train({ lettering }) {
       </svg>
       <style jsx global>{`
         .rod { transform: translateX(9px); }
+        .night .eerie { fill: #a6f56c; }
         /* only the engine itself can be pressed, wherever it is */
         .place .train { pointer-events: none; }
         .train .engine { pointer-events: auto; cursor: pointer; }

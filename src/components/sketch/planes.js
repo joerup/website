@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react';
+import { useSeason } from './seasons';
 
 // About once a minute, a little propeller plane crosses the open sky, always above the name. Each flight has a shade, height,
 // speed and direction of its own, and now and then a loop. Once in a while it tows a banner instead.
 const rarely = 1 / 6; // of flights
-const phrases = ['WELCOME', 'HOLD THE CLOCK', 'TRAIN ON THE NINES']; // what the banners say, one picked at random; add more here
+const phrases = ['WELCOME', 'HOLD THE CLOCK', 'TRAIN ON THE NINES', 'FLIP THE CALENDAR']; // what the banners say, one picked at random; add more here. Half of the time it's one of the season's own, if it has any (`banners` in seasons.js)
 const paints = [['#ffffff', '#c3c8d1'], ['#e9ebef', '#a3aab6'], ['#c9ced6', '#f4f5f7']]; // whites and grays: body, wings
 const ink = '#352a45';
 const between = (low, high) => low + Math.random() * (high - low);
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 // The way across, as keyframes. Worked out from left to right, then mirrored for flights the other way.
 const plot = (width, height, size, towed) => {
@@ -59,13 +61,22 @@ const plot = (width, height, size, towed) => {
 
 // Writes on the banner and cuts the cloth to fit, with a notch in the far end. Gives its length, in the plane's own units.
 const letter = (plane, phrase) => {
-  const [cloth, words] = ['path', 'text'].map((part) => plane.querySelector(`.cloth ${part}`));
+  const [cloth, line, words] = ['.cloth > path', '#banner-line', '.cloth textPath'].map((part) => plane.querySelector(part));
   words.textContent = phrase;
+  line.setAttribute('d', 'M0 0 H2000'); // room to measure them
   const long = words.getComputedTextLength() + 44;
   const [near, middle, end] = [-92, -92 - long / 2, -92 - long];
-  words.setAttribute('x', middle + 8);
   cloth.setAttribute('d', `M${near} -21 Q${near - long / 4} -29 ${middle} -21 T${end} -21 L${end + 16} 2 L${end} 25 Q${end + long / 4} 33 ${middle} 25 T${near} 25Z`);
-  return long + 40;
+  return long;
+};
+// Lays the words along the cloth's own wave, midway down it and clear of the notch. Flying the other way the whole plane is mirrored,
+// so the words are turned back around and read from the plane's end.
+const lay = (plane, long, back) => {
+  const [line, text, words] = ['#banner-line', '.cloth text', '.cloth textPath'].map((part) => plane.querySelector(part));
+  const [from, bend] = back ? [92, -8] : [-92 - long, 8];
+  line.setAttribute('d', `M${from} 12.5 Q${from + long / 4} ${12.5 + bend} ${from + long / 2} 12.5 T${from + long} 12.5`);
+  words.setAttribute('startOffset', line.getTotalLength() / 2 + (back ? -8 : 8));
+  text.setAttribute('transform', back ? 'scale(-1 1)' : '');
 };
 
 const Layer = ({ className = '', children }) => (
@@ -77,8 +88,9 @@ const Plane = ({ lettering }) => (
       <g className="banner" stroke={ink}>
         <path d="M-52 2 L-92 -14 M-52 2 L-92 18" fill="none" strokeWidth="2" />
         <g className="cloth">
-          <path fill="#fff8e6" strokeWidth="4" />
-          <text y="12" textAnchor="middle" fontSize="29" letterSpacing="1" fill="#d2402f" stroke="none" style={lettering} />
+          <path fill="var(--cloth)" strokeWidth="4" />
+          <defs><path id="banner-line" /></defs>
+          <text textAnchor="middle" fontSize="29" letterSpacing="1" fill="var(--letters)" stroke="none" style={lettering}><textPath href="#banner-line" /></text>
         </g>
       </g>
       <g stroke={ink} strokeWidth="4">
@@ -102,15 +114,18 @@ const Plane = ({ lettering }) => (
 
 export default function Planes({ lettering }) {
   const sky = useRef(null);
+  const greetings = useRef();
+  greetings.current = useSeason().banners || [];
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const plane = sky.current.querySelector('.plane');
     let timer;
     let flight;
+    let last; // what the last banner said, so as not to say it twice in a row
     const fly = () => {
       timer = setTimeout(fly, between(50000, 70000));
       const [width, height] = [window.innerWidth, window.innerHeight];
-      const [body, wing] = paints[Math.floor(Math.random() * paints.length)];
+      const [body, wing] = pick(paints);
       // the smaller ones are further away, so they seem slower too
       const towing = width >= 768 && Math.random() < rarely; // there's no room for a banner on a phone
       const near = towing ? 1 : between(0.6, 1);
@@ -119,9 +134,18 @@ export default function Planes({ lettering }) {
       plane.style.setProperty('--body', body);
       plane.style.setProperty('--wing', wing);
       plane.classList.toggle('towing', towing);
-      const towed = towing ? (letter(plane, phrases[Math.floor(Math.random() * phrases.length)]) * size) / 120 : 0;
-      const { far, back, frames } = plot(width, height, size, towed);
-      plane.classList.toggle('back', back);
+      let long;
+      if (towing) {
+        const fresh = (list) => list.filter(([phrase]) => phrase !== last);
+        const special = Math.random() < 0.5 ? fresh(greetings.current) : [];
+        const [phrase, cloth, letters] = pick(special.length ? special : fresh(phrases.map((plain) => [plain, '#fff8e6', '#d2402f'])));
+        last = phrase;
+        plane.style.setProperty('--cloth', cloth);
+        plane.style.setProperty('--letters', letters);
+        long = letter(plane, phrase);
+      }
+      const { far, back, frames } = plot(width, height, size, towing ? ((long + 40) * size) / 120 : 0);
+      if (towing) lay(plane, long, back);
       plane.style.visibility = 'visible';
       flight = plane.animate(frames, { duration: Math.min(45000, (far / (width * near)) * between(17000, 24000)) });
       flight.onfinish = () => { plane.style.visibility = 'hidden'; };
@@ -140,8 +164,6 @@ export default function Planes({ lettering }) {
         .plane-body { filter: var(--dim-sign, none); }
         .banner { display: none; }
         .towing .banner { display: block; }
-        /* flying the other way the whole plane is mirrored, so the words are turned back around */
-        .back .cloth text { transform: scaleX(-1); transform-box: fill-box; transform-origin: center; }
         .cloth { transform-origin: -92px 2px; animation: flutter 1.3s ease-in-out infinite alternate; }
         @keyframes flutter { from { transform: skewY(-1.6deg); } to { transform: skewY(1.6deg) scaleX(0.99); } }
         .propeller { transform-box: fill-box; transform-origin: center; animation: propeller 0.16s linear infinite alternate; }

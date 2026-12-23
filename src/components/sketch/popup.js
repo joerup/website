@@ -85,7 +85,7 @@ function About({ lettering }) {
           <path d="M85 8 L164 39 H6Z" fill="#99602f" strokeWidth="4" vectorEffect="non-scaling-stroke" />
           <path d="M85 1 L169 33 L167 39 L85 9 L3 39 L1 33Z" fill="#cf9354" strokeWidth="4" vectorEffect="non-scaling-stroke" />
         </svg>
-        <h2 className="lettered" style={lettering}>ABOUT ME</h2>
+        <h2 className="lettered" style={lettering}>ABOUT</h2>
       </header>
       <div className="cork">
         <div className="photos">

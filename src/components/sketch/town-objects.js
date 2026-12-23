@@ -406,7 +406,16 @@ const holidays = {
       <path d="M-24 19 H24" stroke="#f08aa0" />
     </>
   )],
-  summer: ['#7cc4ee', <>{spin(8, () => <path d="M-7 -23 L0 -37 L7 -23Z" fill="#f79a3e" strokeWidth="5" />)}<circle r="21" fill="#ffd25e" /></>],
+  // a poppy, worn to remember
+  'Memorial Day': ['#a9d8f0', (
+    <>
+      <path d="M2 14 Q4 28 -4 37" fill="none" strokeWidth="12" /><path d="M2 14 Q4 28 -4 37" fill="none" stroke="#4f9d5b" strokeWidth="4.500" />
+      <path d="M-4 -8 C-22 -20 -20 -37 0 -36 C20 -37 22 -20 4 -8Z" fill="#d8433f" />
+      <path d="M0 -8 C-10 -28 -38 -26 -36 -5 C-35 14 -12 16 0 -4Z M0 -8 C10 -28 38 -26 36 -5 C35 14 12 16 0 -4Z" fill="#e8574a" />
+      <path d="M0 -8 C-14 -2 -18 20 0 21 C18 20 14 -2 0 -8Z" fill="#e8574a" />
+      <circle cy="-6" r="8.500" fill={ink} stroke="none" /><circle cy="-6" r="3" fill="#ffd25e" stroke="none" />
+    </>
+  )],
   'the Fourth of July': ['#4a6fc0', (
     <>
       <path d="M-93 24 H93 M-93 -24 H93" stroke="#e8574a" strokeWidth="13" />
@@ -445,7 +454,7 @@ const holidays = {
   )],
 };
 
-const shortNames = { "New Year's Day": "New Year's", "Valentine's Day": "Valentine's", "St. Patrick's Day": "St. Patrick's", summer: 'Summer', 'the Fourth of July': 'July 4th' };
+const shortNames = { "New Year's Day": "New Year's", "Valentine's Day": "Valentine's", "St. Patrick's Day": "St. Patrick's", 'the Fourth of July': 'July 4th' };
 
 function Page({ event, curl }) {
   const name = shortNames[event.name] ?? event.name;
@@ -457,7 +466,7 @@ function Page({ event, curl }) {
       <g transform="translate(100 78) scale(0.92)">{picture}</g>
       <g fill={ink} stroke="none" textAnchor="middle" style={chunky}>
         <text x="100" y="147" fontSize={name.length > 10 ? 23 : 27}>{name}</text>
-        <text x="100" y={event.days ? 210 : 199} fontSize={event.days ? (event.days > 99 ? 58 : 66) : 42}>{event.days || 'Today'}</text>
+        <text x="100" y="210" fontSize={event.days > 99 ? 58 : 66}>{event.days}</text>
       </g>
       <g transform="translate(190 232)"><Corner curl={curl} /></g>
     </g>
