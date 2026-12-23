@@ -3,7 +3,7 @@ import Head from 'next/head';
 const site = 'https://www.joerup.com';
 const description = 'I like creating things that people find useful and fun.';
 
-// What search engines and link previews show for the town and its plain version. The picture is the town by day, 1200 x 630.
+// What search engines and link previews show for the town and the portfolio. The picture is the town by day, 1200 x 630.
 export default function PageInfo({ path }) {
   return (
     <Head>

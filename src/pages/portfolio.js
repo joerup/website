@@ -6,7 +6,7 @@ import appData from '../../data/apps.json';
 import research from '../../data/research.json';
 import { getVideosSince } from '../../lib/youtube';
 
-// The plain version of the town (components/sketch/town.js): the same things in the same order, laid out like a resume.
+// The town (components/sketch/town.js) without the drawings: the same things in the same order, laid out like a resume.
 
 const devices = { iOS: 'iPhone', iPadOS: 'iPad', visionOS: 'Vision Pro' };
 const apps = [
@@ -82,10 +82,10 @@ const Video = ({ id, title, date }) => (
   </li>
 );
 
-export default function Plain({ videos }) {
+export default function Portfolio({ videos }) {
   return (
     <div className="relative min-h-screen bg-[#ebebeb] dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-literata text-base leading-snug">
-      <PageInfo path="/plain" />
+      <PageInfo path="/portfolio" />
       {/* where the town has its link to here */}
       <Link href="/" className={`group absolute top-1 right-1.5 md:top-3.5 md:right-[18px] p-3 text-sm md:text-base italic ${quiet} ${link}`}>
         explore the town
