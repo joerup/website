@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Clock from './clock';
 import DateDisplay from './date-display';
 import StringLights from './string-lights';
+import { festive } from './christmas-tree';
 import CloudName from './cloud-name';
 import Balloons from './balloons';
 import Board from './board';
@@ -11,8 +12,11 @@ import Bush from './bush';
 import Cobbles from './cobbles';
 import Sky, { useDay } from './day';
 import { chunky, soft } from './fonts';
+import Fireworks from './fireworks';
+import Flag from './flag';
 import Fountain from './fountain';
 import SoftLight from './glow';
+import Ground from './ground';
 import Grove from './grove';
 import StreetLamps from './lamps';
 import Mountains from './mountains';
@@ -20,6 +24,9 @@ import Planes from './planes';
 import Marquee from './marquee';
 import PageInfo from '../page-info';
 import Popup, { AboutGround, opens } from './popup';
+import Pumpkins from './pumpkins';
+import useCalendar from './season-calendar';
+import { groundStyle, SeasonProvider, useSeason } from './seasons';
 import SkyLife from './sky-life';
 import Train from './train';
 import { Calculator, Calendar, CookieTin, Corner, SolarSystem, useCurl } from './town-objects';
@@ -89,7 +96,7 @@ function Theater({ videos }) {
   return (
     <>
       <Drawing size={T} left={26}>
-        <ellipse className="shadow-day" cx="270" cy="404" rx="258" ry="20" fill="#2f5a35" opacity="0.28" />
+        <ellipse className="shadow-day" cx="270" cy="404" rx="258" ry="20" fill="var(--shadow)" opacity="0.28" />
         <g stroke={ink} strokeWidth="5">
           {/* art deco front: low wings stepping up to a tall lit tower */}
           <path d="M80 170 V58 H460 V170Z" fill="#cf5640" />
@@ -192,6 +199,7 @@ function Theater({ videos }) {
           <Bush x={109} y={412} />
           <Bush x={431} y={412} />
         </Drawing>
+        <Pumpkins box={`26 0 ${T.join(' ')}`} at={[[156, 417, 0.85], [386, 416, 0.72], [476, 418, 0.8]]} />
       </div>
     </>
   );
@@ -199,12 +207,6 @@ function Theater({ videos }) {
 
 // --- the library: a paper in each window
 const L = [400, 420];
-// the flag's shapes as it blows in the wind
-const flag = [
-  'M200 -36 C214 -45 230 -24 252 -29 C232 -15 214 -22 200 -11Z',
-  'M200 -36 C214 -30 230 -42 254 -24 C234 -22 214 -5 200 -11Z',
-  'M200 -36 C214 -36 230 -30 250 -19 C232 -12 214 -14 200 -11Z',
-];
 // centers of the three windows, exactly halfway between the columns
 const bays = [92.67, 200, 307.33];
 const columns = [30, 137.33, 244.67, 352];
@@ -243,14 +245,11 @@ function Library({ time, show }) {
   return (
     <>
       <Drawing size={L}>
-        <ellipse className="shadow-day" cx="200" cy="404" rx="215" ry="17" fill="#2f5a35" opacity="0.28" />
+        <ellipse className="shadow-day" cx="200" cy="404" rx="215" ry="17" fill="var(--shadow)" opacity="0.28" />
         <g stroke={ink} strokeWidth="5">
           {/* the flag, on top of the clock's arch */}
           <g transform="translate(200 -39) scale(0.75) translate(-200 0)">
-            <path d={flag[0]} fill="#e77500" className="flag-still" />
-            <path d={flag[0]} fill="#e77500" className="flag-waving">
-              <animate attributeName="d" values={[...flag, flag[0]].join(';')} dur="1.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.67;1" keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1" />
-            </path>
+            <Flag />
             <path d="M200 6 V-38" />
           </g>
           {/* a wide copper roof, curved at both ends */}
@@ -293,6 +292,7 @@ function Library({ time, show }) {
         <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#ffe08a" stopOpacity="0.5" /><stop offset="0.45" stopColor="#ffe08a" stopOpacity="0.17" /><stop offset="1" stopColor="#ffe08a" stopOpacity="0" /></linearGradient>
         {columns.map((x) => <path key={x} className="glow" d={`M${x + 1.5} 173 H${x + 16.5} L${x + 15} 355 H${x + 3}Z`} fill="url(#beam)" />)}
       </Drawing>
+      <Pumpkins box={`0 0 ${L.join(' ')}`} keep={2} at={[[68, 412, 0.95], [340, 411, 0.8], [103, 414, 0.62], [306, 413, 0.58]]} />
       <Spot of={L} at={[159, -6, 82]}><Clock {...time} /></Spot>
       <Spot of={L} at={[156, 83.5, 88]}><DateDisplay lettering={chunky} /></Spot>
       {papers.map(([id, title, note, lines, size, crop], i) => (
@@ -313,12 +313,13 @@ const goods = [
   ['countdown', 'Countdown', Calendar, '66%'],
 ];
 const roof = 'M240 -32 L488 128 H-8Z';
-function Shop({ show }) {
+function Shop({ show, calendar }) {
   const ink = '#3b2416';
+  const lights = useSeason().festive && festive;
   return (
     <>
       <Drawing size={P}>
-        <ellipse className="shadow-day" cx="240" cy="402" rx="255" ry="19" fill="#2f5a35" opacity="0.28" />
+        <ellipse className="shadow-day" cx="240" cy="402" rx="255" ry="19" fill="var(--shadow)" opacity="0.28" />
         <g stroke={ink} strokeWidth="5">
           {[0, 1, 2, 3].map((i) => <circle key={i} className="smoke" cx="392" cy="-8" r="13" fill="#ffffff" stroke="none" style={{ animationDelay: `${i * -1.5}s` }} />)}
           <path d="M408 90 V6 H376 V70" fill="#b5654a" /><path d="M370 -4 H414 V11 H370Z" fill="#cf7d5d" />
@@ -358,8 +359,8 @@ function Shop({ show }) {
       </Drawing>
       {/* string lights on both roof beams, clear of the sign below */}
       <Drawing size={P} lit over>
-        <StringLights id="fairy-left" from={[240, -40]} to={[-9, 119]} />
-        <StringLights id="fairy-right" from={[240, -40]} to={[489, 119]} />
+        <StringLights id="fairy-left" from={[240, -40]} to={[-9, 119]} colors={lights || undefined} />
+        <StringLights id="fairy-right" from={[240, -40]} to={[489, 119]} colors={lights || undefined} />
       </Drawing>
       <Drawing size={P} over>
         <g stroke={ink} strokeWidth="5">
@@ -371,6 +372,7 @@ function Shop({ show }) {
         <Bush x={454} y={402} className="md:hidden" />
         <Bush x={433} y={402} className="hidden md:inline" />
       </Drawing>
+      <Pumpkins box={`0 0 ${P.join(' ')}`} at={[[78, 406, 0.9], [382, 406, 0.74], [112, 408, 0.6]]} />
       {/* hanging wooden signs, the links to each app; the awning hangs in front of their ropes */}
       <svg viewBox={`0 0 ${P[0]} ${P[1]}`} className="absolute inset-0 w-full overflow-visible" strokeLinejoin="round" strokeLinecap="round">
         <clipPath id="icon"><rect x="-14" y="-20" width="28" height="28" rx="6.800" /></clipPath>
@@ -413,7 +415,7 @@ function Shop({ show }) {
           <div key={id} className="h-full flex flex-col items-center justify-end">
             <div className="relative" style={{ width }}>
               <span className={`absolute ${id === 'planetaria' ? 'inset-x-[14%]' : '-inset-x-[6%]'} -bottom-[0.8cqw] h-[2cqw] rounded-[50%] bg-[#5a3418]/50`} />
-              <div className="relative"><Item /></div>
+              <div className="relative"><Item calendar={calendar} /></div>
             </div>
           </div>
         ))}
@@ -504,7 +506,7 @@ const explore = () => {
 let seen = false;
 const cameBack = "if ((performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward') document.documentElement.classList.add('returned')";
 
-export default function Town({ videos }) {
+export default function Town({ videos, holiday: guess }) {
   const [returned] = useState(seen);
   useEffect(() => { seen = true; }, []);
   // it's day or night here by the clock, so dark mode is off until you leave
@@ -515,13 +517,17 @@ export default function Town({ videos }) {
     return () => root.classList.toggle('dark', wasDark);
   }, []);
   const town = useParallax();
-  const time = useDay(town);
+  const calendar = useCalendar(guess);
+  const { holiday } = calendar;
+  const time = useDay(town, holiday);
   const [popup, setPopup] = useState(null);
   return (
-    <main ref={town} className={`town font-literata ${returned ? 'returned' : ''}`}>
+    <SeasonProvider holiday={holiday}>
+    <main ref={town} data-season={holiday} className={`town font-literata ${returned ? 'returned' : ''}`} style={groundStyle(holiday)}>
       <script dangerouslySetInnerHTML={{ __html: cameBack }} />
       <PageInfo path="/" />
       <Sky />
+      <Fireworks />
       <Link href="/plain" className={`plain-link ${soft.className}`}>
         plain version
         <svg viewBox="0 0 16 10" aria-hidden="true"><path d="M1 5 H14 M10 1 L14.500 5 L10 9" fill="none" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -547,9 +553,10 @@ export default function Town({ videos }) {
         <div className="grass" />
         {/* keys keep each one's scroll position its own when others are added or removed */}
         <Place key="grove" x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={0} near={-2}><Grove /></Place>
-        <Place key="shop" x={2.3} bottom={77} w={35} mx={3} my={47} mw={94} z={1}><Shop show={setPopup} /></Place>
+        <Place key="shop" x={2.3} bottom={77} w={35} mx={3} my={47} mw={94} z={1}><Shop show={setPopup} calendar={calendar} /></Place>
         <Place key="library" x={32.45} bottom={81} w={35.1} mx={2} my={152} mw={96} z={3} near={3}><Library time={time} show={setPopup} /></Place>
         <Place key="theater" x={61} bottom={77} w={37.5} mx={1.5} my={279} mw={97} z={2}><Theater videos={videos} /></Place>
+        <Place key="ground" x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={0}><Ground /></Place>
         <Place key="cobbles" x={0} bottom={100} w={100} z={0}><Cobbles /></Place>
         <Place key="fountain" x={43.25} bottom={94} w={13.5} z={4} near={7}><Fountain /></Place>
         <Place key="streetlamps" x={0} bottom={100} w={100} z={4} near={5}><StreetLamps /></Place>
@@ -590,7 +597,7 @@ export default function Town({ videos }) {
         .far { position: absolute; left: 0; right: 0; top: calc(var(--start) + 32vw); }
         .far { height: 60vw; background: var(--hill, #93b7da); }
         /* the grass is part of the town, starting just beyond the furthest tree and running past every edge of the screen */
-        .grass { position: absolute; left: -200vw; right: -200vw; top: 41cqw; height: 900cqw; background: linear-gradient(var(--grass-far, #a5d687), var(--grass-near, #8cc872)); }
+        .grass { position: absolute; left: -200vw; right: -200vw; top: 41cqw; height: 900cqw; background: linear-gradient(var(--grass-far, var(--ground-far)), var(--grass-near, var(--ground-near))); }
         .mountains { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% - 2px); max-width: none; width: 760vw; height: 50vw; overflow: visible; }
         .title, .far, .place[data-near] { will-change: transform; }
         .night .intro { color: #eef3ff; }
@@ -600,6 +607,12 @@ export default function Town({ videos }) {
         .dims { filter: var(--dim, none); }
         /* shadows on the ground go with the daylight, since at night the light comes from the buildings and lamps */
         .shadow-day { fill-opacity: calc(1 - var(--dark, 0)); }
+        /* one season fades into the next, except on the calendar, where the page is torn off */
+        .holidays { view-transition-name: holidays; }
+        ::view-transition { pointer-events: none; }
+        ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.6s; }
+        ::view-transition-old(holidays) { display: none; }
+        ::view-transition-new(holidays) { animation: none; }
         .signlit { filter: var(--dim-sign, none); }
         .floodlit { filter: var(--dim-least, none); }
         .hill { fill: var(--hill, #93b7da); }
@@ -669,5 +682,6 @@ export default function Town({ videos }) {
         }
       `}</style>
     </main>
+    </SeasonProvider>
   );
 }

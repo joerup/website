@@ -14,7 +14,7 @@ export default function Board({ show, lettering }) {
   return (
     <button type="button" className="board block w-full" aria-label="About me" aria-haspopup="dialog" onClick={() => show({ kind: 'about', name: 'About me' })}>
       <svg viewBox="0 0 170 150" className="block w-full overflow-visible" strokeLinejoin="round" strokeLinecap="round" stroke={ink} strokeWidth="3.500" aria-hidden="true">
-        <ellipse className="shadow-day" cx="88" cy="146" rx="78" ry="6" fill="#2f5a35" opacity="0.3" stroke="none" />
+        <ellipse className="shadow-day" cx="88" cy="146" rx="78" ry="6" fill="var(--shadow)" opacity="0.3" stroke="none" />
         <g className="board-lit">
           <path d="M24 100 H34 V146 H24Z M136 100 H146 V146 H136Z" fill="#8a5429" />
           <g transform="translate(9 2) scale(0.19)" strokeWidth="17">

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { gearPath, press, spoken, start, upcoming } from './objects';
+import { gearPath, press, spoken, start } from './objects';
 
 // The four app objects, drawn like the buildings: flat colors and thick outlines.
 const ink = '#2f2430';
@@ -393,6 +393,12 @@ const holidays = {
     </g>
   )],
   "Valentine's Day": ['#f9b3c0', <path d="M0 31 C-62 -4 -32 -42 0 -16 C32 -42 62 -4 0 31Z" fill="#e8574a" />],
+  "St. Patrick's Day": ['#8fd0a0', (
+    <>
+      <path d="M1 8 Q3 25 15 34" fill="none" strokeWidth="13" /><path d="M1 8 Q3 25 15 34" fill="none" stroke="#3f8f4f" strokeWidth="5" />
+      {[-90, 25, 155].map((turn) => <path key={turn} transform={`rotate(${turn + 90}) translate(0 -3)`} d="M0 3 C-24 -8 -22 -31 -9 -31 C-3 -31 0 -27 0 -23 C0 -27 3 -31 9 -31 C22 -31 24 -8 0 3Z" fill="#4fae5f" strokeWidth="5" />)}
+    </>
+  )],
   Easter: ['#b9dc8f', (
     <>
       <path d="M0 -34 C20 -34 29 -6 29 8 A29 26 0 0 1 -29 8 C-29 -6 -20 -34 0 -34Z" fill="#fff4da" />
@@ -405,6 +411,13 @@ const holidays = {
     <>
       <path d="M-93 24 H93 M-93 -24 H93" stroke="#e8574a" strokeWidth="13" />
       <path d="M0 -36 L10.5 -13 L35 -10 L17 7 L22 32 L0 19 L-22 32 L-17 7 L-35 -10 L-10.5 -13Z" fill="#fff4da" />
+    </>
+  )],
+  'Labor Day': ['#5b9bc4', (
+    <>
+      <path d="M-33 14 C-33 -40 33 -40 33 14Z" fill="#ffd25e" />
+      <path d="M-9 -26 V-34 H9 V-26 L7 2 H-7Z" fill="#ffe59a" strokeWidth="5" />
+      <path d="M-43 13 Q0 3 43 13 Q43 24 36 24 H-36 Q-43 24 -43 13Z" fill="#f3b93f" />
     </>
   )],
   Halloween: ['#6d4a94', (
@@ -432,7 +445,7 @@ const holidays = {
   )],
 };
 
-const shortNames = { "New Year's Day": "New Year's", "Valentine's Day": "Valentine's", summer: 'Summer', 'the Fourth of July': 'July 4th' };
+const shortNames = { "New Year's Day": "New Year's", "Valentine's Day": "Valentine's", "St. Patrick's Day": "St. Patrick's", summer: 'Summer', 'the Fourth of July': 'July 4th' };
 
 function Page({ event, curl }) {
   const name = shortNames[event.name] ?? event.name;
@@ -451,15 +464,13 @@ function Page({ event, curl }) {
   );
 }
 
-export function Calendar() {
-  const [events, setEvents] = useState(null);
-  const [page, setPage] = useState(0);
-  useEffect(() => setEvents(upcoming(new Date())), []);
+// The town keeps the page it's on, since that sets the season (seasons.js)
+export function Calendar({ calendar: { events, page, next } }) {
   const [curl, handlers] = useCurl(26, 42);
   const at = (i) => events[i % events.length];
   return (
     <div className={box}>
-      <button onClick={() => setPage((p) => p + 1)} {...handlers} className="block w-full" aria-label={events ? `${at(page).days} ${at(page).days === 1 ? 'day' : 'days'} until ${at(page).name}. Next holiday` : 'Countdown'}>
+      <button onClick={next} {...handlers} className="holidays block w-full" aria-label={events ? `${at(page).days} ${at(page).days === 1 ? 'day' : 'days'} until ${at(page).name}. Next holiday` : 'Countdown'}>
         <svg viewBox="0 0 200 250" className="block w-full overflow-visible" aria-hidden="true">
           <path d="M10 40 H190 V246 H10Z" fill="#d9c896" stroke={ink} strokeWidth="7" strokeLinejoin="round" />
           <path d="M14 239 H186" stroke={ink} strokeWidth="3" />

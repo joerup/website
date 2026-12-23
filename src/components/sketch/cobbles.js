@@ -126,12 +126,18 @@ const build = (paths, square) => ({
 const onward = (x, way) => Array.from({ length: 24 }, (_, i) => [x + way * i * 175, i % 2 ? 636 : 614]);
 
 // Each path carries on behind its building, so it meets the front edge without a visible end.
-const town = build([
+const parts = [
   path([[380, 614], [304, 604], [252, 580], [232, 546], [242, 508], [240, 460]], 27, 16, 4, 4), // app store
   path([[830, 616], [898, 606], [948, 582], [968, 547], [957, 508], [957, 460]], 27, 16, 4, 6), // theater
   path([[500, 622], [420, 640], [310, 612], [170, 606], [40, 636], [-110, 616], [-280, 640], [-450, 614], [-610, 634], [-780, 610], [-960, 636], ...onward(-1150, -1)], 26, 18, 3, 3), // off to the left
   path([[730, 622], [850, 640], [980, 614], [1110, 604], [1220, 634], [1370, 612], [1530, 638], [1700, 614], [1860, 634], [2030, 610], [2200, 636], ...onward(2380, 1)], 26, 18, 3, 5), // off to the right
-], plaza([600, 602], [306, 72], 19, [600, 616.7, 123, 36.5], [156, 580]));
+];
+const square = plaza([600, 602], [306, 72], 19, [600, 616.7, 123, 36.5], [156, 580]);
+const town = build(parts, square);
+
+// whether a point is on the paths, or within `room` of them (for ground.js)
+const outlines = [...parts, square].map(({ shape }) => shape);
+export const onPath = ([x, y], room) => outlines.some((shape) => [[0, 0], [room, 0], [-room, 0], [0, room], [0, -room * 0.6]].some(([a, b]) => inside(shape, [x + a, y + b])));
 
 export default function Cobbles() {
   const { shapes, stones } = town;

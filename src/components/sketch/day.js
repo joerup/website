@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import Clouds from './clouds';
 import { showDate } from './date-display';
+import { seasons } from './seasons';
 import Stars from './stars';
 
 // --- the time of day: where the sun and moon are, and how the light falls on the town
@@ -56,8 +57,9 @@ const colors = {
   '--sky-low': ['#36477f', '#ec8f74', '#ffc487', '#b4e0f5'],
   '--hill': ['#2c3b69', '#5c5691', '#a094c4', '#93b7da'],
   '--snow': ['#596a9f', '#ad8fb4', '#f8d2c0', '#e6f1f8'],
-  '--grass-far': ['#2d5a50', '#4f7360', '#a9c477', '#a5d687'],
-  '--grass-near': ['#214840', '#3f6250', '#8eb265', '#8cc872'],
+  // snow on the roofs and bushes: bluer in the dark, since what it's on is dimmed too. Then the shading on the ground
+  '--snowfall': ['#b4caff', '#e3d6f5', '#fff2ec', '#fbfdff'],
+  '--drift': ['#38487a', '#6d6b9d', '#cfbfcf', '#c4d6e8'],
   '--cloud': ['#8f9cc9', '#d3a9bd', '#ffe3d0', '#ffffff'],
   '--cloud-shade': ['#6f7dae', '#a583a8', '#f0b9a8', '#d5e6f3'],
   '--sun': ['#ff8a4a', '#ff8a4a', '#ffab4d', '#ffd84f'],
@@ -104,7 +106,8 @@ const light = (root, ms) => {
 
   const dark = clamp((0.12 - height) / 0.4);
   const golden = clamp(1 - Math.abs(height - 0.03) / 0.22);
-  Object.entries(colors).forEach(([name, stops]) => root.style.setProperty(name, blend(stops, height)));
+  const { far, near } = seasons[root.dataset.season].ground;
+  Object.entries({ ...colors, '--grass-far': far, '--grass-near': near }).forEach(([name, stops]) => root.style.setProperty(name, blend(stops, height)));
   root.style.setProperty('--dark', dark.toFixed(3));
   const dim = (most) => (dark || golden ? `brightness(${(1 - most * dark).toFixed(3)}) saturate(${(1 - 0.25 * dark).toFixed(3)}) sepia(${(0.22 * golden).toFixed(3)})` : 'none');
   root.style.setProperty('--dim', dim(0.56));
@@ -114,9 +117,13 @@ const light = (root, ms) => {
   root.classList.toggle('night', height < 0.04);
 };
 
+// before the page is next drawn, so that the ground changes together with everything on it (there's no page to draw on the server)
+const useBeforeDrawing = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+const useSeasonChange = (change, holiday) => useBeforeDrawing(() => { change(); }, [holiday]); // eslint-disable-line react-hooks/exhaustive-deps
+
 // Keeps the town at the visitor's time, or ahead of it once the clock tower's face has been held down.
 // Everything is set directly on the page, since it changes with every frame while the hours fly by.
-export const useDay = (town) => {
+export const useDay = (town, holiday) => {
   const clock = useRef(null);
   useEffect(() => {
     const root = town.current;
@@ -163,6 +170,7 @@ export const useDay = (town) => {
       frame = requestAnimationFrame(step);
     };
     clock.current = {
+      relight: () => light(root, Date.now() + away),
       run: () => {
         const from = away;
         fly((passed) => { away = from + passed * speed; return false; });
@@ -189,17 +197,20 @@ export const useDay = (town) => {
     root.classList.add('told');
     return () => { clearTimeout(timer); cancelAnimationFrame(frame); };
   }, [town]);
+  // the ground changes with the season
+  useSeasonChange(() => clock.current?.relight(), holiday);
   return { onRun: () => clock.current.run(), onStop: () => clock.current.stop(), onReset: () => clock.current.reset() };
 };
 
 // Just the light, for a page without the town's clocks
-export const useLight = (page) => {
+export const useLight = (page, holiday) => {
   useEffect(() => {
     const show = () => { turnStars(page.current, Date.now()); light(page.current, Date.now()); };
     show();
     const timer = setInterval(show, 20000);
     return () => clearInterval(timer);
   }, [page]);
+  useSeasonChange(() => light(page.current, Date.now()), holiday);
 };
 
 // --- the sky itself, behind everything

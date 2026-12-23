@@ -60,12 +60,17 @@ function easter(year) {
 // The fourth Thursday of November.
 const thanksgiving = (year) => new Date(year, 10, 22 + ((11 - new Date(year, 10, 1).getDay()) % 7));
 
+// The first Monday of September.
+const laborDay = (year) => new Date(year, 8, 1 + ((8 - new Date(year, 8, 1).getDay()) % 7));
+
 const dates = [
   [on(1, 1), "New Year's Day"],
   [on(2, 14), "Valentine's Day"],
+  [on(3, 17), "St. Patrick's Day"],
   [easter, 'Easter'],
   [on(6, 21), 'summer'],
   [on(7, 4), 'the Fourth of July'],
+  [laborDay, 'Labor Day'],
   [on(10, 31), 'Halloween'],
   [thanksgiving, 'Thanksgiving'],
   [on(12, 25), 'Christmas'],
@@ -81,3 +86,6 @@ export function upcoming(today) {
     })
     .sort((a, b) => a.days - b.days);
 }
+
+// the next one, going by the date in San Francisco: for when the page is made on the server
+export const nextHoliday = () => upcoming(new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })))[0].name;

@@ -16,7 +16,7 @@ const Lamps = ({ id, size, at }) => {
     <>
       {layer(false, each(
         <>
-          <ellipse className="shadow-day" cx="4" cy="1" rx="20" ry="4.500" fill="#2f5a35" opacity="0.3" stroke="none" />
+          <ellipse className="shadow-day" cx="4" cy="1" rx="20" ry="4.500" fill="var(--shadow)" opacity="0.3" stroke="none" />
           <path d="M-3.200 -20 V-104 H3.200 V-20Z M-5.500 -64 H5.500 V-58 H-5.500Z" fill="#4d6b69" />
           <path d="M-11 0 V-7 H-7 L-5 -24 H5 L7 -7 H11 V0Z M-8 -110 H8 V-103 H-8Z" fill="#4d6b69" />
           <path d="M-17 -137 L-8 -149 H8 L17 -137Z" fill="#4d6b69" />
