@@ -3,14 +3,14 @@ import Bunting from './bunting';
 import Cargo from './cargo';
 import Flag from './flag';
 import SoftLight from './glow';
-import Platform from './platform';
+import Platform, { StationSign } from './platform';
 import { Pumpkin, smile } from './pumpkins';
 import { festive } from './christmas-tree';
 import { useSeason } from './seasons';
-import Signal from './signal';
+import { SignalLamps, SignalLight, SignalPost } from './signal';
 import SnowCap from './snow-cap';
 import StringLights from './string-lights';
-import { showTime } from './station-clock';
+import StationClock, { showTime } from './station-clock';
 import whistle from './whistle';
 
 // A steam train on the line that runs along the front of the town. It keeps to a timetable: every ten minutes on the town's own
@@ -55,17 +55,24 @@ const usual = { car: '#c43f3a', ends: '#8f2b2c', roof: '#4a4458', boiler: '#3f7c
 const patriotic = { car: '#ffffff', ends: '#d8433f', roof: '#35589e', boiler: '#35589e', shine: '#7f9fe0', bands: '#ffffff', cab: '#d8433f', top: '#35589e', tender: '#ffffff', name: '#35589e', trim: '#d8433f', panel: '#ffffff', frame: '#c43f3a', wheel: '#d8433f' };
 const spooky = { car: '#5d4a91', ends: '#3a2d5e', roof: '#2e283b', boiler: '#3d3650', shine: '#6d6488', bands: '#f08a35', cab: '#5d4a91', top: '#2e283b', tender: '#3d3650', name: '#ffa552', trim: '#f08a35', panel: '#f08a35', frame: '#e07a2a', wheel: '#e07a2a' };
 
+// Everything's drawn in layers, since Safari only dims whole drawings at night, not parts of one
+const Layer = ({ wide = 300, over = false, className = '', children }) => (
+  <svg viewBox={`0 0 ${wide} 156`} className={`block w-full overflow-visible ${over ? 'absolute inset-0' : ''} ${className}`} strokeLinejoin="round" strokeLinecap="round" stroke={ink} strokeWidth="4" aria-hidden="true">{children}</svg>
+);
+
 // the engine, its coal and the passenger car, decorated for Christmas, the Fourth of July and Halloween
-export const Cars = ({ lettering }) => {
+export const Cars = ({ lettering, wide = 300 }) => {
   const { festive: dressed, flag, bunting, cargo, haunted } = useSeason();
   const american = flag === 'american';
   const paint = american ? patriotic : haunted ? spooky : usual;
   const window = haunted ? 'eerie' : undefined; // green after dark
   return (
     <>
+      <Layer wide={wide}>
       <ellipse className="shadow-day" cx="152" cy="137" rx="146" ry="10" fill="#2f2430" opacity="0.28" stroke="none" />
       <ellipse className="shadow-day" cx="407" cy="137" rx="106" ry="10" fill="#2f2430" opacity="0.28" stroke="none" />
-      <g className="dims">
+      </Layer>
+      <Layer wide={wide} over className="dims">
         {[0, 1, 2, 3].map((i) => <circle key={i} className="smoke" cx="55" cy="6" r="10" fill="#fff" stroke="none" style={{ animationDelay: `${i * -1.5}s` }} />)}
         {/* the passenger car */}
         <path d="M294 113 H314" strokeWidth="6" />
@@ -109,40 +116,44 @@ export const Cars = ({ lettering }) => {
         <g transform="translate(123 119)"><g className="rod" data-r={21}>
           <path d="M0 0 H50" strokeWidth="9" /><path d="M0 0 H50" stroke="#c9cfda" strokeWidth="4" />
         </g></g>
-      </g>
-      {/* lit at night: the lamp, the driver's window and the passengers' */}
-      <path className={window} d="M168 45 H206 V70 H168Z" fill="#ffe39a" />
-      <path d="M187 45 V70" strokeWidth="3" />
-      <path className={window} d="M343 51 h26 v24 h-26Z M377 51 h26 v24 h-26Z M411 51 h26 v24 h-26Z M445 51 h26 v24 h-26Z M319 55 h10 v18 h-10Z M485 55 h10 v18 h-10Z" fill="#ffe39a" strokeWidth="3.500" />
-      {haunted && (
-        <>
-          {/* a passenger, a cobweb, and a pumpkin riding on the front */}
-          <path d="M381 74 V64 Q381 54 390 54 Q399 54 399 64 V74 L395.500 71 L391.500 74 L388 71 L384.500 74Z" fill="#fff" strokeWidth="2" />
-          <path d="M387 62 V64.500 M393 62 V64.500" strokeWidth="2.600" /><path d="M390 67.500 V68" strokeWidth="2.600" />
-          <g className="dims">
+        {/* a cobweb, and a pumpkin riding on the front */}
+        {haunted && (
+          <g>
             <g fill="none" stroke="#fff" strokeWidth="1.300"><path d="M479 81 L445 83 M479 81 L451 96 M479 81 L464 105 M479 81 V107" /><path d="M468 81.500 Q469 85 470 86 Q472 89 474 89 Q477 90 479 90 M458 82.200 Q459 88 462 90.500 Q466 94 470.500 95 Q475 97 479 98 M449 82.800 Q451 90 455 94 Q460 100 466 102.500 Q473 104 479 105.500" /></g>
             <g transform="translate(35 101) scale(0.52)" strokeWidth="6"><Pumpkin carved /></g>
           </g>
-          <g className="glow" stroke="none"><SoftLight id="front-pumpkin" strength={0.6} color="#ffb84a" /><circle cx="35" cy="91" r="30" fill="url(#front-pumpkin)" /><path transform="translate(35 101) scale(0.52)" d={smile} fill="#ffe07a" /></g>
-        </>
-      )}
+        )}
       {american && (
-        <g className="dims">
+        <g>
           {[356, 390, 424, 458].map((x) => <Bunting key={x} at={[x, 80]} size={0.36} ink={ink} colors={bunting[0]} />)}
           <path d="M44 68 L47.500 76.500 L56.500 77 L49.500 82.800 L52 91.500 L44 86.500 L36 91.500 L38.500 82.800 L31.500 77 L40.500 76.500Z" fill="#fff" strokeWidth="2.500" />
           {/* streaming out behind */}
           <g transform="translate(494 20) scale(0.72) translate(-200 0)" strokeWidth="5"><Flag /><path d="M200 0 V-39" /></g>
         </g>
       )}
-      {dressed && (
-        <>
-          <StringLights id="car-lights" from={[304, 41]} to={[510, 41]} swags={5} colors={festive} />
-          <g className="dims">
+        {dressed && (
+          <g>
             <circle cx="34" cy="82" r="12" fill="none" strokeWidth="11.500" /><circle cx="34" cy="82" r="12" fill="none" stroke="#3f9158" strokeWidth="6.500" />
             <g fill="#ff5d55" stroke="none"><circle cx="24" cy="76" r="2" /><circle cx="43" cy="75" r="2" /><circle cx="45" cy="87" r="2" /><circle cx="23" cy="87" r="2" /></g>
             <path d="M34 93 L25 88 V99Z M34 93 L43 88 V99Z" fill="#e8413c" strokeWidth="2.500" /><circle cx="34" cy="93.500" r="2.600" fill="#e8413c" strokeWidth="2.200" />
           </g>
+        )}
+      </Layer>
+      <Layer wide={wide} over>
+      {/* lit at night: the lamp, the driver's window and the passengers' */}
+      <path className={window} d="M168 45 H206 V70 H168Z" fill="#ffe39a" />
+      <path d="M187 45 V70" strokeWidth="3" />
+      <path className={window} d="M343 51 h26 v24 h-26Z M377 51 h26 v24 h-26Z M411 51 h26 v24 h-26Z M445 51 h26 v24 h-26Z M319 55 h10 v18 h-10Z M485 55 h10 v18 h-10Z" fill="#ffe39a" strokeWidth="3.500" />
+      {haunted && (
+        <>
+          {/* a passenger, and the pumpkin's glow */}
+          <path d="M381 74 V64 Q381 54 390 54 Q399 54 399 64 V74 L395.500 71 L391.500 74 L388 71 L384.500 74Z" fill="#fff" strokeWidth="2" />
+          <path d="M387 62 V64.500 M393 62 V64.500" strokeWidth="2.600" /><path d="M390 67.500 V68" strokeWidth="2.600" />
+          <g className="glow" stroke="none"><SoftLight id="front-pumpkin" strength={0.6} color="#ffb84a" /><circle cx="35" cy="91" r="30" fill="url(#front-pumpkin)" /><path transform="translate(35 101) scale(0.52)" d={smile} fill="#ffe07a" /></g>
         </>
+      )}
+      {dressed && (
+        <StringLights id="car-lights" from={[304, 41]} to={[510, 41]} swags={5} colors={festive} />
       )}
       <g className="glow" stroke="none">
         <linearGradient id="headlight" x1="1" x2="0"><stop offset="0" stopColor="#ffe6a3" stopOpacity="0.5" /><stop offset="1" stopColor="#ffe6a3" stopOpacity="0" /></linearGradient>
@@ -154,6 +165,7 @@ export const Cars = ({ lettering }) => {
         <ellipse cx="407" cy="63" rx="125" ry="50" fill="url(#window-light)" />
       </g>
       <path d="M20 42 H36 V60 H20Z" fill="#ffd25e" /><path d="M20 42 Q10 51 20 60Z" fill="#fffbe0" />
+      </Layer>
     </>
   );
 };
@@ -206,7 +218,7 @@ export default function Train({ lettering }) {
       // each wheel turns by exactly as far as the train has gone
       const turn = (element, x) => (x / element.dataset.r) * (180 / Math.PI);
       moving = [
-        go(engine, (x) => `translateX(${x}px)`),
+        go(engine, (x) => `translateX(${(x * unit).toFixed(2)}px)`),
         ...[...root.querySelectorAll('.wheel')].map((wheel) => go(wheel, (x) => `rotate(${turn(wheel, x)}deg)`)),
         // around with the wheels, but always level
         ...[...root.querySelectorAll('.rod')].map((rod) => go(rod, (x) => `rotate(${turn(rod, x)}deg) translateX(9px) rotate(${-turn(rod, x)}deg)`)),
@@ -245,26 +257,29 @@ export default function Train({ lettering }) {
     };
   }, []);
   return (
-    <button type="button" ref={train} className="train block w-full" aria-label="Steam train" onClick={press}>
-      <svg viewBox="0 0 300 156" className="block w-full overflow-visible" strokeLinejoin="round" strokeLinecap="round" stroke={ink} strokeWidth="4" aria-hidden="true">
-        <Signal x={541} />
-        {/* beside the passenger car */}
-        <g transform="translate(220 0)"><Platform lettering={lettering} /></g>
-        {/* the track */}
-        <g className="dims">
-          <Track from={-6296} to={6124} />
-        </g>
-        <g className="engine" style={{ visibility: 'hidden' }}>
-          <Cars lettering={lettering} />
-        </g>
-      </svg>
+    <button type="button" ref={train} className="train relative block w-full" aria-label="Steam train" onClick={press}>
+      {/* the platform is beside the passenger car */}
+      <Layer className="dims">
+        <SignalPost x={541} />
+        <g transform="translate(220 0)"><Platform /></g>
+        <Track from={-6296} to={6124} />
+      </Layer>
+      <Layer over className="board-lit">
+        <SignalLamps x={541} />
+        <g transform="translate(220 0)"><StationSign lettering={lettering} /></g>
+      </Layer>
+      <Layer over>
+        <SignalLight x={541} />
+        <g transform="translate(220 0)"><StationClock x={187} y={0.5} /></g>
+      </Layer>
+      <div className="engine absolute inset-0" style={{ visibility: 'hidden' }}><Cars lettering={lettering} /></div>
       <style jsx global>{`
         .rod { transform: translateX(9px); }
         .night .eerie { fill: #a6f56c; }
         /* only the engine itself can be pressed, wherever it is */
         .place .train { pointer-events: none; }
-        .train .engine { pointer-events: auto; cursor: pointer; }
-        .train .smoke, .train .glow { pointer-events: none; }
+        .train .engine svg > * { pointer-events: auto; cursor: pointer; }
+        .train .engine .smoke, .train .engine .glow { pointer-events: none; }
       `}</style>
     </button>
   );

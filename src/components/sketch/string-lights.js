@@ -23,7 +23,7 @@ export default function StringLights({ id, from: [x1, y1], to: [x2, y2], swags =
       <path d={`M${x1} ${y1} ${wire}`} fill="none" stroke="#2f2338" strokeWidth="2.200" />
       {bulbs.map(([x, y], i) => (
         <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`} style={{ '--beat': `${4.5 + ((i * 7) % 5) * 0.8}s`, '--from': `${-((i * 3.7) % 8)}s`, ...(colors && { '--off': colors[i % colors.length], '--lit': colors[i % colors.length], '--low': colors[i % colors.length] }) }}>
-          <g className="glow"><circle className="fairy-light" cy="5" r="17" fill={`url(#${id}-${colors ? i % colors.length : 0})`} /></g>
+          <g className="glow" stroke="none"><circle className="fairy-light" cy="5" r="17" fill={`url(#${id}-${colors ? i % colors.length : 0})`} /></g>
           <path d="M0 0 V2" stroke="#2f2338" strokeWidth="4" />
           <ellipse className="fairy" cy="5.500" rx="3.300" ry="4.100" stroke="#3b2416" strokeWidth="1.600" />
         </g>

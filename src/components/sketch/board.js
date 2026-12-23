@@ -10,12 +10,18 @@ const ink = '#3b2416';
 const lines = [197, 390].flatMap((top, i) => [[361, 368, 378, 360, 373, 369, 194], [380, 377, 381, 379, 362, 364, 235]][i].map((width, n) => [Math.round(top + 25.6 * (n + 0.5)), width]));
 const Pin = ({ x, y, color }) => <circle cx={x} cy={y} r="13" fill={color} strokeWidth="7" />;
 
+// (each layer is dimmed as a whole: Safari doesn't dim part of a drawing)
+const Layer = ({ className = '', children }) => (
+  <svg viewBox="0 0 170 150" className={`block w-full overflow-visible ${className}`} strokeLinejoin="round" strokeLinecap="round" stroke={ink} strokeWidth="3.500" aria-hidden="true">{children}</svg>
+);
+
 export default function Board({ show, lettering }) {
   return (
-    <button type="button" className="board block w-full" aria-label="About" aria-haspopup="dialog" onClick={() => show({ kind: 'about', name: 'About' })}>
-      <svg viewBox="0 0 170 150" className="block w-full overflow-visible" strokeLinejoin="round" strokeLinecap="round" stroke={ink} strokeWidth="3.500" aria-hidden="true">
+    <button type="button" className="board relative block w-full" aria-label="About" aria-haspopup="dialog" onClick={() => show({ kind: 'about', name: 'About' })}>
+      <Layer>
         <ellipse className="shadow-day" cx="88" cy="146" rx="78" ry="6" fill="var(--shadow)" opacity="0.3" stroke="none" />
-        <g className="board-lit">
+      </Layer>
+      <Layer className="board-lit absolute inset-0">
           <path d="M24 100 H34 V146 H24Z M136 100 H146 V146 H136Z" fill="#8a5429" />
           <g transform="translate(9 2) scale(0.19)" strokeWidth="17">
             <path d="M0 88 H800 V700 H0Z" fill="#b5783f" />
@@ -43,14 +49,15 @@ export default function Board({ show, lettering }) {
               </g>
             </g>
           </g>
-        </g>
+      </Layer>
+      <Layer className="absolute inset-0">
         {/* softly lit at night, from edge to edge */}
         <g className="glow" stroke="none">
           <SoftLight id="board-light" strength={0.3} />
           <path d="M9 135 V20 L8 16 L85 2 L162 16 L161 20 V135Z" fill="#ffdf94" opacity="0.13" />
           <ellipse cx="85" cy="78" rx="135" ry="108" fill="url(#board-light)" />
         </g>
-      </svg>
+      </Layer>
       <style jsx global>{`
         .board-lit { filter: var(--dim-less, none); }
         .board { transform-origin: 50% 100%; transition: transform 0.25s ease-out; }

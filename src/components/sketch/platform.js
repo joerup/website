@@ -1,11 +1,8 @@
-import StationClock from './station-clock';
-
-// The little platform the train stops at, just behind the track. Drawn on the train's own drawing (train.js).
-const ink = '#3b2416';
-export default function Platform({ lettering }) {
+// The little platform the train stops at, just behind the track. Drawn on the train's own drawing (train.js), which has its
+// sign on a brighter layer, and the time on that (station-clock.js).
+export default function Platform() {
   return (
-    <>
-      <g className="dims" stroke={ink} strokeWidth="4">
+    <g strokeWidth="4">
         {/* a boarded top on a brick edge, seen from the same angle as the track: straight on, from slightly above, with the boards square to the rails like the ties */}
         <path d="M84 91 H290 V108 H84Z" fill="#d79a5a" />
         <path d={Array.from({ length: 11 }, (_, i) => `M${101.2 + i * 17.17} 93 V106`).join(' ')} stroke="#a86b3a" strokeWidth="2" />
@@ -23,8 +20,12 @@ export default function Platform({ lettering }) {
           <path d="M137 -33 L127 -13 M187 -33 V-13 M237 -33 L247 -13" stroke="#3f857b" strokeWidth="2.500" />
           {Array.from({ length: 11 }, (_, i) => <path key={i} d={`M${88 + i * 18} -12 h18 v5 q0 8 -9 8 q-9 0 -9 -8Z`} fill={i % 2 ? '#5fb0a4' : '#fff4da'} strokeWidth="3" />)}
         </g>
-      </g>
-      <g className="board-lit" stroke={ink} strokeWidth="3.500">
+    </g>
+  );
+}
+
+export const StationSign = ({ lettering }) => (
+  <g strokeWidth="3.500">
         {/* the name, standing on the roof */}
         <path d="M150 -50 V-58 M224 -50 V-58" />
         <path d="M131 -82 H243 V-57 H131Z" fill="#a4683a" />
@@ -32,8 +33,5 @@ export default function Platform({ lettering }) {
         {/* the time, kept by train.js */}
         <path d="M155 -18 V-10 M219 -18 V-10" />
         <path d="M131 -12 H243 V13 H131Z" fill="#1d1529" />
-      </g>
-      <StationClock x={187} y={0.5} />
-    </>
-  );
-}
+  </g>
+);

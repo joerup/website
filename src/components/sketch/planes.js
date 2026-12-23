@@ -61,10 +61,10 @@ const plot = (width, height, size, towed) => {
 
 // Writes on the banner and cuts the cloth to fit, with a notch in the far end. Gives its length, in the plane's own units.
 const letter = (plane, phrase) => {
-  const [cloth, line, words] = ['.cloth > path', '#banner-line', '.cloth textPath'].map((part) => plane.querySelector(part));
+  const [cloth, words, ruler] = ['.cloth > path', '.cloth textPath', '.ruler'].map((part) => plane.querySelector(part));
   words.textContent = phrase;
-  line.setAttribute('d', 'M0 0 H2000'); // room to measure them
-  const long = words.getComputedTextLength() + 44;
+  ruler.textContent = phrase; // measured in a straight line, since Safari leaves out whatever doesn't fit on the curve
+  const long = ruler.getComputedTextLength() + 44;
   const [near, middle, end] = [-92, -92 - long / 2, -92 - long];
   cloth.setAttribute('d', `M${near} -21 Q${near - long / 4} -29 ${middle} -21 T${end} -21 L${end + 16} 2 L${end} 25 Q${end + long / 4} 33 ${middle} 25 T${near} 25Z`);
   return long;
@@ -91,6 +91,7 @@ const Plane = ({ lettering }) => (
           <path fill="var(--cloth)" strokeWidth="4" />
           <defs><path id="banner-line" /></defs>
           <text textAnchor="middle" fontSize="29" letterSpacing="1" fill="var(--letters)" stroke="none" style={lettering}><textPath href="#banner-line" /></text>
+          <text className="ruler" fontSize="29" letterSpacing="1" visibility="hidden" style={lettering} />
         </g>
       </g>
       <g stroke={ink} strokeWidth="4">

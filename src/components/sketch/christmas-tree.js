@@ -68,7 +68,7 @@ export default function ChristmasTree({ Layer }) {
       </Layer>
       <style jsx global>{`
         .tree-light { animation: tree-light 2.8s ease-in-out infinite; }
-        @keyframes tree-light { 50% { filter: brightness(0.72); } }
+        @keyframes tree-light { 50% { opacity: 0.72; } }
         .star-light { transform-box: fill-box; transform-origin: center; animation: star-light 4s ease-in-out infinite alternate; }
         @keyframes star-light { from { transform: scale(0.88); } to { transform: scale(1.12); } }
         @media (prefers-reduced-motion: reduce) { .tree-light, .star-light { animation: none; } }

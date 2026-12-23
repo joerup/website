@@ -161,7 +161,7 @@ function Theater({ videos }) {
       <Spot of={T} at={[28, 132, 432, 50]} className="marquee-text flex items-center px-[5.7cqw] text-[#3d1420]">
         <Marquee title={video.title} className={`${marquee.className} flex-1 min-w-0 text-center uppercase relative top-[0.057em] text-[3.54cqw] leading-[1.08] tracking-[0.04em] line-clamp-2 [text-wrap:balance]`} />
       </Spot>
-      <Spot of={T} at={[106, 207, 276]} className="aspect-video bg-black overflow-hidden rounded-[0.8cqw] shadow-[0_0_5cqw_rgba(190,220,255,0.55)]">
+      <Spot of={T} at={[106, 202, 276]} className="aspect-video bg-black overflow-hidden rounded-[0.8cqw] shadow-[0_0_5cqw_rgba(190,220,255,0.55)]">
         {playing ? (
           <iframe
             key={video.id}
@@ -445,12 +445,15 @@ function Shop({ show, calendar }) {
 // the mountains, which start low to leave plenty of sky. On a phone it's all one picture that scrolls together.
 // `scroll` is how far that takes, as a share of the screen's height (the scene's top margin in the styles below).
 const scroll = 0.54;
+// Safari scrolls the page a moment before a script can shift anything on it, so shifting the buildings on their way up (`near`) makes them jitter.
+// There they all just scroll together. This is something only Safari knows, for telling it apart here and in the styles below.
+const safari = '(font: -apple-system-body) and (-webkit-appearance: none)';
 const useParallax = () => {
   const town = useRef(null);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const [name, far, planes, birds] = ['.title', '.far', '.planes', '.flock'].map((part) => town.current.querySelector(part));
-    const places = [...town.current.querySelectorAll('[data-near]')];
+    const places = window.CSS?.supports?.(safari) ? [] : [...town.current.querySelectorAll('[data-near]')];
     const balloons = [...town.current.querySelectorAll('.balloon')];
     const orbs = [...town.current.querySelectorAll('.orb, .stars, .clouds, .northern-lights, .fireworks-sky, .among-stars')];
     const under = town.current.querySelector('.under-name');
@@ -697,6 +700,7 @@ export default function Town({ videos, holiday: guess }) {
         }
         @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
           .place { transform: translateY(var(--near)); }
+          @supports ${safari} { .place { transform: none; } }
           .title { transform: translateY(19vh); }
           .far { transform: translateY(30vh); }
           .sky .orb, .sky .stars, .sky .clouds, .town > .northern-lights, .town > .fireworks-sky, .sky-life .among-stars { --low: 1; }

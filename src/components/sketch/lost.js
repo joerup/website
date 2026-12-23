@@ -61,7 +61,7 @@ export default function Lost({ holiday: guess }) {
           </g>
         </Layer>
         <button type="button" className="lost-train" aria-label="Steam train" onClick={press}>
-          <svg viewBox="0 0 520 156" className="block w-full overflow-visible" strokeLinejoin="round" strokeLinecap="round" stroke={ink} strokeWidth="4" aria-hidden="true"><Cars lettering={chunky} /></svg>
+          <Cars lettering={chunky} wide={520} />
         </button>
       </div>
       <div className="lost-words">
