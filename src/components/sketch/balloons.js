@@ -3,14 +3,14 @@ import SoftLight from './glow';
 
 // One hot air balloon for each contact link, on either side of the name.
 // x, top: where it ends up once the town is in view (percent of the screen's width and height), rise: how far below
-// that it starts, size: compared to the others. colors: the service's own, from the outside in, then its icon's. mx, my: on a phone, percent of the width, and pixels down from the top of the cluster.
+// that it starts, size: compared to the others. colors: the service's own, from the outside in, then its icon's. mx, my: on a phone, percent of the width, and how far down from the top of the cluster, as a share of its --spread (town.js).
 const flights = {
-  Email: { x: 19, top: 10.5, rise: 53, size: 1.1, mx: 17, my: 8, colors: ['#ea4335', '#fbbc04', '#ea4335', '#ea4335'] },
-  GitHub: { x: 11.5, top: 16, rise: 35.5, size: 0.9, mx: 46, my: 0, colors: ['#1f2328', '#8250df', '#1f2328', '#1f2328'] },
-  LinkedIn: { x: 4.5, top: 11, rise: 49, size: 1, mx: 74, my: 10, colors: ['#0a66c2', '#ffffff', '#0a66c2', '#0a66c2'] },
-  YouTube: { x: 82, top: 8.5, rise: 54.5, size: 1.1, mx: 29, my: 78, colors: ['#ff0000', '#ffffff', '#ff0000', '#ff0000'] },
-  X: { x: 89.5, top: 16, rise: 35.5, size: 0.9, mx: 58, my: 75, colors: ['#0f0f10', '#c3c9d1', '#0f0f10', '#0f0f10'] },
-  Instagram: { x: 95.5, top: 8.5, rise: 56, size: 1, mx: 86, my: 80, colors: ['#f0287f', '#ffb347', '#f0287f', 'url(#instagram)'] },
+  Email: { x: 19, top: 10.5, rise: 53, size: 1.1, mx: 9, my: 0.62, colors: ['#ea4335', '#fbbc04', '#ea4335', '#ea4335'] },
+  GitHub: { x: 11.5, top: 16, rise: 35.5, size: 0.9, mx: 25.5, my: 0, colors: ['#1f2328', '#8250df', '#1f2328', '#1f2328'] },
+  LinkedIn: { x: 4.5, top: 11, rise: 49, size: 1, mx: 42, my: 0.8, colors: ['#0a66c2', '#ffffff', '#0a66c2', '#0a66c2'] },
+  YouTube: { x: 82, top: 8.5, rise: 54.5, size: 1.1, mx: 58.5, my: 0.1, colors: ['#ff0000', '#ffffff', '#ff0000', '#ff0000'] },
+  X: { x: 89.5, top: 16, rise: 35.5, size: 0.9, mx: 74.5, my: 1, colors: ['#0f0f10', '#c3c9d1', '#0f0f10', '#0f0f10'] },
+  Instagram: { x: 95.5, top: 8.5, rise: 56, size: 1, mx: 91, my: 0.3, colors: ['#f0287f', '#ffb347', '#f0287f', 'url(#instagram)'] },
 };
 const ink = '#352a45';
 
@@ -61,14 +61,14 @@ export default function Balloons() {
             aria-label={name}
             data-rise={rise}
             className="balloon"
-            style={{ '--x': `${x}%`, '--top': `${top}vh`, '--rise': `${rise}vh`, '--size': size, '--mx': `${mx}%`, '--my': `${my}px`, '--bob': `${5 + ((i * 3) % 4) * 0.7}s`, '--late': `${-i * 1.7}s` }}
+            style={{ '--x': `${x}%`, '--top': `${top}vh`, '--rise': `${rise}vh`, '--size': size, '--mx': `${mx}%`, '--my': my, '--bob': `${5 + ((i * 3) % 4) * 0.7}s`, '--late': `${-i * 1.7}s`, '--glide': `balloon-${name.toLowerCase()}` }}
           >
             <span className="launch"><span className="bob"><span className="lift"><Balloon name={name} icon={icon} colors={colors} /></span></span></span>
           </a>
         );
       })}
       <style jsx global>{`
-        .balloon { position: absolute; left: var(--mx); top: calc(var(--cluster) + var(--my)); width: calc(47px * var(--size)); margin-left: calc(-23.5px * var(--size)); will-change: transform; }
+        .balloon { position: absolute; left: var(--mx); --wide: min(57px, 15.2vw); top: calc(var(--cluster) + var(--my) * var(--spread)); width: calc(var(--wide) * var(--size)); margin-left: calc(var(--wide) * var(--size) / -2); will-change: transform; }
         .launch, .bob, .lift { display: block; }
         .bob { transform-origin: 50% 40%; animation: bob var(--bob) ease-in-out var(--late) infinite alternate; }
         @keyframes bob { from { transform: translateY(-4%) rotate(-1.5deg); } to { transform: translateY(4%) rotate(1.5deg); } }

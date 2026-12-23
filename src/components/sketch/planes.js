@@ -1,10 +1,14 @@
 import { useEffect, useRef } from 'react';
+import refit from './refit';
 import { useSeason } from './seasons';
 
 // About once a minute, a little propeller plane crosses the open sky, always above the name. Each flight has a shade, height,
 // speed and direction of its own, and now and then a loop. Once in a while it tows a banner instead.
+// There are none on phones.
 const rarely = 1 / 6; // of flights
-const phrases = ['WELCOME', 'HOLD THE CLOCK', 'TRAIN ON THE NINES', 'FLIP THE CALENDAR']; // what the banners say, one picked at random; add more here. Half of the time it's one of the season's own, if it has any (`banners` in seasons.js)
+// What the banners say, one picked at random; add more here. Half of the time it's one of the season's own, if it has any (`banners` in seasons.js).
+// There are none on the Glance page.
+const phrases = ['WELCOME', 'HOLD THE CLOCK', 'TRAIN ON THE NINES', 'FLIP THE CALENDAR'];
 const paints = [['#ffffff', '#c3c8d1'], ['#e9ebef', '#a3aab6'], ['#c9ced6', '#f4f5f7']]; // whites and grays: body, wings
 const ink = '#352a45';
 const between = (low, high) => low + Math.random() * (high - low);
@@ -12,19 +16,15 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 // The way across, as keyframes. Worked out from left to right, then mirrored for flights the other way.
 const plot = (width, height, size, towed) => {
-  const wide = width >= 768;
   const back = Math.random() < 0.5;
-  // on a phone there's just a strip of sky up there, in pixels (--above in town.js)
-  const base = wide ? height * between(0.07, 0.15) : between(62, 84);
-  const sway = wide ? height * between(0.008, 0.025) : between(2, 5);
+  const base = height * between(0.07, 0.15);
+  const sway = height * between(0.008, 0.025);
   const waves = between(1, 2.2) * Math.PI;
   const start = between(0, Math.PI * 2);
-  const climb = wide ? height * between(-0.05, 0.05) : between(-8, 8);
-  const loops = !towed && base > (wide ? height * 0.125 : 74) && Math.random() < 0.55;
-  // on a phone, in the left half, clear of the link in the corner
-  const spot = wide ? between(0.3, 0.7) : between(0.28, 0.45);
-  const loop = loops ? (back && !wide ? 1 - spot : spot) : null;
-  const radius = wide ? Math.min(height * 0.055, width * 0.09) : 27;
+  const climb = height * between(-0.05, 0.05);
+  const loops = !towed && base > height * 0.125 && Math.random() < 0.55;
+  const loop = loops ? between(0.3, 0.7) : null;
+  const radius = Math.min(height * 0.055, width * 0.09);
   const room = size + towed; // off either side, for the banner to clear the screen
   const at = (t) => [-room + t * (width + room * 2), base + Math.sin(start + t * waves) * sway + (0.5 - t) * climb];
   const points = [];
@@ -113,10 +113,12 @@ const Plane = ({ lettering }) => (
   </div>
 );
 
-export default function Planes({ lettering }) {
+export default function Planes({ lettering, list }) {
   const sky = useRef(null);
   const greetings = useRef();
   greetings.current = useSeason().banners || [];
+  const glance = useRef();
+  glance.current = list;
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const plane = sky.current.querySelector('.plane');
@@ -126,20 +128,23 @@ export default function Planes({ lettering }) {
     const fly = () => {
       timer = setTimeout(fly, between(50000, 70000));
       const [width, height] = [window.innerWidth, window.innerHeight];
+      if (width < 768) return;
       const [body, wing] = pick(paints);
       // the smaller ones are further away, so they seem slower too
-      const towing = width >= 768 && Math.random() < rarely; // there's no room for a banner on a phone
+      const fresh = (all) => all.filter(([phrase]) => phrase !== last);
+      const special = fresh(greetings.current);
+      const plain = fresh(phrases.map((phrase) => [phrase, '#fff8e6', '#d2402f']));
+      const banners = special.length && Math.random() < 0.5 ? special : plain;
+      const towing = !glance.current && Math.random() < rarely;
       const near = towing ? 1 : between(0.6, 1);
-      const size = Math.min(width, height) * (width >= 768 ? 0.073 : 0.128) * near;
+      const size = Math.min(width, height) * 0.073 * near;
       plane.style.width = `${size}px`;
       plane.style.setProperty('--body', body);
       plane.style.setProperty('--wing', wing);
       plane.classList.toggle('towing', towing);
       let long;
       if (towing) {
-        const fresh = (list) => list.filter(([phrase]) => phrase !== last);
-        const special = Math.random() < 0.5 ? fresh(greetings.current) : [];
-        const [phrase, cloth, letters] = pick(special.length ? special : fresh(phrases.map((plain) => [plain, '#fff8e6', '#d2402f'])));
+        const [phrase, cloth, letters] = pick(banners);
         last = phrase;
         plane.style.setProperty('--cloth', cloth);
         plane.style.setProperty('--letters', letters);
@@ -149,6 +154,7 @@ export default function Planes({ lettering }) {
       if (towing) lay(plane, long, back);
       plane.style.visibility = 'visible';
       flight = plane.animate(frames, { duration: Math.min(45000, (far / (width * near)) * between(17000, 24000)) });
+      refit(flight, frames, (bigger) => { plane.style.width = `${size * bigger}px`; });
       flight.onfinish = () => { plane.style.visibility = 'hidden'; };
     };
     timer = setTimeout(fly, between(8000, 25000));
@@ -158,13 +164,15 @@ export default function Planes({ lettering }) {
     <div ref={sky} className="planes" aria-hidden="true">
       <Plane lettering={lettering} />
       <style jsx global>{`
-        .planes { position: absolute; inset: 0 0 auto; height: var(--sky-height); overflow: hidden; pointer-events: none; will-change: transform; }
-        @media (min-width: 768px) { .planes { position: fixed; inset: 0; height: auto; } }
+        .planes { position: fixed; inset: 0; overflow: hidden; pointer-events: none; will-change: transform; }
+        @media (max-width: 767.98px) { .planes { display: none; } }
         .plane { position: absolute; left: 0; top: 0; visibility: hidden; will-change: transform; }
         .plane-layer { position: absolute; left: -50%; top: 0; width: 100%; transform: translateY(-50%); overflow: visible; }
         .plane-body { filter: var(--dim-sign, none); }
         .banner { display: none; }
         .towing .banner { display: block; }
+        /* one that was already up when you switched to the Glance page flies on without it */
+        .strip .towing .banner { display: none; }
         .cloth { transform-origin: -92px 2px; animation: flutter 1.3s ease-in-out infinite alternate; }
         @keyframes flutter { from { transform: skewY(-1.6deg); } to { transform: skewY(1.6deg) scaleX(0.99); } }
         .propeller { transform-box: fill-box; transform-origin: center; animation: propeller 0.16s linear infinite alternate; }

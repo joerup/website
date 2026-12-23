@@ -10,8 +10,8 @@ const shapes = [
 const most = 4;
 const between = (from, to) => from + Math.random() * (to - from);
 
-// Anything from a clear sky to `most` clouds, all equally likely.
-// size: percent of the screen's shorter side, across. y: percent of the screen's height as the page opens. my: on a phone,
+// On a phone, anything from a clear sky to `most` clouds, all equally likely.
+// size: percent of the screen's shorter side, across. y: on a wide screen, percent of its height as the page opens. my: on a phone,
 // pixels from the top of the sky for the high ones, and from the top of the balloons for the low ones.
 const weather = () => {
   const count = Math.floor(Math.random() * (most + 1));
@@ -21,15 +21,34 @@ const weather = () => {
     const high = i % 2 === first;
     const shape = Math.floor(Math.random() * shapes.length);
     const size = between(13, 26);
-    const [w, h] = shapes[shape].size;
     return {
       high,
       shape,
       size,
-      y: high ? between(1, 20 - (size * h) / w) : between(49, 55),
       my: high ? between(8, 54) : between(-45, 135),
       seconds: between(200, 300),
       at: (shift + (i + between(0, 0.8)) / count) % 1, // spread across the sky
+    };
+  });
+};
+
+// A wide screen has more room, so there are always a few: two or three above the name (on either page), and the rest below it, down to the mountains
+const plenty = () => {
+  const above = Math.random() < 0.5 ? 2 : 3;
+  const shift = Math.random();
+  return Array.from({ length: above + 5 }, (_, i) => {
+    const high = i < above;
+    const shape = Math.floor(Math.random() * shapes.length);
+    const size = high ? between(12, 19) : between(14, 26);
+    const [w, h] = shapes[shape].size;
+    return {
+      wide: true,
+      high,
+      shape,
+      size,
+      y: high ? between(0.5, Math.max(1, 9.5 - (size * h) / w)) : 47 + (((i - above) * 2) % 5 + between(0.1, 0.9)) * 3,
+      seconds: between(200, 300),
+      at: (shift + i * 0.618) % 1, // never in a line
     };
   });
 };
@@ -41,14 +60,22 @@ const Shape = ({ puffs, base: [x, y, w, h] }) => (
   </>
 );
 
+const Puffs = ({ id, shape }) => (
+  <>
+    <clipPath id={id}><Shape {...shape} /></clipPath>
+    <g fill="var(--cloud-shade, #d5e6f3)"><Shape {...shape} /></g>
+    <g clipPath={`url(#${id})`}><g fill="var(--cloud, #fff)" transform="translate(-3 -7)"><Shape {...shape} /></g></g>
+  </>
+);
+
 export default function Clouds() {
   const [clouds, setClouds] = useState([]);
-  const sky = useRef(null);
-  useEffect(() => setClouds(weather()), []);
+  const layer = useRef(null);
+  useEffect(() => setClouds([...weather(), ...plenty()]), []);
   // While the hours fly by (see day.js) the clouds do too, 60 times as fast as they drift.
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const el = sky.current;
+    const el = layer.current;
     el.blow = (passed) => {
       el.querySelectorAll('.cloud').forEach((cloud) => {
         const drift = cloud.getAnimations().find(({ animationName }) => animationName === 'drift');
@@ -57,14 +84,12 @@ export default function Clouds() {
     };
   }, []);
   return (
-    <div ref={sky} className="clouds">
-      {clouds.map(({ high, shape, y, my, size, seconds, at }, i) => {
+    <div ref={layer} className="clouds">
+      {clouds.map(({ wide, high, shape, y, my, size, seconds, at }, i) => {
         const [w, h] = shapes[shape].size;
         return (
-          <svg key={i} viewBox={`0 0 ${w} ${h}`} className={`cloud ${high ? 'high' : ''}`} style={{ '--y': `${y}vh`, '--my': `${my}px`, '--size': size, '--seconds': `${seconds}s`, '--at': `${-at * seconds}s` }}>
-            <clipPath id={`cloud-${i}`}><Shape {...shapes[shape]} /></clipPath>
-            <g fill="var(--cloud-shade, #d5e6f3)"><Shape {...shapes[shape]} /></g>
-            <g clipPath={`url(#cloud-${i})`}><g fill="var(--cloud, #fff)" transform="translate(-3 -7)"><Shape {...shapes[shape]} /></g></g>
+          <svg key={i} viewBox={`0 0 ${w} ${h}`} className={`cloud ${high ? 'high' : ''} ${wide ? 'hidden md:block' : 'md:hidden'}`} style={{ '--y': `${y}vh`, '--my': `${my}px`, '--size': size, '--seconds': `${seconds}s`, '--at': `${-at * seconds}s` }}>
+            <Puffs id={`cloud-${i}`} shape={shapes[shape]} />
           </svg>
         );
       })}

@@ -21,31 +21,36 @@ import Flag from './flag';
 import Fountain from './fountain';
 import SoftLight from './glow';
 import Ground from './ground';
-import Grove from './grove';
+import Grove, { Treeline } from './grove';
 import StreetLamps from './lamps';
-import Mountains from './mountains';
+import Mountains, { close } from './mountains';
 import NorthernLights from './northern-lights';
 import Planes from './planes';
 import Marquee from './marquee';
+import List from '../list';
 import PageInfo from '../page-info';
 import Views from '../views';
-import Popup, { AboutGround, opens } from './popup';
+import LittleTrain from './little-train';
+import Popup, { opens } from './popup';
 import Pumpkins from './pumpkins';
 import useCalendar from './season-calendar';
 import { groundStyle, SeasonProvider, useSeason } from './seasons';
 import SkyLife, { FarSky } from './sky-life';
 import SnowCap from './snow-cap';
-import { TimetableGround } from './timetable';
 import Train from './train';
 import { Calculator, Calendar, CookieTin, Corner, SolarSystem, useCurl } from './town-objects';
 
 const marquee = Bebas_Neue({ subsets: ['latin'], weight: '400' });
 
 // near: how much closer than the App Store and theater it seems as you scroll (further away if negative).
-// x, w: percent of the scene's width; bottom: percent of its height. mx, my, mw: all percent of the width, on a phone.
-// (mx, my, mw: where it goes on a phone; without them, it isn't there on a phone)
-const Place = ({ x, bottom, w, mx, my, mw, z, mz = z, near = 0, children }) => (
-  <section className={`place ${mw ? '' : 'hidden md:block'}`} data-near={near || undefined} style={{ '--near': `${near}vh`, '--x': `${x}%`, '--b': `${100 - bottom}%`, '--w': `${w}%`, '--mx': `${mx}%`, '--my': `${my}cqw`, '--mw': `${mw}%`, '--z': z, '--mz': mz }}>
+// x, w: percent of the scene's width; bottom: percent of its height. phone: where it goes instead on a phone, or false if it isn't there.
+// decor: on a phone it's too small to press, so it's only a picture there (see useDecor).
+const Place = ({ x, bottom, w, phone, z, near = 0, decor, children }) => (
+  <section
+    className={`place ${phone === false ? 'hidden md:block' : ''} ${decor ? 'decor' : ''}`}
+    data-near={near || undefined}
+    style={{ '--near': `${near}vh`, '--x': `${x}%`, '--b': `${100 - bottom}%`, '--w': `${w}%`, '--z': z, ...(phone && { '--mx': `${phone.x}%`, '--mb': `${100 - phone.bottom}%`, '--mw': `${phone.w}%` }) }}
+  >
     {children}
   </section>
 );
@@ -97,7 +102,7 @@ function Theater({ videos }) {
     [1, videos.length - 1].forEach((by) => { new Image().src = `https://i.ytimg.com/vi/${videos[(index + by) % videos.length].id}/mqdefault.jpg`; });
   }, [index, videos]);
   const arrow = (label, by, d) => (
-    <button onClick={() => turn(by)} aria-label={label} className="signlit w-[8.2cqw] h-[8.2cqw] rounded-full border-[0.8cqw] border-[#3d1420] bg-[#ffd25e] text-[#3d1420] flex items-center justify-center active:translate-y-px">
+    <button onClick={() => turn(by)} aria-label={label} className="signlit hidden md:flex w-[8.2cqw] h-[8.2cqw] rounded-full border-[0.8cqw] border-[#3d1420] bg-[#ffd25e] text-[#3d1420] items-center justify-center active:translate-y-px">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" className="w-[60%]" aria-hidden="true"><path d={d} /></svg>
     </button>
   );
@@ -179,7 +184,7 @@ function Theater({ videos }) {
         ) : (
           <button onClick={() => setPlaying(true)} aria-label={`Play ${video.title}`} className="group absolute inset-0 w-full h-full">
             <img src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`} key={video.id} alt="" className={`w-full h-full object-cover ${turned ? 'picture' : ''}`} />
-            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[8cqw] h-[8cqw] rounded-full bg-black/35 group-hover:bg-black/55 transition-colors text-white/90 flex items-center justify-center">
+            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[8cqw] h-[8cqw] rounded-full bg-black/35 group-hover:bg-black/55 transition-colors text-white/90 hidden md:flex items-center justify-center">
               <svg viewBox="0 0 24 24" fill="currentColor" className="w-[60%]" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
             </span>
           </button>
@@ -391,9 +396,8 @@ function Shop({ show, calendar }) {
           <path d="M62 381 H152 M196 380 H276 M320 381 H410" stroke="#a86b3a" strokeWidth="3" />
         </g>
         <Bush x={26} y={402} />
-        {/* further in on wide screens, where the library covers this corner */}
-        <Bush x={454} y={402} className="md:hidden" />
-        <Bush x={433} y={402} className="hidden md:inline" />
+        {/* further in, since the library covers this corner */}
+        <Bush x={433} y={402} />
       </Drawing>
       {/* hanging wooden signs, the links to each app; the awning hangs in front of their ropes */}
       <svg viewBox={`0 0 ${P[0]} ${P[1]}`} className="absolute inset-0 w-full overflow-visible" strokeLinejoin="round" strokeLinecap="round">
@@ -456,27 +460,27 @@ const scroll = 0.54;
 // Safari scrolls the page a moment before a script can shift anything on it, so shifting the buildings on their way up (`near`) makes them jitter.
 // There they all just scroll together. This is something only Safari knows, for telling it apart here and in the styles below.
 const safari = '(font: -apple-system-body) and (-webkit-appearance: none)';
-const useParallax = () => {
+const useParallax = (still) => {
   const town = useRef(null);
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const [name, far, planes, birds] = ['.title', '.far', '.planes', '.flock'].map((part) => town.current.querySelector(part));
+    if (still || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const [name, far, trees, nearer, nearest, planes, birds] = ['.title', '.far', '.treeline', '.nearer', '.nearest', '.planes', '.flock'].map((part) => town.current.querySelector(part));
     const places = window.CSS?.supports?.(safari) ? [] : [...town.current.querySelectorAll('[data-near]')];
     const balloons = [...town.current.querySelectorAll('.balloon')];
     const orbs = [...town.current.querySelectorAll('.orb, .stars, .clouds, .northern-lights, .fireworks-sky, .among-stars')];
     const under = town.current.querySelector('.under-name');
     let frame;
     const move = (element, y) => { element.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`; };
+    const reset = () => {
+      [name, far, trees, nearer, nearest, planes, birds, ...balloons, ...places].forEach((element) => { element.style.transform = ''; });
+      orbs.forEach((orb) => orb.style.removeProperty('--low'));
+      under.style.opacity = '';
+      under.style.visibility = '';
+    };
     const update = () => {
       frame = null;
       const screen = window.innerHeight;
-      if (window.innerWidth < 768) {
-        [name, far, planes, birds, ...balloons, ...places].forEach((element) => { element.style.transform = ''; });
-        orbs.forEach((orb) => orb.style.removeProperty('--low'));
-        under.style.opacity = '';
-        under.style.visibility = '';
-        return;
-      }
+      if (window.innerWidth < 768) { reset(); return; }
       const y = Math.max(0, window.scrollY);
       const seen = Math.min(1, y / (screen * scroll));
       move(name, (1 - seen) * 0.19 * screen); // from the middle of the open sky
@@ -484,6 +488,9 @@ const useParallax = () => {
       under.style.opacity = Math.max(0, 1 - seen * 1.8).toFixed(3);
       under.style.visibility = seen > 0.55 ? 'hidden' : '';
       move(far, (1 - seen) * 0.3 * screen);
+      move(trees, (1 - seen) * 0.35 * screen);
+      move(nearer, (1 - seen) * 0.42 * screen);
+      move(nearest, (1 - seen) * 0.46 * screen);
       orbs.forEach((orb) => orb.style.setProperty('--low', (1 - seen).toFixed(4))); // see the sky's styles
       // the birds and planes pass in front of the clouds and behind the mountains, so they go up by more than the one (0.19) and less than the other (0.3)
       [[birds, 0.22], [planes, 0.25]].forEach(([flyer, by]) => move(flyer, -seen * by * screen));
@@ -501,8 +508,10 @@ const useParallax = () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', queue);
       window.removeEventListener('resize', queue);
+      // back to how it all is at the top
+      reset();
     };
-  }, []);
+  }, [still]);
   return town;
 };
 
@@ -528,16 +537,33 @@ const explore = () => {
   frame = requestAnimationFrame(step);
 };
 
+// What's in the buildings can't be pressed on a phone or above the list, or reached with a keyboard or a screen reader: it's all in the list
+const useDecor = (town, always) => {
+  useEffect(() => {
+    const phone = window.matchMedia('(max-width: 767.98px)');
+    const set = () => town.current?.querySelectorAll('.decor').forEach((place) => place.toggleAttribute('inert', always || phone.matches));
+    set();
+    phone.addEventListener('change', set);
+    return () => phone.removeEventListener('change', set);
+  }, [town, always]);
+};
+
 // The opening only plays on a fresh visit. `seen` covers coming back from another page of the site; the script covers
 // the browser's back button loading the whole page again, and runs before anything is drawn.
 let seen = false;
 const cameBack = "if ((performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward') document.documentElement.classList.add('returned')";
 
-// at the very bottom, below the track, or on a phone at the end of the board
+// at the very bottom, below the track, or on a phone below the list
 const Copyright = () => <p className={`copyright ${soft.className}`} suppressHydrationWarning>© {new Date().getFullYear()} Joseph Rupertus</p>;
 
-export default function Town({ videos, holiday: guess }) {
-  const [returned] = useState(seen);
+// The town and the Glance page are both this, so going from one to the other only changes `list`, and everything in the sky carries on.
+// `list`: the Glance page, which is the same as the town on a phone. On a wide screen it's the view from the top of the town, with the list in front.
+export default function Town({ videos, holiday: guess, list = false }) {
+  const [back] = useState(seen);
+  // the opening doesn't play when coming back from the Glance page either
+  const switched = useRef(false);
+  if (list) switched.current = true;
+  const returned = back || switched.current;
   useEffect(() => { seen = true; }, []);
   // it's day or night here by the clock, so dark mode is off until you leave
   useEffect(() => {
@@ -546,87 +572,103 @@ export default function Town({ videos, holiday: guess }) {
     root.classList.remove('dark');
     return () => root.classList.toggle('dark', wasDark);
   }, []);
-  const town = useParallax();
+  const town = useParallax(list);
+  useDecor(town, list);
+  // what the clock (day.js) has put on the page itself, which React would otherwise take off when `list` changes
+  const kept = ['night', 'flying', 'told', 'warning'].filter((name) => town.current?.classList.contains(name)).join(' ');
   const calendar = useCalendar(guess);
   const { holiday } = calendar;
   const time = useDay(town, holiday);
   const [popup, setPopup] = useState(null);
   return (
     <SeasonProvider holiday={holiday}>
-    <main ref={town} data-season={holiday} className={`town font-literata ${returned ? 'returned' : ''}`} style={groundStyle(holiday)}>
+    <main ref={town} data-season={holiday} className={`town font-literata ${list ? 'strip' : ''} ${returned ? 'returned' : ''} ${kept}`} style={groundStyle(holiday)}>
       <script dangerouslySetInnerHTML={{ __html: cameBack }} />
-      <PageInfo path="/" />
+      <PageInfo path={list ? '/portfolio' : '/'} />
+      <Views at={list ? '/portfolio' : '/'} />
+      <div className="picture">
       <Sky />
       <NorthernLights />
       <FarSky />
       <Fireworks />
-      <Views at="/" />
       {/* printed on the sky, so everything else passes in front of it */}
       <header className="intro text-center px-6">
         <div className="title">
           <h1><CloudName /></h1>
           <div className={`under-name ${soft.className}`}>
             <p className="tagline">I like creating things that people find useful and fun.</p>
-            <button type="button" className="explore" onClick={explore}>
-              explore
+            <button type="button" className="explore" onClick={explore} aria-label="Down to the town">
               <svg viewBox="0 0 10 16" aria-hidden="true"><path d="M5 1 V14 M1 10 L5 14.500 L9 10" fill="none" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           </div>
         </div>
       </header>
       <SkyLife />
-      <Planes lettering={chunky} />
+      <Planes lettering={chunky} list={list} />
       <Flickering />
-      <div className="far"><Mountains /></div>
+      <div className="far"><Mountains className="hidden md:block" /><Mountains range={close} className="md:hidden" /></div>
+      <Treeline />
       <Balloons />
-      <div className="scene">
+      {/* on the Glance page it's still there, just not to be seen, so that nothing has to start over */}
+      <div className="scene" inert={list ? '' : undefined}>
         <div className="grass" />
         {/* keys keep each one's scroll position its own when others are added or removed */}
-        <Place key="grove" x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={0} near={-2}><Grove /></Place>
-        <Place key="shop" x={2.3} bottom={77} w={35} mx={3} my={47} mw={94} z={1}><Shop show={setPopup} calendar={calendar} /></Place>
-        <Place key="library" x={32.45} bottom={81} w={35.1} mx={2} my={152} mw={96} z={3} near={3}><Library time={time} show={setPopup} /></Place>
-        <Place key="theater" x={61} bottom={77} w={37.5} mx={1.5} my={279} mw={97} z={2}><Theater videos={videos} /></Place>
-        <Place key="ground" x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={0}><Ground /></Place>
-        <Place key="cobbles" x={0} bottom={100} w={100} z={0}><Cobbles /></Place>
-        <Place key="fountain" x={43.25} bottom={94} w={13.5} z={4} near={7}><Fountain /></Place>
-        <Place key="streetlamps" x={0} bottom={100} w={100} z={4} near={5}><StreetLamps /></Place>
+        <Place key="grove" x={0} bottom={100} w={100} z={0} near={-2}><Grove /></Place>
+        {/* a little smaller on a phone, to leave room for the trees */}
+        <Place key="shop" x={2.3} bottom={77} w={35} phone={{ x: 6.1, bottom: 77, w: 32.2 }} z={1} decor><Shop show={setPopup} calendar={calendar} /></Place>
+        <Place key="library" x={32.45} bottom={81} w={35.1} phone={{ x: 33.85, bottom: 81, w: 32.3 }} z={3} near={3} decor><Library time={time} show={setPopup} /></Place>
+        <Place key="theater" x={61} bottom={77} w={37.5} phone={{ x: 60.1, bottom: 77, w: 34.5 }} z={2} decor><Theater key={list ? 'glance' : 'town'} videos={videos} /></Place>
+        <Place key="ground" x={0} bottom={100} w={100} z={0}><Ground /></Place>
+        <Place key="cobbles" x={0} bottom={100} w={100} z={0} phone={false}><Cobbles /></Place>
+        <Place key="fountain" x={43.25} bottom={94} w={13.5} z={4} near={7} phone={false}><Fountain /></Place>
+        <Place key="streetlamps" x={0} bottom={100} w={100} z={4} near={5} phone={false}><StreetLamps /></Place>
         {/* on the same line as the station, just behind the track, and as tall as it is */}
-        <Place key="board" x={3.01} bottom={105.1} w={17.28} z={5} near={13}><Board show={setPopup} lettering={chunky} /></Place>
-        <Place key="train" x={56.3} bottom={109.5} w={22} z={6} near={13}><Train lettering={chunky} show={setPopup} /></Place>
+        <Place key="board" x={3.01} bottom={105.1} w={17.28} z={5} near={13} phone={false}><Board show={setPopup} lettering={chunky} /></Place>
+        {/* on a phone there's no station, and the whole train stops in the middle */}
+        <Place key="train" x={56.3} bottom={109.5} w={22} phone={{ x: 19.4, bottom: 100.5, w: 36 }} z={6} near={13}><Train lettering={chunky} show={setPopup} /></Place>
       </div>
-      {/* a phone has the station's timetable and the board themselves here, already open */}
-      <TimetableGround lettering={chunky} />
-      <AboutGround lettering={chunky} />
+      </div>
+      {/* everything that's in the buildings */}
+      <div className={`below ${list ? '' : 'md:hidden'}`}><List videos={videos} />{list && <LittleTrain lettering={chunky} />}</div>
       <Copyright />
       <Popup item={popup} onClose={() => setPopup(null)} lettering={chunky} />
       <style jsx global>{`
         main a, main a:hover { color: inherit; }
         .town { position: relative; overflow: hidden; overflow: clip; user-select: none; }
-        /* on a phone, from the top: a strip of sky for the sun, moon and planes (--above), the name, the balloons (from --cluster, midway down the open sky), then the town (from --start) */
-        .town { --above: 44px; --start: max(28vw + 490px, 78vh); --start: max(28vw + 490px, 78svh); --cluster: calc(28vw + 144px + var(--above) + (var(--start) - var(--above) - 28vw - 289px) * 0.5); --sky-height: max(100vh, var(--start) + 68vw); }
-        .intro { position: relative; color: #2c5a86; transition: color 0.4s; padding-top: calc(64px + var(--above)); height: var(--start); }
+        /* on a phone the whole town is on the first screen. From the top: a strip of sky for the sun and moon (--above), the name, the line
+           under it (down to --words, at their closest), the balloons (from --cluster), then the town (from --start). On a taller phone there's some
+           sky left over (--slack): almost half goes around the name (--room), and the rest above and below the balloons */
+        .town { --above: 14px; --name: min(88vw, 50vh); --name: min(88vw, 50svh); --words: calc(var(--above) + 136px + var(--name) * 0.32); --start: max(100vh - 56.25vw, var(--words) + 74px); --start: max(100svh - 56.25vw, var(--words) + 74px); --spread: clamp(16px, var(--start) - var(--words) - 92px, 84px); --slack: calc(var(--start) + 4vw - var(--words) - 86px - var(--spread)); --room: max(0px, var(--slack) * 0.48); --cluster: calc(var(--words) + (var(--slack) + var(--room)) * 0.5); --sky-height: calc(var(--start) + 56.25vw); }
+        .picture { display: contents; }
+        .intro { position: relative; color: #2c5a86; transition: color 0.4s; padding-top: calc(64px + var(--above) + var(--room) * 0.62); height: var(--start); }
         /* the color of the clouds */
-        .under-name { margin-top: 32px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.3; font-variation-settings: 'SOFT' 100, 'WONK' 1; color: rgba(255, 255, 255, 0.92); transition: color 0.4s; }
+        .under-name { margin-top: calc(16px + var(--room) * 0.38); font-weight: 600; letter-spacing: 0.02em; line-height: 1.3; font-variation-settings: 'SOFT' 100, 'WONK' 1; color: rgba(255, 255, 255, 0.92); transition: color 0.4s; }
         .night .under-name { color: rgba(174, 183, 218, 0.74); }
-        .explore { display: none; margin-top: 8px; padding: 10px 14px; font-size: 14px; font-weight: 480; font-style: italic; color: inherit; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
-        .explore svg { display: inline-block; width: 0.62em; margin-left: 0.45em; vertical-align: -0.12em; transition: transform 0.25s ease-out; }
-        .explore:hover, .explore:focus-visible { text-decoration: underline; }
+        .explore { display: none; margin-top: 12px; padding: 10px 14px; font-size: 16px; color: inherit; }
+        .explore svg { display: inline-block; width: 0.8em; vertical-align: -0.12em; transition: transform 0.25s ease-out; }
         .explore:hover svg, .explore:focus-visible svg { transform: translateY(3px); }
         .tagline { font-size: 19px; max-width: 17em; margin: 0 auto; text-wrap: balance; }
-        .copyright { position: absolute; z-index: 1; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 10px; font-weight: 520; line-height: 1; letter-spacing: 0.02em; font-variation-settings: 'SOFT' 100, 'WONK' 1; color: rgba(59, 36, 22, 0.72); pointer-events: none; }
-        .scene { position: relative; width: 100%; container-type: inline-size; pointer-events: none; }
-        .scene::before { content: ''; display: block; height: 375cqw; }
-        .place { position: absolute; left: var(--mx); top: var(--my); width: var(--mw); z-index: var(--mz); container-type: inline-size; pointer-events: none; }
+        /* the list, from the railroad down */
+        .below { position: relative; z-index: 1; padding: 0 20px 48px; background: #ebebeb; color: #171717; font-size: 16px; line-height: 1.375; user-select: text; transition: background 0.4s, color 0.4s; }
+        .below > :first-child { margin-top: 0; padding-top: 32px; }
+        .night .below { background: #0a0a0a; color: #f5f5f5; }
+        .copyright { position: absolute; z-index: 1; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 10px; font-weight: 520; line-height: 1; letter-spacing: 0.02em; font-variation-settings: 'SOFT' 100, 'WONK' 1; color: #6b6b6b; pointer-events: none; }
+        .night .copyright { color: #8f8f8f; }
+        @media (max-width: 767.98px) { .town > .views { display: none; } }
+        .scene { position: relative; width: 100%; aspect-ratio: 16 / 9; container-type: inline-size; pointer-events: none; }
+        .place { position: absolute; left: var(--mx, var(--x)); bottom: var(--mb, var(--b)); width: var(--mw, var(--w)); z-index: var(--z); container-type: inline-size; pointer-events: none; }
         .place a, .place button, .place iframe, .place .thing { pointer-events: auto; }
-        .far, .grass { pointer-events: none; }
-        .cloud-name { width: 88vw; margin: 0 auto; }
+        .decor[inert] * { pointer-events: none; }
+        .far, .treeline, .grass { pointer-events: none; }
+        .treeline { display: none; }
+        .cloud-name { width: var(--name); margin: 0 auto; }
         /* starts at the horizon, with the mountains standing on it */
         .far { position: absolute; left: 0; right: 0; top: calc(var(--start) + 32vw); }
         .far { height: 60vw; background: var(--hill, #93b7da); }
         /* the grass is part of the town, starting just beyond the furthest tree and running past every edge of the screen */
-        .grass { position: absolute; left: -200vw; right: -200vw; top: 41cqw; height: 900cqw; background: linear-gradient(var(--grass-far, var(--ground-far)), var(--grass-near, var(--ground-near))); }
-        .mountains { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% - 2px); max-width: none; width: 760vw; height: 50vw; overflow: visible; }
-        .title, .far, .place[data-near] { will-change: transform; }
+        .grass { position: absolute; left: -200vw; right: -200vw; top: 59%; bottom: 0; background: linear-gradient(var(--grass-far, var(--ground-far)), var(--grass-near, var(--ground-near))); }
+        .mountains { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% - 2px); max-width: none; width: 960vw; height: 44vw; overflow: visible; }
+        .title, .far, .treeline, .place[data-near] { will-change: transform; }
         .night .intro { color: #eef3ff; }
         /* gray enough to be read in front of the moon */
         .puffs { transition: fill 0.4s, opacity 0.4s; }
@@ -655,6 +697,13 @@ export default function Town({ videos, holiday: guess }) {
         }
         .returned :is(.puffs, .under-name > *, .launch) { animation: none; }
         .returned .cloud { animation-name: drift, none; }
+        /* on a phone it's all just there */
+        @media (max-width: 767.98px) {
+          .town :is(.puffs, .under-name > *, .launch) { animation: none; }
+          .town .cloud { animation-name: drift, none; }
+          /* and so are the lights, if it opens at night */
+          .town :is(.glow, .intro, .puffs, .under-name, .below, .neon-glow, .neon-core, .neon-tube path) { transition: none; }
+        }
         @keyframes puff { from { opacity: 0; transform: scale(0.55); } }
         @keyframes appear { from { opacity: 0; } }
         @keyframes wiggle { 15% { transform: rotate(4deg); } 35% { transform: rotate(-3deg); } 55% { transform: rotate(2deg); } 75% { transform: rotate(-1deg); } }
@@ -691,25 +740,70 @@ export default function Town({ videos, holiday: guess }) {
           .intro { position: fixed; left: 0; right: 0; top: -14px; height: auto; padding-top: calc(max(7.75vh, (100vh - 51.75vw) / 2) + min(1.5vw, 2.56vh) - 6.6vmin); }
           .cloud-name { width: 74vmin; margin: 0 auto; }
           .under-name { margin-top: 46px; }
-          .explore { display: inline-block; margin-top: 12px; font-size: 16px; }
+          .explore { display: inline-block; }
           .tagline { font-size: 21px; max-width: none; }
           .far { position: fixed; top: 57vh; height: 20vh; }
-          .grass { top: 59%; height: 400vh; }
+          /* on the horizon, just behind the grass, once the town is in view */
+          .treeline { display: block; position: fixed; left: 0; right: 0; top: 44.5vh; height: 13vh; }
+          .grass { bottom: auto; height: 400vh; }
           /* centered, but in short windows never so high that the flag reaches the name,
              nor so tall that the front of the square is cut off */
-          .scene { flex: none; margin-top: calc(54vh + max(7.75vh, (100vh - 51.75vw) / 2)); width: min(92vw, 150vh); height: auto; aspect-ratio: 16 / 9; }
+          .scene { flex: none; margin-top: calc(54vh + max(7.75vh, (100vh - 51.75vw) / 2)); width: min(92vw, 150vh); height: auto; }
           .mountains { width: auto; height: 38vh; }
-          .scene::before { content: none; }
           .copyright { bottom: 4px; color: rgba(38, 48, 66, 0.6); transition: color 0.4s; }
           .night .copyright { color: rgba(214, 222, 250, 0.6); }
-          .place { left: var(--x); top: auto; bottom: var(--b); width: var(--w); z-index: var(--z); }
+          .place { left: var(--x); bottom: var(--b); width: var(--w); }
         }
         @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
           .place { transform: translateY(var(--near)); }
           @supports ${safari} { .place { transform: none; } }
           .title { transform: translateY(19vh); }
           .far { transform: translateY(30vh); }
-          .sky .orb, .sky .stars, .sky .clouds, .town > .northern-lights, .town > .fireworks-sky, .sky-life .among-stars { --low: 1; }
+          .treeline { transform: translateY(35vh); }
+          .nearer { transform: translateY(42vh); }
+          .nearest { transform: translateY(46vh); }
+          .sky .orb, .sky .stars, .sky .clouds, .town .northern-lights, .town .fireworks-sky, .sky-life .among-stars { --low: 1; }
+        }
+        /* the Glance page is what's at the top of the town, held still, with the list scrolling over it instead of the buildings coming up.
+           Everything in the sky is a little lower, and the name and the line under it higher, just below where the sun and moon pass. */
+        @media (min-width: 768px) {
+          .strip { --name-top: max(82px, 13.5vh); display: block; min-height: 100vh; }
+          .strip .picture { display: block; height: calc(var(--name-top) + 5vmin + 70px + 4vh); }
+          .strip .explore { display: none; }
+          .strip .scene { position: absolute; top: 0; opacity: 0; }
+          .strip .title { transform: none; }
+          /* as if looking up a little: everything's lower than in the town, the closer the more, except the sun, moon and stars.
+             (The mountains are at 30vh there, the rows of trees at their feet at 35, 42 and 46vh, and the balloons at --rise, or 13vh more in a tall window.) */
+          .strip .treeline { transform: translateY(44vh); }
+          .strip .nearer { transform: translateY(53vh); }
+          .strip .nearest { transform: translateY(59vh); }
+          @media (prefers-reduced-motion: no-preference) {
+            .strip .clouds { transform: translateY(3vh); }
+            .strip .flock { transform: translateY(4.5vh); }
+            .strip .planes { transform: translateY(6vh); }
+            .strip .far { transform: translateY(38vh); }
+            .strip .balloon { transform: translateY(calc(var(--rise) + 11vh)); }
+            @media (max-aspect-ratio: 5/4) { .strip .balloon { transform: translateY(calc(var(--rise) + 20vh)); } }
+          }
+          .strip .intro { position: absolute; top: 0; padding-top: var(--name-top); }
+          /* above the name in a tall window too, where it's higher than in the town */
+          .strip .cloud.high { top: var(--y); }
+          .strip .cloud-name { width: min(50vmin, 47vw); }
+          .strip .under-name { margin-top: 18px; }
+          .strip .tagline { font-size: min(16px, 1.85vw); }
+          .strip :is(.puffs, .under-name > *, .launch) { animation: none; }
+          /* where there's no room for the balloons beside the list, they're beside the name and scroll away with it */
+          @media (max-width: 1339.98px) { .strip .balloon { position: absolute; top: calc(var(--top) - 4vh); transform: none; } }
+          /* the list is on a see-through panel */
+          .strip .below { padding: 0 max(20px, 50% - 316px) 190px; background: none; }
+          .strip .below::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: 34px; left: max(0px, 50% - 352px); right: max(0px, 50% - 352px); border-radius: 28px; background: rgba(255, 255, 255, 0.64); transition: background 0.4s; }
+          .strip.night .below::before { background: rgba(15, 21, 50, 0.7); }
+          .strip .below [class*='text-neutral-600'] { color: #3d4a57; }
+          .strip.night .below [class*='text-neutral-600'] { color: #bcc5e2; }
+          .strip .below [class*='border-neutral-400'] { border-color: rgba(23, 40, 60, 0.3); }
+          .strip.night .below [class*='border-neutral-400'] { border-color: rgba(214, 222, 250, 0.3); }
+          .strip .copyright { bottom: 12px; color: #2b3d52; }
+          .strip.night .copyright { color: #bcc5e2; }
         }
       `}</style>
     </main>

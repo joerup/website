@@ -37,16 +37,16 @@ export const StationSigns = ({ lettering }) => (
 );
 
 // What's on the board: too small to read, but it's four rows like the real one (timetable.js), in dashes for letters. Each row has a
-// logo, how long its name is, and whether it's on time.
-const rows = [['#ffffff', 40, true], ['#f0c23c', 32, false], ['#5b86f0', 44, false], ['#8fd0ff', 35, true]];
+// logo, how long its name is, and the color of its status.
+const rows = [['#ffffff', 40, '#7fdc7c'], ['#f0c23c', 32, '#b06f30'], ['#5b86f0', 44, '#b06f30'], ['#8fd0ff', 35, '#6db8f7']];
 export const Departures = () => (
   <g className="departing" fill="none" strokeLinecap="butt" strokeWidth="3.600">
-    {rows.map(([logo, long, now], i) => (
+    {rows.map(([logo, long, status], i) => (
       <g key={logo} transform={`translate(0 ${2 + i * 9.8})`}>
         <path d="M130 0 h5" stroke={logo} strokeWidth="5" />
         <path d={`M140 0 h${long}`} stroke="#ff9a3c" strokeDasharray="2.600 1.200" />
         <path d="M191 0 h22.500" stroke="#ffd9a3" strokeDasharray="2.600 1.200" />
-        <path d="M222 0 h21.500" stroke={now ? '#7fdc7c' : '#b06f30'} strokeDasharray="2.600 1.200" />
+        <path d="M222 0 h21.500" stroke={status} strokeDasharray="2.600 1.200" />
       </g>
     ))}
   </g>

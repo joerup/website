@@ -77,7 +77,7 @@ function Paper({ id }) {
   );
 }
 
-// The notice board, up close: in a pop-up, or on a phone built into the end of the page (AboutGround). The small one in the town (board.js) is a copy of it, so change them together.
+// The notice board, up close. The small one in the town (board.js) is a copy of it, so change them together.
 function About({ lettering }) {
   return (
     <div className="notices">
@@ -106,10 +106,6 @@ function About({ lettering }) {
     </div>
   );
 }
-
-export const AboutGround = ({ lettering }) => (
-  <section className="about-ground font-literata md:hidden"><About lettering={lettering} /></section>
-);
 
 export default function Popup({ item, onClose, lettering }) {
   const dialog = useRef(null);
@@ -211,15 +207,6 @@ export default function Popup({ item, onClose, lettering }) {
           .sticker { right: 2px; bottom: -70px; width: 122px; }
           .sticker.era { left: 2px; bottom: -52px; width: 118px; }
           .notices h2 { font-size: 27px; bottom: 9px; }
-          /* the town stops at a wooden beam, and the board carries on from there to the bottom of the page */
-          .about-ground { --ink: #3b2416; position: relative; z-index: 1; color: var(--ink); user-select: text; filter: var(--dim-less, none); }
-          .about-ground .notices { max-height: none; }
-          .about-ground header { display: grid; place-items: center; height: 74px; margin: 0; border: solid var(--ink); border-width: 4px 0; background: linear-gradient(#cf9354 11px, var(--ink) 11px 14px, #99602f 14px); }
-          .about-ground header svg { display: none; }
-          .about-ground h2 { position: static; margin-top: 13px; font-size: 30px; }
-          .about-ground .cork { overflow: visible; gap: 32px; padding: 36px 20px 104px; border: 0; border-radius: 0; outline: 0; box-shadow: none; }
-          .about-ground .sticker.era { left: 8px; }
-          .about-ground .sticker { right: 8px; }
           .print { padding: 50px 22px 16px; }
           .print h2 { font-size: 20px; }
           .print .figure { flex: none; display: block; }

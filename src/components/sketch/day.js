@@ -64,6 +64,10 @@ const colors = {
   '--cloud-shade': ['#6f7dae', '#a583a8', '#f0b9a8', '#d5e6f3'],
   '--sun': ['#ff8a4a', '#ff8a4a', '#ffab4d', '#ffd84f'],
 };
+// How dark (--dark) it has to be for what belongs to the night: after the colors of dusk have gone, and until they're back at dawn
+export const darkest = 0.7;
+export const properlyDark = (town) => town.style.getPropertyValue('--dark') > darkest;
+
 const clamp = (n) => Math.min(1, Math.max(0, n));
 const blend = (stops, height) => {
   const i = height <= heights[1] ? 0 : height <= heights[2] ? 1 : 2;
@@ -243,9 +247,9 @@ export default function Sky() {
         .sun { background: var(--sun, #ffd84f); }
         .sun { box-shadow: 0 0 9vmin 3vmin rgba(255, 238, 170, 0.75); }
         .moon { width: 11vmin; height: 11vmin; box-shadow: 0 0 10vmin 2vmin rgba(200, 215, 255, 0.35); }
-        /* on a phone the sun and moon cross above the name instead, in a shallow arc of their own: past the link in the corner, and away from the balloons */
+        /* on a phone the sun and moon cross above the name instead, in a shallow arc of their own, away from the balloons */
         @media (max-width: 767.98px) {
-          .orb { --zenith: 64px; --tall: 34px; --earth: calc(var(--zenith) + var(--tall)); width: 12vmin; height: 12vmin; }
+          .orb { --zenith: calc(40px + var(--room) * 0.25); --tall: 26px; --earth: calc(var(--zenith) + var(--tall)); width: 12vmin; height: 12vmin; }
           .moon { width: 10.5vmin; height: 10.5vmin; }
         }
         @media (min-width: 768px) {

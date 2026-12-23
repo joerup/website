@@ -67,17 +67,14 @@ const Tree = ({ id, shade: { haze, trunk, ink }, trees: { kind, blossoms, few, b
 };
 
 // Rows of [x, y, size], the furthest first, each filling the gaps in the one in front.
-// Measured in the scene's own units: 1200 x 675, or 400 x 1500 on a phone
+// Measured in the scene's own units: 1200 x 675
 const desktop = [
   [[-455, 442, 0.92], [-345, 440, 1], [-240, 443, 0.92], [-130, 440, 1], [-28, 442, 0.96], [60, 440, 1.12], [290, 440, 1.28], [690, 440, 1.2], [1100, 440, 1.02], [1172, 442, 1.1], [1252, 440, 0.94], [1345, 443, 1.02], [1450, 440, 0.94], [1555, 442, 1], [1650, 440, 0.92]],
   [[-400, 464, 0.95], [-292, 462, 0.9], [-188, 465, 0.96], [-78, 463, 0.92], [22, 464, 1.04], [345, 462, 1.26], [508, 462, 1.32], [735, 462, 1.24], [1128, 463, 1.06], [1222, 465, 0.94], [1300, 462, 0.98], [1400, 464, 0.92], [1505, 463, 0.98], [1605, 464, 0.9]],
   [[-345, 488, 0.94], [-238, 486, 0.88], [-134, 489, 0.96], [-22, 487, 0.92], [1190, 487, 0.9], [1262, 489, 0.9], [1352, 487, 0.96], [1455, 488, 0.9], [1558, 487, 0.94]],
 ];
-// on a phone: a line of them between the mountains and the first building, then some on either side of the library and the theater
-const phone = [
-  [[62, 292, 0.95], [130, 290, 0.92], [200, 292, 0.95], [272, 290, 0.92], [342, 292, 0.95], [62, 808, 0.95], [342, 808, 0.95], [64, 1296, 0.95], [340, 1296, 0.95]],
-  [[4, 334, 1.12], [398, 336, 1.1], [4, 868, 1.15], [398, 872, 1.12], [2, 1356, 1.1], [400, 1352, 1.12]],
-];
+// on a phone: closer together, and tall enough to be seen between the roofs
+const phone = [[446, 112, 1.3, 0], [468, 128, 1.22, 54]].map(([y, step, size, from]) => Array.from({ length: 12 }, (_, i) => [from + step * i - 40 + ((i * 5) % 3) * 8, y + (i % 2) * 3, size + ((i * 3) % 4) * 0.07]));
 // the woods carry on to either side, for very wide windows
 const further = (from, step, y) => Array.from({ length: 7 }, (_, i) => [from + step * i + ((i * 5) % 3) * 7, y + (i % 2) * 2, 0.92 + ((i * 3) % 4) * 0.03]);
 const wide = desktop.map((row, n) => {
@@ -86,12 +83,12 @@ const wide = desktop.map((row, n) => {
   return [...further(Math.min(...xs) - 106, -106, y), ...row, ...further(Math.max(...xs) + 104, 106, y)];
 });
 
-export const Woods = ({ id, size, rows, className }) => {
+export const Woods = ({ id, size, rows, className, shades: tints = shades }) => {
   const { trees } = useSeason();
   const leaves = trees.leaves || [null];
   return (
     <svg viewBox={`0 0 ${size}`} className={`dims w-full overflow-visible ${className}`} strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
-      <defs>{shades.map((shade, n) => leaves.map((leaf, k) => <Tree key={`${n} ${k}`} id={`${id}-${n}-${k}`} shade={shade} trees={trees} leaf={leaf} />))}</defs>
+      <defs>{tints.map((shade, n) => leaves.map((leaf, k) => <Tree key={`${n} ${k}`} id={`${id}-${n}-${k}`} shade={shade} trees={trees} leaf={leaf} />))}</defs>
       {rows.map((row, n) => row.map(([x, y, scale], i) => (
         <use key={`${n} ${x} ${y}`} href={`#${id}-${n}-${(i * 2 + n) % leaves.length}`} transform={`translate(${x} ${y}) scale(${(i + n) % 2 ? -scale : scale} ${scale})`} />
       )))}
@@ -99,11 +96,24 @@ export const Woods = ({ id, size, rows, className }) => {
   );
 };
 
+// Three rows of trees far behind the town, at the foot of the mountains, wide enough for any window. The buildings hide most of them.
+// They all stand on the horizon once the town is in view. The closer ones are bigger, less hazy and move further (town.js), so each row's
+// branches are in front of the trunks behind it, and on the Glance page the closer two's own trunks are below the bottom of the screen.
+const row = (from, step, y, sizes) => Array.from({ length: Math.ceil(7200 / step) }, (_, i) => [from + step * i + ((i * 7) % 5) * 9, y + (i % 3) * 3, sizes[(i * 5) % sizes.length]]);
+const distant = [
+  ['', { haze: 0.58, trunk: '#b6aaa1', ink: '#93aaac' }, row(-3130, 122, 208, [0.92, 1.04, 0.84, 1.1, 0.96, 0.88, 1])],
+  ['nearer', { haze: 0.4, trunk: '#a39084', ink: '#698286' }, row(-3170, 186, 230, [1.54, 1.7, 1.46, 1.62, 1.76, 1.5])],
+  ['nearest', { haze: 0.27, trunk: '#9a7c6b', ink: '#50666d' }, row(-3090, 216, 232, [1.84, 2, 1.74, 1.92, 2.06, 1.8, 1.9])],
+];
+export const Treeline = () => distant.map(([name, shade, trees], n) => (
+  <div key={name} className={`treeline ${name}`}><Woods id={`far-tree-${n}`} size="1000 230" className="h-full" rows={[trees]} shades={[shade]} /></div>
+));
+
 export default function Grove() {
   return (
     <>
       <Woods id="tree" size="1200 675" className="hidden md:block" rows={wide} />
-      <Woods id="tree-phone" size="400 1500" className="block md:hidden" rows={phone} />
+      <Woods id="tree-phone" size="1200 675" className="block md:hidden" rows={phone} />
     </>
   );
 }

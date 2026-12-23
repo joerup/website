@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { darkest, properlyDark } from './day';
 import { useSeason } from './seasons';
 
 // Northern lights on Valentine's nights: a few slow curtains, green at the foot and pink at the top.
@@ -42,7 +43,7 @@ function Lights() {
     const step = (time) => {
       frame = requestAnimationFrame(step);
       // slow enough that 20 a second is plenty
-      if (time - last < 50 || !town.classList.contains('night')) return;
+      if (time - last < 50 || !properlyDark(town)) return;
       last = time;
       draw(time / 1000);
     };
@@ -59,8 +60,7 @@ export default function NorthernLights() {
     <div className="northern-lights">
       {northernLights && <Lights />}
       <style jsx global>{`
-        .northern-lights { position: absolute; left: 0; top: 0; width: 100%; height: var(--start); pointer-events: none; opacity: 0; mix-blend-mode: screen; transition: opacity 2s; }
-        .night .northern-lights { opacity: 0.6; }
+        .northern-lights { position: absolute; left: 0; top: 0; width: 100%; height: var(--start); pointer-events: none; opacity: calc(0.6 * (var(--dark, 0) - ${darkest}) / ${1 - darkest}); mix-blend-mode: screen; }
         @media (min-width: 768px) { .northern-lights { --low: 0; position: fixed; height: 100%; transform: translateY(calc((var(--low) - 1) * 19vh)); will-change: transform; } }
       `}</style>
     </div>

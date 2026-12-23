@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
+import { darkest, properlyDark } from './day';
 import { flyers } from './flyers';
 import Rainbow from './rainbow';
+import refit from './refit';
 import { useSeason } from './seasons';
 
 // Passing through the open sky: a small flock of birds by day, a shooting star now and then at night, and at Christmas and Halloween a rarer visitor (flyers.js)
@@ -22,6 +24,7 @@ const passing = () => {
         const [frames, options] = plan(window.innerWidth, window.innerHeight);
         element.style.visibility = 'visible';
         going[name] = element.animate(frames, options);
+        refit(going[name], frames);
         going[name].onfinish = () => { element.style.visibility = 'hidden'; next(); };
       };
       timers[name] = setTimeout(go, between(...first));
@@ -36,7 +39,7 @@ const passing = () => {
 // How far a wide screen's sky has moved up as you scroll, for picking a height that's still on screen
 const risen = (element) => (window.innerWidth >= 768 ? element.parentElement.getBoundingClientRect().top : 0);
 
-// The holiday's visitor, only at night. It crosses in front of the moon, if that's up.
+// The holiday's visitor, only once it's properly dark, and gone before dawn even if it was on its way (when the clock is held down). It crosses in front of the moon, if that's up.
 function Flyer({ name }) {
   const { Drawing, size: [share, least], seconds } = flyers[name];
   const flyer = useRef(null);
@@ -45,7 +48,7 @@ function Flyer({ name }) {
     const element = flyer.current;
     const town = element.closest('.town');
     const { pass, stop } = passing();
-    pass('flyer', element, [75000, 125000], () => town.classList.contains('night'), (width, height) => {
+    pass('flyer', element, [75000, 125000], () => properlyDark(town), (width, height) => {
       const wide = width >= 768;
       const own = element.offsetWidth;
       const back = Math.random() < 0.5;
@@ -141,7 +144,7 @@ export default function SkyLife() {
         .birds svg { position: absolute; right: 0; top: 0; width: max(62px, 9.3vmin); transform: translateY(-50%); overflow: visible; opacity: calc(1 - var(--dark, 0) * 1.5); }
         /* centered on the point it's sent through */
         .flyer svg { display: block; width: 100%; margin-left: -50%; transform: translateY(-50%); overflow: visible; fill: #0c1330; stroke: #0c1330; stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; }
-        .flyer { transform-origin: 0 0; }
+        .flyer { transform-origin: 0 0; opacity: calc((var(--dark, 0) - ${darkest}) * 12); }
         .wings { transform-origin: 0 0; animation: flap 0.65s ease-in-out infinite alternate; }
         @keyframes flap { from { transform: scaleY(1.1); } to { transform: scaleY(-0.55); } }
         /* its head is at the front, with the tail fading out behind */

@@ -13,10 +13,9 @@ const scatter = ([left, right, top, bottom], [stepX, stepY], seed, share) => {
   }
   return found;
 };
-// Measured in the scene's own units: 1200 x 675 and beyond on every side, or 400 x 1500 on a phone, where only the gaps between buildings show
-const wide = (step, seed, share, room) => scatter([-1700, 2900, 512, 728], step, seed, share).filter(([x, y]) => !onPath([x, y], room));
-const tall = (step, seed, share) => [[8, 392, 532, 606], [8, 392, 1026, 1090], [8, 392, 1462, 1496]].flatMap((area, i) => scatter(area, step, seed + i * 500, share));
-const places = { desktop: [wide([88, 44], 1, 0.5, 13), wide([210, 62], 900, 0.75, 0)], phone: [tall([74, 30], 40, 0.5), tall([150, 34], 80, 0.8)] };
+// Measured in the scene's own units: 1200 x 675 and beyond on every side
+const spots = (step, seed, share, room) => scatter([-1700, 2900, 512, 728], step, seed, share).filter(([x, y]) => !onPath([x, y], room));
+const places = [spots([88, 44], 1, 0.5, 13), spots([210, 62], 900, 0.75, 0)];
 
 // small and plain, with no outlines, so that they're only noticed up close
 const Clover = () => [0, 120, 240].map((a) => <path key={a} transform={`scale(1 0.82) rotate(${a})`} d="M0 0 C-7 -3 -6 -9 -3 -9 C-1 -9 0 -8 0 -7 C0 -8 1 -9 3 -9 C6 -9 7 -3 0 0Z" fill="#6fae66" />);
@@ -43,10 +42,5 @@ const Scattered = ({ size, className, places: [small, big] }) => {
 };
 
 export default function Ground() {
-  return (
-    <>
-      <Scattered size="1200 675" className="hidden md:block" places={places.desktop} />
-      <Scattered size="400 1500" className="block md:hidden" places={places.phone} />
-    </>
-  );
+  return <Scattered size="1200 675" className="block" places={places} />;
 }

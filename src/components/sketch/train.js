@@ -226,7 +226,7 @@ export default function Train({ lettering, show }) {
     // The town's clock calls this every second, and with every frame while it's held down (see day.js), with the true time
     // in seconds since midnight. What the clock shows is a multiple of ten minutes from that except while it's flying, so the train still fits it.
     root.keepTime = (seconds) => {
-      if (!root.offsetWidth) return; // it isn't there on a phone
+      if (!root.offsetWidth) return;
       if (!still && width !== window.innerWidth) plan();
       const since = (seconds + (every - due) * 60) % (every * 60); // the last time it was due
       const until = every * 60 - since; // the next one
@@ -257,7 +257,7 @@ export default function Train({ lettering, show }) {
   return (
     <>
     {/* measured on the train's own drawing, which is in front of it */}
-    <button type="button" className="station absolute inset-0" aria-label="Experience" aria-haspopup="dialog" onClick={() => show({ kind: 'departure-board', name: 'Experience' })}>
+    <button type="button" className="station hidden md:block absolute inset-0" aria-label="Experience" aria-haspopup="dialog" onClick={() => show({ kind: 'departure-board', name: 'Experience' })}>
       <Layer className="dims"><g transform="translate(220 0)"><Platform /></g></Layer>
       <Layer over className="board-lit"><g transform="translate(220 0)"><StationSigns lettering={lettering} /></g></Layer>
       <Layer over>
@@ -267,14 +267,14 @@ export default function Train({ lettering, show }) {
     </button>
     <button type="button" ref={train} className="train relative block w-full" aria-label="Steam train" onClick={press}>
       <Layer className="dims">
-        <SignalPost x={541} />
+        <g className="hidden md:inline"><SignalPost x={541} /></g>
         <Track from={-6296} to={6124} />
       </Layer>
       <Layer over className="board-lit">
-        <SignalLamps x={541} />
+        <g className="hidden md:inline"><SignalLamps x={541} /></g>
       </Layer>
       <Layer over>
-        <SignalLight x={541} />
+        <g className="hidden md:inline"><SignalLight x={541} /></g>
       </Layer>
       <div className="engine absolute inset-0" style={{ visibility: 'hidden' }}><Cars lettering={lettering} /></div>
       <style jsx global>{`
