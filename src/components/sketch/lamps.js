@@ -1,14 +1,13 @@
 import SoftLight from './glow';
 
 // Street lamps: one at each front corner of the library, and one on each side where the paths lead off.
-// All of them stand on the grass, clear of the paths (cobbles.js). [x, y, size] of each foot, in the scene's own units: 1200 x 675, or 400 x 1500 on a phone
-const desktop = [[423, 567, 1], [777, 567, 1], [2, 597, 1.12], [1198, 597, 1.12]];
-const phone = [[17, 876, 0.9], [383, 876, 0.9], [17, 1331, 0.95], [383, 1331, 0.95]];
+// All of them stand on the grass, clear of the paths (cobbles.js). [x, y, size] of each foot, in the scene's own units: 1200 x 675
+const lamps = [[423, 567, 1], [777, 567, 1], [2, 597, 1.12], [1198, 597, 1.12]];
 const ink = '#352a45';
 
-const Lamps = ({ id, size, at, className }) => {
+const Lamps = ({ id, size, at }) => {
   const layer = (lit, children) => (
-    <svg viewBox={`0 0 ${size}`} className={`w-full overflow-visible ${lit ? 'absolute inset-0' : 'dims'} ${className}`} stroke={ink} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+    <svg viewBox={`0 0 ${size}`} className={`w-full overflow-visible ${lit ? 'absolute inset-0' : 'dims'}`} stroke={ink} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
       {children}
     </svg>
   );
@@ -43,8 +42,7 @@ const Lamps = ({ id, size, at, className }) => {
 export default function StreetLamps() {
   return (
     <>
-      <Lamps id="lamp" size="1200 675" at={desktop} className="hidden md:block" />
-      <Lamps id="lamp-phone" size="400 1500" at={phone} className="block md:hidden" />
+      <Lamps id="lamp" size="1200 675" at={lamps} />
       <style jsx global>{`
         .lantern { fill: #f3f1dc; transition: fill 0.6s; }
         .night .lantern { fill: #f7d98c; }

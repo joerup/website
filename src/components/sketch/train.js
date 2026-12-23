@@ -87,6 +87,7 @@ export default function Train({ lettering }) {
     };
     // The town's clock calls this every second, and with every frame while it's held down (see day.js). `seconds` are since midnight.
     root.keepTime = (seconds, flying) => {
+      if (!root.offsetWidth) return; // it isn't there on a phone
       if (!still && width !== window.innerWidth) plan();
       const since = (seconds + (every - due) * 60) % (every * 60); // the last time it was due
       const until = every * 60 - since; // the next one

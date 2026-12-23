@@ -2,7 +2,7 @@ import SoftLight from './glow';
 import Era from './era';
 import Princeton from './princeton';
 
-// A small notice board on the grass, about me. It opens up to be read.
+// A small notice board on the grass, about me. It opens up to be read. (On a phone it's already open, at the end of the page: AboutGround in popup.js.)
 const ink = '#3b2416';
 
 // Everything pinned to it is where it is in the pop-up (About in popup.js), measured in the pop-up's own pixels and

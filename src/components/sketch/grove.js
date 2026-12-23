@@ -25,10 +25,10 @@ const desktop = [
   [[-400, 464, 0.95], [-292, 462, 0.9], [-188, 465, 0.96], [-78, 463, 0.92], [22, 464, 1.04], [345, 462, 1.26], [508, 462, 1.32], [735, 462, 1.24], [1128, 463, 1.06], [1222, 465, 0.94], [1300, 462, 0.98], [1400, 464, 0.92], [1505, 463, 0.98], [1605, 464, 0.9]],
   [[-345, 488, 0.94], [-238, 486, 0.88], [-134, 489, 0.96], [-22, 487, 0.92], [1190, 487, 0.9], [1262, 489, 0.9], [1352, 487, 0.96], [1455, 488, 0.9], [1558, 487, 0.94]],
 ];
+// on a phone: a line of them between the mountains and the first building, then some on either side of the library and the theater
 const phone = [
-  [[-6, 306, 1], [404, 306, 1], [62, 664, 0.95], [342, 664, 0.95], [64, 1124, 0.95], [340, 1124, 0.95]],
-  [[48, 318, 1.02], [356, 318, 1], [4, 724, 1.15], [398, 728, 1.12], [2, 1184, 1.1], [400, 1180, 1.12]],
-  [[14, 332, 0.92], [388, 332, 0.9]],
+  [[62, 292, 0.95], [130, 290, 0.92], [200, 292, 0.95], [272, 290, 0.92], [342, 292, 0.95], [62, 808, 0.95], [342, 808, 0.95], [64, 1296, 0.95], [340, 1296, 0.95]],
+  [[4, 334, 1.12], [398, 336, 1.1], [4, 868, 1.15], [398, 872, 1.12], [2, 1356, 1.1], [400, 1352, 1.12]],
 ];
 // the woods carry on to either side, for very wide windows
 const further = (from, step, y) => Array.from({ length: 7 }, (_, i) => [from + step * i + ((i * 5) % 3) * 7, y + (i % 2) * 2, 0.92 + ((i * 3) % 4) * 0.03]);
@@ -42,7 +42,7 @@ const Woods = ({ id, size, rows, className }) => (
   <svg viewBox={`0 0 ${size}`} className={`dims w-full overflow-visible ${className}`} strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
     <defs>{shades.map((shade, n) => <Tree key={shade.leaf} id={`${id}-${n}`} shade={shade} />)}</defs>
     {rows.map((trees, n) => trees.map(([x, y, scale], i) => (
-      <use key={`${n} ${x}`} href={`#${id}-${n}`} transform={`translate(${x} ${y}) scale(${(i + n) % 2 ? -scale : scale} ${scale})`} />
+      <use key={`${n} ${x} ${y}`} href={`#${id}-${n}`} transform={`translate(${x} ${y}) scale(${(i + n) % 2 ? -scale : scale} ${scale})`} />
     )))}
   </svg>
 );

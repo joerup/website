@@ -20,6 +20,9 @@ const Water = ({ paths }) => [null, 'translate(200 0) scale(-1 1)'].map((flip) =
   </g>
 ));
 
+// Lamps under the water, lit at night: [x, y] of each
+const lamps = [[34, 122], [62, 128], [100, 130], [138, 128], [166, 122]];
+
 const Layer = ({ className, children }) => (
   <svg viewBox="0 0 200 172" className={`block w-full overflow-visible ${className}`} stroke={ink} strokeWidth="4.500" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{children}</svg>
 );
@@ -33,7 +36,7 @@ export default function Fountain() {
         <Bush x={196} y={133} size={0.8} />
         <ellipse className="shadow-day" cx="100" cy="159" rx="104" ry="11" fill={ink} opacity="0.2" stroke="none" />
       </Layer>
-      {/* a little lit at night, by lamps under the water */}
+      {/* the stone is a little lit at night, by the lamps under the water */}
       <Layer className="fountain-lit absolute inset-0">
         {/* basin */}
         <path d="M14 122 V142 Q18 165 100 165 Q182 165 186 142 V122Z" fill="#ddd3bd" />
@@ -43,6 +46,17 @@ export default function Fountain() {
         <g fill="none" stroke="#c9eefb" strokeWidth="2">
           {[[40, 0], [160, -1], [71, -0.6], [129, -1.500]].map(([x, delay], i) => <ellipse key={x} className="ripple" style={{ animationDelay: `${delay}s` }} cx={x} cy={i < 2 ? 120 : 127} rx="13" ry="3.500" />)}
         </g>
+      </Layer>
+      {/* the lamps, and the water glowing around them */}
+      <Layer className="glow absolute inset-0">
+        <SoftLight id="lamp-water" strength={0.95} color="#ffe9a8" />
+        <g stroke="none">
+          <ellipse cx="100" cy="121" rx="77" ry="11.500" fill="#7fdcf5" opacity="0.6" />
+          {lamps.map(([x, y]) => <ellipse key={x} cx={x} cy={y - 1} rx="19" ry="6" fill="url(#lamp-water)" />)}
+          {lamps.map(([x, y]) => <ellipse key={x} cx={x} cy={y} rx="4" ry="1.700" fill="#fffbe6" />)}
+        </g>
+      </Layer>
+      <Layer className="fountain-lit absolute inset-0">
         {/* stem and top bowl */}
         <path d="M86 122 Q94 100 87 82 H113 Q106 100 114 122 Q100 127 86 122Z" fill="#ddd3bd" />
         <path d="M50 65 Q60 88 100 88 Q140 88 150 65Z" fill="#ddd3bd" />
@@ -50,10 +64,17 @@ export default function Fountain() {
         <ellipse cx="100" cy="65" rx="41" ry="5.500" fill="#5bb2dd" strokeWidth="3.500" />
         <path d="M95 66 V46 H105 V66Z" fill="#ddd3bd" strokeWidth="4" />
         <circle cx="100" cy="42" r="6" fill="#ffd25e" strokeWidth="4" />
+      </Layer>
+      {/* the falling water stays bright, lit from below */}
+      <Layer className="water-lit absolute inset-0">
+        <g className="glow" stroke="none">
+          <ellipse cx="100" cy="65" rx="39" ry="4" fill="#7fdcf5" opacity="0.6" />
+          <ellipse cx="82" cy="66" rx="15" ry="4" fill="url(#lamp-water)" /><ellipse cx="118" cy="66" rx="15" ry="4" fill="url(#lamp-water)" />
+        </g>
         <g className="jets"><Water paths={jets} /></g>
         <Water paths={spills} />
-        <SoftLight id="basin-light" strength={0.42} color="#c9f1ff" />
-        <g className="glow" fill="url(#basin-light)" stroke="none"><ellipse cx="100" cy="118" rx="105" ry="42" /><ellipse cx="100" cy="58" rx="62" ry="46" /></g>
+        <SoftLight id="basin-light" strength={0.5} color="#d9f3ee" />
+        <g className="glow" fill="url(#basin-light)" stroke="none"><ellipse cx="100" cy="114" rx="112" ry="46" /><ellipse cx="100" cy="56" rx="66" ry="50" /></g>
       </Layer>
       <Layer className="dims absolute inset-0">
         {/* in front */}
@@ -61,6 +82,8 @@ export default function Fountain() {
       </Layer>
       <style jsx global>{`
         .fountain-lit { filter: var(--dim-sign, none); }
+        .water-lit { filter: var(--dim-less, none); }
+        .fountain .glow { pointer-events: none; }
         .flow { stroke-dasharray: 5 11; animation: flow 0.7s linear infinite; }
         @keyframes flow { to { stroke-dashoffset: -16; } }
         .ripple { transform-box: fill-box; transform-origin: center; animation: ripple 2s ease-out infinite; }

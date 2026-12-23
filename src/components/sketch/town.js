@@ -18,7 +18,7 @@ import Grove from './grove';
 import StreetLamps from './lamps';
 import Planes from './planes';
 import Marquee from './marquee';
-import Popup, { opens } from './popup';
+import Popup, { AboutGround, opens } from './popup';
 import SkyLife from './sky-life';
 import Train from './train';
 import { Calculator, Calendar, CookieTin, Corner, SolarSystem, useCurl } from './town-objects';
@@ -31,8 +31,9 @@ const chunky = { fontFamily: `'Arial Rounded MT Bold', ${nunito.style.fontFamily
 
 // near: how much closer than the App Store and theater it seems as you scroll (further away if negative).
 // x, w: percent of the scene's width; bottom: percent of its height. mx, my, mw: all percent of the width, on a phone.
-const Place = ({ first, x, bottom, w, mx, my, mw, z, mz = z, near = 0, children }) => (
-  <section className="place" data-first={first} data-near={near || undefined} style={{ '--near': `${near}vh`, '--x': `${x}%`, '--b': `${100 - bottom}%`, '--w': `${w}%`, '--mx': `${mx}%`, '--my': `${my}cqw`, '--mw': `${mw}%`, '--z': z, '--mz': mz }}>
+// (mx, my, mw: where it goes on a phone; without them, it isn't there on a phone)
+const Place = ({ x, bottom, w, mx, my, mw, z, mz = z, near = 0, children }) => (
+  <section className={`place ${mw ? '' : 'hidden md:block'}`} data-near={near || undefined} style={{ '--near': `${near}vh`, '--x': `${x}%`, '--b': `${100 - bottom}%`, '--w': `${w}%`, '--mx': `${mx}%`, '--my': `${my}cqw`, '--mw': `${mw}%`, '--z': z, '--mz': mz }}>
     {children}
   </section>
 );
@@ -74,7 +75,7 @@ const Mountain = ({ at: [x, h, w] }) => {
   );
 };
 const Mountains = () => (
-  <svg viewBox="-3200 0 8000 380" className="mountains" aria-hidden="true">
+  <svg viewBox="-3200 0 8000 380" preserveAspectRatio="none" className="mountains" aria-hidden="true">
     {[-3200, -1600, 0, 1600, 3200].flatMap((by) => mountains.map(([x, h, w]) => <Mountain key={by + x} at={[by + x, h, w]} />))}
   </svg>
 );
@@ -509,9 +510,9 @@ const useParallax = () => {
       // the planes and birds go up with the view too, the planes just enough to stay above the name all the way
       [[planes, 0.13], [birds, 0.15]].forEach(([flyer, by]) => move(flyer, -seen * by * screen));
       // the balloons float up as the town comes into view
-      // (in tall windows the name reaches almost to the sides, so there they stay above it)
-      const float = window.innerWidth / screen < 1.25 ? 0.1 : 1;
-      balloons.forEach((balloon) => move(balloon, ((1 - seen) * float * balloon.dataset.rise * screen) / 100));
+      // (in tall windows the name reaches almost to the sides, so there they start lower and end higher, clear of the words)
+      const more = window.innerWidth / screen <= 1.25 ? 13 : 0;
+      balloons.forEach((balloon) => move(balloon, ((1 - seen) * (+balloon.dataset.rise + more) * screen) / 100));
       places.forEach((place) => move(place, ((1 - seen) * place.dataset.near * screen) / 100));
     };
     const queue = () => { frame = frame || requestAnimationFrame(update); };
@@ -527,13 +528,11 @@ const useParallax = () => {
   return town;
 };
 
-// Glides down to the town: the bottom of the page on a wide screen, and the first building on a phone, where they're stacked.
+// Glides down to the town, at the bottom of the page. (On a phone it's already in view, so there's no button.)
 // Scrolling, tapping or pressing a key takes over from it.
 const explore = () => {
   const from = window.scrollY;
-  const bottom = document.documentElement.scrollHeight - window.innerHeight;
-  const first = document.querySelector('.place[data-first]').getBoundingClientRect().top + from - 48;
-  const to = window.innerWidth < 768 ? Math.min(first, bottom) : bottom;
+  const to = document.documentElement.scrollHeight - window.innerHeight;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { window.scrollTo(0, to); return; }
   const stops = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
   const start = performance.now();
@@ -602,29 +601,31 @@ export default function Town({ videos }) {
         <div className="grass" />
         {/* keys keep each one's scroll position its own when others are added or removed */}
         <Place key="grove" x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={0} near={-2}><Grove /></Place>
-        <Place key="shop" first x={2.3} bottom={77} w={35} mx={3} my={11} mw={94} z={1}><Shop show={setPopup} /></Place>
-        <Place key="library" x={32.45} bottom={81} w={35.1} mx={2} my={116} mw={96} z={3} near={3}><Library time={time} show={setPopup} /></Place>
-        <Place key="theater" x={61} bottom={77} w={37.5} mx={1.5} my={236} mw={97} z={2}><Theater videos={videos} /></Place>
-        <Place key="cobbles" x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={0}><Cobbles /></Place>
-        <Place key="fountain" x={43.25} bottom={94} w={13.5} mx={30} my={320} mw={40} z={4} near={7}><Fountain /></Place>
-        <Place key="streetlamps" x={0} bottom={100} w={100} mx={0} my={0} mw={100} z={4} near={5}><StreetLamps /></Place>
+        <Place key="shop" x={2.3} bottom={77} w={35} mx={3} my={47} mw={94} z={1}><Shop show={setPopup} /></Place>
+        <Place key="library" x={32.45} bottom={81} w={35.1} mx={2} my={152} mw={96} z={3} near={3}><Library time={time} show={setPopup} /></Place>
+        <Place key="theater" x={61} bottom={77} w={37.5} mx={1.5} my={279} mw={97} z={2}><Theater videos={videos} /></Place>
+        <Place key="cobbles" x={0} bottom={100} w={100} z={0}><Cobbles /></Place>
+        <Place key="fountain" x={43.25} bottom={94} w={13.5} z={4} near={7}><Fountain /></Place>
+        <Place key="streetlamps" x={0} bottom={100} w={100} z={4} near={5}><StreetLamps /></Place>
         {/* on the same line as the station, just behind the track, and as tall as it is */}
-        <Place key="board" x={3.01} bottom={105.1} w={17.28} mx={19} my={374} mw={62} z={5} near={13}><Board show={setPopup} lettering={chunky} /></Place>
-        <Place key="train" x={56.3} bottom={109.5} w={22} mx={0.5} my={452.2} mw={51} z={6} near={13}><Train lettering={chunky} /></Place>
+        <Place key="board" x={3.01} bottom={105.1} w={17.28} z={5} near={13}><Board show={setPopup} lettering={chunky} /></Place>
+        <Place key="train" x={56.3} bottom={109.5} w={22} z={6} near={13}><Train lettering={chunky} /></Place>
         {/* the cable car is away for now (the balloons carry the contact links):
         <Place x={46.5} bottom={97} w={16} mx={22} my={295} mw={56} z={4}><CableCar /></Place> */}
       </div>
+      {/* a phone has the board itself here, already open */}
+      <AboutGround lettering={chunky} />
       <Popup item={popup} onClose={() => setPopup(null)} lettering={chunky} />
       <style jsx global>{`
         main a, main a:hover { color: inherit; }
         .town { position: relative; overflow: hidden; overflow: clip; user-select: none; }
         /* on a phone, from the top: a strip of sky for the sun, moon and planes (--above), the name, the balloons (from --cluster, midway down the open sky), then the town (from --start) */
-        .town { --above: 44px; --start: max(28vw + 414px, 68vh); --start: max(28vw + 414px, 68svh); --cluster: calc(28vw + 188px + var(--above) + (var(--start) - var(--above) - 28vw - 333px) * 0.5); --sky-height: max(100vh, var(--start) + 68vw); }
+        .town { --above: 44px; --start: max(28vw + 490px, 78vh); --start: max(28vw + 490px, 78svh); --cluster: calc(28vw + 144px + var(--above) + (var(--start) - var(--above) - 28vw - 289px) * 0.5); --sky-height: max(100vh, var(--start) + 68vw); }
         .intro { position: relative; color: #2c5a86; transition: color 0.4s; padding-top: calc(64px + var(--above)); height: var(--start); }
         /* the color of the clouds */
         .under-name { margin-top: 32px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.3; font-variation-settings: 'SOFT' 100, 'WONK' 1; color: rgba(255, 255, 255, 0.92); transition: color 0.4s; }
         .night .under-name { color: rgba(174, 183, 218, 0.74); }
-        .explore { display: inline-block; margin-top: 8px; padding: 10px 14px; font-size: 14px; font-weight: 480; font-style: italic; color: inherit; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
+        .explore { display: none; margin-top: 8px; padding: 10px 14px; font-size: 14px; font-weight: 480; font-style: italic; color: inherit; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
         .explore svg { display: inline-block; width: 0.62em; margin-left: 0.45em; vertical-align: -0.12em; transition: transform 0.25s ease-out; }
         .explore:hover, .explore:focus-visible { text-decoration: underline; }
         .explore:hover svg, .explore:focus-visible svg { transform: translateY(3px); }
@@ -636,17 +637,17 @@ export default function Town({ videos }) {
         .tagline { font-size: 19px; max-width: 17em; margin: 0 auto; text-wrap: balance; }
         .plain-link:hover, .plain-link:focus-visible { text-decoration: underline; }
         .scene { position: relative; width: 100%; container-type: inline-size; pointer-events: none; }
-        .scene::before { content: ''; display: block; height: 489cqw; }
+        .scene::before { content: ''; display: block; height: 375cqw; }
         .place { position: absolute; left: var(--mx); top: var(--my); width: var(--mw); z-index: var(--mz); container-type: inline-size; pointer-events: none; }
         .place a, .place button, .place iframe, .place .thing { pointer-events: auto; }
         .far, .grass { pointer-events: none; }
         .cloud-name { width: 88vw; margin: 0 auto; }
         /* starts at the horizon, with the mountains standing on it */
-        .far { position: absolute; left: 0; right: 0; top: calc(var(--start) + 91px + 13vw); }
+        .far { position: absolute; left: 0; right: 0; top: calc(var(--start) + 32vw); }
         .far { height: 60vw; background: var(--hill, #93b7da); }
         /* the grass is part of the town, starting just beyond the furthest tree and running past every edge of the screen */
-        .grass { position: absolute; left: -200vw; right: -200vw; top: 67cqw; height: 900cqw; background: linear-gradient(var(--grass-far, #a5d687), var(--grass-near, #8cc872)); }
-        .mountains { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% - 2px); max-width: none; height: 150px; overflow: visible; }
+        .grass { position: absolute; left: -200vw; right: -200vw; top: 41cqw; height: 900cqw; background: linear-gradient(var(--grass-far, #a5d687), var(--grass-near, #8cc872)); }
+        .mountains { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% - 2px); max-width: none; width: 760vw; height: 50vw; overflow: visible; }
         .title, .far, .place[data-near] { will-change: transform; }
         .night .intro { color: #eef3ff; }
         /* gray enough to be read in front of the moon */
@@ -705,7 +706,7 @@ export default function Town({ videos }) {
           .intro { position: fixed; left: 0; right: 0; top: 0; height: auto; padding-top: calc(max(7.75vh, (100vh - 51.75vw) / 2) + min(1.5vw, 2.56vh) - 6.6vmin); }
           .cloud-name { width: 74vmin; margin: 0 auto; }
           .under-name { margin-top: 46px; }
-          .explore { margin-top: 12px; font-size: 16px; }
+          .explore { display: inline-block; margin-top: 12px; font-size: 16px; }
           .plain-link { top: 14px; right: 18px; font-size: 16px; }
           .tagline { font-size: 21px; max-width: none; }
           .far { position: fixed; top: 57vh; height: 20vh; }
@@ -713,7 +714,7 @@ export default function Town({ videos }) {
           /* centered, but in short windows never so high that the flag reaches the name,
              nor so tall that the front of the square is cut off */
           .scene { flex: none; margin-top: calc(54vh + max(7.75vh, (100vh - 51.75vw) / 2)); width: min(92vw, 150vh); height: auto; aspect-ratio: 16 / 9; }
-          .mountains { height: 38vh; }
+          .mountains { width: auto; height: 38vh; }
           .scene::before { content: none; }
           .place { left: var(--x); top: auto; bottom: var(--b); width: var(--w); z-index: var(--z); }
         }

@@ -1,14 +1,17 @@
+import { useId } from 'react';
+
 // Princeton's shield as a sticker, with the class year across its corner. 145 by 116; drawn the same on the notice board and in its pop-up.
 const shield = 'M121 0 C101 30 76 50 45 50 C28 50 12 48 0 45 C-4 150 32 240 121 308 C210 240 246 150 242 45 C230 48 214 50 197 50 C166 50 141 30 121 0Z';
 
 export default function Princeton({ lettering, outline = 4 }) {
+  const id = `shield${useId().replace(/:/g, '')}`; // there can be a few of these on a page
   return (
     <g strokeLinejoin="round" strokeLinecap="round">
       <g transform="translate(4 6) rotate(-5 44 52) scale(0.34)">
         <path d={shield} fill="#fff" stroke="#3b2416" strokeWidth={24 + outline * 6} />
         <path d={shield} fill="#fff" stroke="#fff" strokeWidth="24" />
-        <clipPath id="shield"><path d={shield} /></clipPath>
-        <g clipPath="url(#shield)">
+        <clipPath id={id}><path d={shield} /></clipPath>
+        <g clipPath={`url(#${id})`}>
           <path d="M-10 -10 H252 V320 H-10Z" fill="#ee7f2d" />
           <path d="M-10 -10 H252 V130 H-10Z M121 137 L231 239 L200 274 L121 199 L42 274 L11 239Z" fill="#17130f" />
         </g>

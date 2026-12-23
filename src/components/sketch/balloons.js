@@ -84,7 +84,9 @@ export default function Balloons() {
           .balloon { position: fixed; left: var(--x); top: var(--top); width: calc(7.4vmin * var(--size)); margin-left: calc(-3.7vmin * var(--size)); }
         }
         @media (min-width: 768px) and (prefers-reduced-motion: no-preference) { .balloon { transform: translateY(var(--rise)); } }
-        @media (min-width: 768px) and (max-aspect-ratio: 5/4) and (prefers-reduced-motion: no-preference) { .balloon { transform: translateY(calc(var(--rise) * 0.1)); } }
+        /* (the same amounts are in town.js) */
+        @media (min-width: 768px) and (max-aspect-ratio: 5/4) { .balloon { top: calc(var(--top) - 5vh); } }
+        @media (min-width: 768px) and (max-aspect-ratio: 5/4) and (prefers-reduced-motion: no-preference) { .balloon { transform: translateY(calc(var(--rise) + 13vh)); } }
         /* when the page opens they all rise together from behind the town, coming into view as the line under the name fades in */
         @media (prefers-reduced-motion: no-preference) { .launch { animation: launch 5s cubic-bezier(0.3, 0.45, 0.4, 1) backwards; } }
         @keyframes launch { from { transform: translateY(62vh); } }

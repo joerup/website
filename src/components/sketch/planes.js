@@ -112,9 +112,9 @@ export default function Planes({ lettering }) {
       const [width, height] = [window.innerWidth, window.innerHeight];
       const [body, wing] = paints[Math.floor(Math.random() * paints.length)];
       // the smaller ones are further away, so they seem slower too
-      const towing = Math.random() < rarely;
+      const towing = width >= 768 && Math.random() < rarely; // there's no room for a banner on a phone
       const near = towing ? 1 : between(0.6, 1);
-      const size = Math.min(width, height) * (width >= 768 ? 0.073 : towing ? 0.155 : 0.128) * near;
+      const size = Math.min(width, height) * (width >= 768 ? 0.073 : 0.128) * near;
       plane.style.width = `${size}px`;
       plane.style.setProperty('--body', body);
       plane.style.setProperty('--wing', wing);
