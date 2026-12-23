@@ -532,6 +532,9 @@ const explore = () => {
 let seen = false;
 const cameBack = "if ((performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward') document.documentElement.classList.add('returned')";
 
+// at the very bottom, below the track, or on a phone at the end of the board
+const Copyright = () => <p className={`copyright ${soft.className}`} suppressHydrationWarning>© {new Date().getFullYear()} Joseph Rupertus</p>;
+
 export default function Town({ videos, holiday: guess }) {
   const [returned] = useState(seen);
   useEffect(() => { seen = true; }, []);
@@ -595,6 +598,7 @@ export default function Town({ videos, holiday: guess }) {
       </div>
       {/* a phone has the board itself here, already open */}
       <AboutGround lettering={chunky} />
+      <Copyright />
       <Popup item={popup} onClose={() => setPopup(null)} lettering={chunky} />
       <style jsx global>{`
         main a, main a:hover { color: inherit; }
@@ -616,6 +620,7 @@ export default function Town({ videos, holiday: guess }) {
         .plain-link:hover svg, .plain-link:focus-visible svg { transform: translateX(3px); }
         .tagline { font-size: 19px; max-width: 17em; margin: 0 auto; text-wrap: balance; }
         .plain-link:hover, .plain-link:focus-visible { text-decoration: underline; }
+        .copyright { position: absolute; z-index: 1; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 10px; font-weight: 520; line-height: 1; letter-spacing: 0.02em; font-variation-settings: 'SOFT' 100, 'WONK' 1; color: rgba(59, 36, 22, 0.72); pointer-events: none; }
         .scene { position: relative; width: 100%; container-type: inline-size; pointer-events: none; }
         .scene::before { content: ''; display: block; height: 375cqw; }
         .place { position: absolute; left: var(--mx); top: var(--my); width: var(--mw); z-index: var(--mz); container-type: inline-size; pointer-events: none; }
@@ -688,9 +693,10 @@ export default function Town({ videos, holiday: guess }) {
           .flag-waving { display: none; }
         }
         @media (min-width: 768px) {
-          .town { min-height: 154vh; display: flex; flex-direction: column; align-items: center; }
+          /* the 14px are room for the copyright, and the name is that much higher to match */
+          .town { min-height: calc(154vh + 14px); display: flex; flex-direction: column; align-items: center; }
           /* low enough that the library's flag finishes just below the name */
-          .intro { position: fixed; left: 0; right: 0; top: 0; height: auto; padding-top: calc(max(7.75vh, (100vh - 51.75vw) / 2) + min(1.5vw, 2.56vh) - 6.6vmin); }
+          .intro { position: fixed; left: 0; right: 0; top: -14px; height: auto; padding-top: calc(max(7.75vh, (100vh - 51.75vw) / 2) + min(1.5vw, 2.56vh) - 6.6vmin); }
           .cloud-name { width: 74vmin; margin: 0 auto; }
           .under-name { margin-top: 46px; }
           .explore { display: inline-block; margin-top: 12px; font-size: 16px; }
@@ -703,6 +709,8 @@ export default function Town({ videos, holiday: guess }) {
           .scene { flex: none; margin-top: calc(54vh + max(7.75vh, (100vh - 51.75vw) / 2)); width: min(92vw, 150vh); height: auto; aspect-ratio: 16 / 9; }
           .mountains { width: auto; height: 38vh; }
           .scene::before { content: none; }
+          .copyright { bottom: 4px; color: rgba(38, 48, 66, 0.6); transition: color 0.4s; }
+          .night .copyright { color: rgba(214, 222, 250, 0.6); }
           .place { left: var(--x); top: auto; bottom: var(--b); width: var(--w); z-index: var(--z); }
         }
         @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
