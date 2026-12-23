@@ -556,7 +556,7 @@ let seen = false;
 const cameBack = "var h=new Date().getHours();document.currentScript.parentNode.style.backgroundColor=h<6||h>17?'#1d2b59':'#55a6e0';if ((performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward') document.documentElement.classList.add('returned')";
 
 // at the very bottom, below the track, or on a phone below the list
-const Copyright = () => <p className={`copyright ${soft.className}`} suppressHydrationWarning>© {new Date().getFullYear()} Joseph Rupertus</p>;
+const Copyright = () => <p className={`copyright ${soft.className}`} suppressHydrationWarning>© {new Date().getFullYear()} Joseph Rupertus<Link href="/privacy">Privacy Policy</Link></p>;
 
 // The town and the Glance page are both this, so going from one to the other only changes `list`, and everything in the sky carries on.
 // `list`: the Glance page, which is the same as the town on a phone. On a wide screen it's the view from the top of the town, with the list in front.
@@ -653,6 +653,8 @@ export default function Town({ videos, holiday: guess, list = false }) {
         .below > :first-child { margin-top: 0; padding-top: 32px; }
         .night .below { background: #0a0a0a; color: #f5f5f5; }
         .copyright { position: absolute; z-index: 1; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 10px; font-weight: 520; line-height: 1; letter-spacing: 0.02em; font-variation-settings: 'SOFT' 100, 'WONK' 1; color: #6b6b6b; pointer-events: none; }
+        .copyright a, .copyright a:hover { margin-left: 18px; color: inherit; pointer-events: auto; }
+        .copyright a:hover, .copyright a:focus-visible { text-decoration: underline; }
         .night .copyright { color: #8f8f8f; }
         @media (max-width: 767.98px) { .town > .views { display: none; } }
         .scene { position: relative; width: 100%; aspect-ratio: 16 / 9; container-type: inline-size; pointer-events: none; }
@@ -809,8 +811,8 @@ export default function Town({ videos, holiday: guess, list = false }) {
           .night .below.panel [class*='text-neutral-600'] { color: #bcc5e2; }
           .below.panel [class*='border-neutral-400'] { border-color: rgba(23, 40, 60, 0.3); }
           .night .below.panel [class*='border-neutral-400'] { border-color: rgba(214, 222, 250, 0.3); }
-          .strip .copyright { bottom: 12px; color: #2b3d52; }
-          .strip.night .copyright { color: #bcc5e2; }
+          .strip .copyright { bottom: 7px; left: 50%; right: auto; transform: translateX(-50%); padding: 5px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.8); color: #2b3d52; white-space: nowrap; }
+          .strip.night .copyright { background: rgba(15, 21, 50, 0.8); color: #bcc5e2; }
         }
       `}</style>
     </main>
