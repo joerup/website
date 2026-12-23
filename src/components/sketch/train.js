@@ -16,10 +16,10 @@ const stop = departs - arrives;
 const speed = 120; // a second, in the drawing's own units. The engine and its coal are 300 long, and the whole train 510
 const run = 160; // how far it takes to get up to speed, or to slow down
 
-// The track, seen from slightly above like the path: the far rail, the near one, and the ties across them.
-// It runs past both edges of the screen, however wide.
-const rails = 'M-3010 124 H1500 M-3010 141 H1500';
-const ties = Array.from({ length: 167 }, (_, i) => `M${-3002 + i * 27} 118 h10 v29 h-10Z`).join('');
+// The track, seen from slightly above like the path: the far rail, the near one, and the ties across them, which are thick
+// dashed lines. It's centered on the town, not on the train, and runs past both edges of even a very wide window.
+const [from, to] = [-6296, 6124];
+const rails = `M${from} 124 H${to} M${from} 141 H${to}`;
 
 const Wheel = ({ x, r }) => (
   <g transform={`translate(${x} ${140 - r})`}>
@@ -123,9 +123,9 @@ export default function Train({ lettering }) {
         <g transform="translate(220 0)"><Platform lettering={lettering} /></g>
         {/* the track */}
         <g className="dims">
-          <g strokeWidth="2.200">
-            <path d={ties} transform="translate(0 2.500)" fill="#5f3819" />
-            <path d={ties} fill="#9a6233" />
+          <g fill="none" strokeLinecap="butt">
+            <path d={`M${from - 1.1} 133.750 H${to}`} strokeWidth="33.700" strokeDasharray="12.200 14.800" />
+            <path d={`M${from + 1.1} 132.500 H${to}`} stroke="#9a6233" strokeWidth="26.800" strokeDasharray="7.800 19.200" />
           </g>
           <path d={rails} fill="none" strokeWidth="6.500" />
           <path d={rails} fill="none" stroke="#b9bfcc" strokeWidth="2.500" />
